@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["driverAdapters"]
 }
 
@@ -25,12 +25,20 @@ model Status {
   tasks Task[]
 }
 
+model Role {
+  id      Int      @id @default(autoincrement())
+  name    String
+  persons Person[]
+}
+
 model Person {
   id     Int              @id @default(autoincrement())
   email  String           @unique
   name   String
+  roleId Int              @default(2)
   avatar String?
   tasks  TaskAssignment[]
+  role   Role             @relation(fields: [roleId], references: [id], onDelete: NoAction)
 }
 
 model TaskAssignment {
