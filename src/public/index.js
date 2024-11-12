@@ -88,6 +88,9 @@ function addTask(event) {
     (option) => +option.value,
   );
 
+  const selectedDependenciesOptions = document.querySelectorAll('#dependencies option:checked');
+  const selectedDependencyIds = Array.from(selectedDependenciesOptions).map((option) => +option.value);
+
   fetch(`${apiUrl}/tasks`, {
     method: 'POST',
     headers: {
@@ -97,6 +100,7 @@ function addTask(event) {
       name: taskName,
       statusId: +taskStatus,
       assignedPersonId: selectedAssigneeIds,
+      dependencies: selectedDependencyIds,
     }),
   })
     .then((response) => response.json())
@@ -118,12 +122,32 @@ function deleteTask(id) {
     .catch((error) => console.error('Error deleting task:', error));
 }
 
+// Populate the dependencies dropdown with all tasks
+function populateDependenciesOptions() {
+  fetch(`${apiUrl}/tasks`)
+    .then((response) => response.json())
+    .then((tasks) => {
+      const dependenciesSelect = document.getElementById('dependencies');
+      tasks.forEach((task) => {
+        const option = document.createElement('option');
+        option.value = task.id;
+        option.textContent = task.name;
+        dependenciesSelect.appendChild(option);
+      });
+    })
+    .catch((error) => console.error('Error fetching tasks for dependencies:', error));
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
   // Populate the status options on page load
   populateStatusOptions();
 
   // Populate the assignees options on page load
   populateAssigneesOptions();
+
+  // Populate the dependencies dropdown with all tasks
+  populateDependenciesOptions();
 
   // Event listener for form submission
   document.getElementById('taskForm').addEventListener('submit', addTask);
