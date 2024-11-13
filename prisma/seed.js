@@ -14,26 +14,26 @@ const roles = [
 
 // Seed Persons
 const persons = [
-  { email: 'alice@example.com', name: 'Alice', roleId: 1 }, // Task 1
-  { email: 'bob@example.com', name: 'Bob', roleId: 2 }, // Task 1
-  { email: 'carol@example.com', name: 'Carol', roleId: 2 }, // Task 2
-  { email: 'dave@example.com', name: 'Dave', roleId: 2 }, // Task 2
-  { email: 'eve@example.com', name: 'Eve', roleId: 2 },
-  { email: 'frank@example.com', name: 'Frank', roleId: 2 },
-  { email: 'grace@example.com', name: 'Grace', roleId: 2 },
-  { email: 'heidi@example.com', name: 'Heidi', roleId: 2 },
-  { email: 'ivan@example.com', name: 'Ivan', roleId: 2 },
-  { email: 'judy@example.com', name: 'Judy', roleId: 2 },
-  { email: 'mallory@example.com', name: 'Mallory', roleId: 2 },
-  { email: 'oscar@example.com', name: 'Oscar', roleId: 2 },
-  { email: 'peggy@example.com', name: 'Peggy', roleId: 2 },
-  { email: 'trent@example.com', name: 'Trent', roleId: 2 },
-  { email: 'victor@example.com', name: 'Victor', roleId: 2 },
-  { email: 'walter@example.com', name: 'Walter', roleId: 2 },
-  { email: 'xavier@example.com', name: 'Xavier', roleId: 2 },
-  { email: 'yvonne@example.com', name: 'Yvonne', roleId: 2 },
-  { email: 'zara@example.com', name: 'Zara', roleId: 2 },
-  { email: 'leo@example.com', name: 'Leo', roleId: 2 },
+  { email: 'alice@example.com', name: 'Alice', password: 'password123', role: 1 }, // Task 1
+  { email: 'bob@example.com', name: 'Bob', password: 'password123', role: 2 }, // Task 1
+  { email: 'carol@example.com', name: 'Carol', password: 'password123', role: 2 }, // Task 2
+  { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2
+  { email: 'eve@example.com', name: 'Eve', password: 'password123', role: 2 },
+  { email: 'frank@example.com', name: 'Frank', password: 'password123', role: 2 },
+  { email: 'grace@example.com', name: 'Grace', password: 'password123', role: 2 },
+  { email: 'heidi@example.com', name: 'Heidi', password: 'password123', role: 2 },
+  { email: 'ivan@example.com', name: 'Ivan', password: 'password123', role: 2 },
+  { email: 'judy@example.com', name: 'Judy', password: 'password123', role: 2 },
+  { email: 'mallory@example.com', name: 'Mallory', password: 'password123', role: 2 },
+  { email: 'oscar@example.com', name: 'Oscar', password: 'password123', role: 2 },
+  { email: 'peggy@example.com', name: 'Peggy', password: 'password123', role: 2 },
+  { email: 'trent@example.com', name: 'Trent', password: 'password123', role: 2 },
+  { email: 'victor@example.com', name: 'Victor', password: 'password123', role: 2 },
+  { email: 'walter@example.com', name: 'Walter', password: 'password123', role: 2 },
+  { email: 'xavier@example.com', name: 'Xavier', password: 'password123', role: 2 },
+  { email: 'yvonne@example.com', name: 'Yvonne', password: 'password123', role: 2 },
+  { email: 'zara@example.com', name: 'Zara', password: 'password123', role: 2 },
+  { email: 'leo@example.com', name: 'Leo', password: 'password123', role: 2 },
 ];
 
 async function main() {
