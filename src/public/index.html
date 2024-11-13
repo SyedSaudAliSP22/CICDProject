@@ -13,6 +13,18 @@
         border: 1px solid #ddd;
         text-align: left;
       }
+      #updateTaskForm{
+        background: #e2bde2c2;
+        display: grid;
+        position: absolute;
+        top: 31vh;
+        left: 30vw;
+        width: 40vw;
+        height: 30vw;
+        font-size: 2.5vw;
+        opacity: 0;
+      }
+
     </style>
   </head>
   <body>
@@ -64,6 +76,7 @@
         </td>
         <td>
           <button class="delete-button">Delete</button>
+          <button class="update-button">Update</button>
         </td>
       </tr>
     </template>
@@ -74,6 +87,14 @@
         <button class="unassignButton">❌</button>
       </li>
     </template>
+
+    <form id="updateTaskForm">
+      <p>Select new task status:</p>
+      <div id="statusUpdateChoices">
+        <!-- To be filled in with javascript -->
+      </div>
+
+    </form>
 
     <script src="./index.js" type="text/javascript"></script>
   </body>
