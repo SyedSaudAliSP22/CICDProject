@@ -1,3 +1,4 @@
+const bcrypt = require('bcrypt');
 const prisma = require('../src/models/prismaClient');
 
 const statuses = [
@@ -47,8 +48,15 @@ async function main() {
     data: roles,
   });
 
+  // Hash passwords and seed Persons
+  const hashedPersons = [];
+  for (var i = 0; i < persons.length; i++) {
+    const hashedPassword = await bcrypt.hash(persons[i].password, 10);
+    hashedPersons.push({ ...persons[i], password: hashedPassword });
+  }
+
   const insertedPersons = await prisma.person.createManyAndReturn({
-    data: persons,
+    data: hashedPersons,
   });
 
   console.log(insertedPersons, insertedStatuses, insertedRoles);
