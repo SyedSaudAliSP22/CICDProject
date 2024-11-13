@@ -1,4 +1,6 @@
 const prisma = require('./prismaClient');
+const auditLogModel = require('./auditLog.model');
+const userId = 123;
 
 module.exports.createTask = function createTask(name, statusId, assignedPersonId = []) {
   // Reference: https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations#explicit-many-to-many-relations
@@ -16,7 +18,14 @@ module.exports.createTask = function createTask(name, statusId, assignedPersonId
     })
     .then((task) => {
       console.log('Task created:', task);
-      return task;
+      return auditLogModel.createAuditLog({
+        transactionId: `task-${task.id}`,
+        tableName: 'Task',
+        recordId: task.id,
+        operation: 'CREATE',
+        newData: task,
+        changedBy: userId,
+      }).then(() => task);
     });
 };
 
@@ -65,7 +74,14 @@ module.exports.updateTask = function updateTask(id, data) {
     })
     .then((task) => {
       console.log('Task updated:', task);
-      return task;
+      return auditLogModel.createAuditLog({
+        transactionId: `task-${task.id}`,
+        tableName: 'Task',
+        recordId: task.id,
+        operation: 'UPDATE',
+        newData: data,
+        changedBy: userId,
+      }).then(() => task);
     });
 };
 
@@ -76,7 +92,14 @@ module.exports.deleteTask = function deleteTask(id) {
     })
     .then((task) => {
       console.log('Task deleted:', task);
-      return task;
+      return auditLogModel.createAuditLog({
+        transactionId: `task-${task.id}`,
+        tableName: 'Task',
+        recordId: task.id,
+        operation: 'DELETE',
+        oldData: task,
+        changedBy: userId,
+      }).then(() => task);
     });
 };
 
@@ -90,6 +113,13 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(taskId, pers
     })
     .then((assignment) => {
       console.log('Assignment deleted:', assignment);
-      return assignment;
+      return auditLogModel.createAuditLog({
+        transactionId: `task-assignment-${taskId}-${personId}`,
+        tableName: 'TaskAssignment',
+        recordId: taskId,
+        operation: 'DELETE_ASSIGNMENT',
+        oldData: assignment,
+        changedBy: userId,
+      }).then(() => assignment);
     });
 };
