@@ -168,7 +168,7 @@ function updateTask(id, statusId){
 }
 
 
-document.addEventListener('DOMContentLoaded', () => {
+// document.addEventListener('DOMContentLoaded', () => {
 //Ali's function
 //flag to know which filter was selected
 let statusFlag = false;
@@ -301,4 +301,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("taskForm").addEventListener("submit", addTask);
 
   populateTasksTable();
-})})
+})
+// })
