@@ -2,8 +2,9 @@
   "dependencies": {
     "@prisma/adapter-pg": "^5.20.0",
     "@prisma/client": "^5.16.1",
+    "dotenv": "^16.4.5",
     "dotenv-cli": "^7.4.2",
-    "express": "^4.19.2",
+    "express": "^4.21.1",
     "http-errors": "^2.0.0",
     "pg": "^8.13.0"
   },
