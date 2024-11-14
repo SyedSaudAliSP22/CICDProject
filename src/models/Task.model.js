@@ -1,6 +1,10 @@
-const prisma = require('./prismaClient');
+const prisma = require("./prismaClient");
 
-module.exports.createTask = function createTask(name, statusId, assignedPersonId = []) {
+module.exports.createTask = function createTask(
+  name,
+  statusId,
+  assignedPersonId = []
+) {
   // Reference: https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations#explicit-many-to-many-relations
   return prisma.task
     .create({
@@ -15,7 +19,7 @@ module.exports.createTask = function createTask(name, statusId, assignedPersonId
       },
     })
     .then((task) => {
-      console.log('Task created:', task);
+      console.log("Task created:", task);
       return task;
     });
 };
@@ -33,7 +37,7 @@ module.exports.getAllTasks = function getAllTasks() {
       },
     })
     .then((tasks) => {
-      console.log('All tasks:', tasks);
+      console.log("All tasks:", tasks);
       return tasks;
     });
 };
@@ -64,7 +68,7 @@ module.exports.updateTask = function updateTask(id, data) {
       data,
     })
     .then((task) => {
-      console.log('Task updated:', task);
+      console.log("Task updated:", task);
       return task;
     });
 };
@@ -75,12 +79,15 @@ module.exports.deleteTask = function deleteTask(id) {
       where: { id },
     })
     .then((task) => {
-      console.log('Task deleted:', task);
+      console.log("Task deleted:", task);
       return task;
     });
 };
 
-module.exports.deleteTaskAssignment = function deleteTaskAssignment(taskId, personId) {
+module.exports.deleteTaskAssignment = function deleteTaskAssignment(
+  taskId,
+  personId
+) {
   return prisma.taskAssignment
     .delete({
       where: {
@@ -89,7 +96,41 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(taskId, pers
       },
     })
     .then((assignment) => {
-      console.log('Assignment deleted:', assignment);
+      console.log("Assignment deleted:", assignment);
       return assignment;
+    });
+};
+
+//Ali's Code
+module.exports.FilterTasks = function filterTasks(data) {
+  console.log("Data Collected in Model: ", data);
+  //create where statement
+  const filters = {};
+  //filter by task status
+  if (data.Status) {
+    filters.statusId = parseInt(data.Status);
+  }
+  // filter by assignee name
+  if (data.Assignee) {
+    //filter tasks where it has at least one name
+    filters.persons = {
+      some: {
+        person: {
+          name: data.Assignee,
+        },
+      },
+    };
+  }
+  return prisma.task
+    .findMany({
+      where: filters,
+      include: {
+        status: true,
+        persons: { include: { person: true } },
+      },
+    })
+    .then((tasks) => {
+      console.log("Tasks After Filtering: ", tasks);
+      return tasks;
     });
 };

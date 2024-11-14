@@ -1,19 +1,19 @@
-const apiUrl = '.'; // Adjust this URL if your API is hosted elsewhere
+const apiUrl = "."; // Adjust this URL if your API is hosted elsewhere
 
 // Function to populate the status options
 function populateStatusOptions() {
   fetch(`${apiUrl}/statuses`)
     .then((response) => response.json())
     .then((statuses) => {
-      const taskStatus = document.getElementById('taskStatus');
+      const taskStatus = document.getElementById("taskStatus");
       statuses.forEach((status) => {
-        const option = document.createElement('option');
+        const option = document.createElement("option");
         option.value = status.id;
         option.textContent = status.text;
         taskStatus.appendChild(option);
       });
     })
-    .catch((error) => console.error('Error fetching statuses:', error));
+    .catch((error) => console.error("Error fetching statuses:", error));
 }
 
 // Function to populate the assignees options
@@ -21,15 +21,15 @@ function populateAssigneesOptions() {
   fetch(`${apiUrl}/persons`)
     .then((response) => response.json())
     .then((statuses) => {
-      const assignee = document.getElementById('assignees');
+      const assignee = document.getElementById("assignees");
       statuses.forEach((status) => {
-        const option = document.createElement('option');
+        const option = document.createElement("option");
         option.value = status.id;
         option.textContent = status.name;
         assignee.appendChild(option);
       });
     })
-    .catch((error) => console.error('Error fetching assignees:', error));
+    .catch((error) => console.error("Error fetching assignees:", error));
 }
 
 // Function to populate the tasks table
@@ -37,22 +37,22 @@ function populateTasksTable() {
   fetch(`${apiUrl}/tasks`)
     .then((response) => response.json())
     .then((tasks) => {
-      const tasksTableBody = document.getElementById('tasksTableBody');
-      const rowTemplate = document.getElementById('taskRowTemplate').content;
+      const tasksTableBody = document.getElementById("tasksTableBody");
+      const rowTemplate = document.getElementById("taskRowTemplate").content;
       const assigneeLiTemplate =
-        document.getElementById('assigneeLiTemplate').content;
-      tasksTableBody.innerHTML = ''; // Clear existing rows
+        document.getElementById("assigneeLiTemplate").content;
+      tasksTableBody.innerHTML = ""; // Clear existing rows
 
       tasks.forEach((task) => {
         const row = document.importNode(rowTemplate, true);
-        row.querySelector('.task-id').textContent = task.id;
-        row.querySelector('.task-name').textContent = task.name;
-        row.querySelector('.task-status').textContent = task.status.text;
-        row.querySelector('.delete-button').onclick = function () {
+        row.querySelector(".task-id").textContent = task.id;
+        row.querySelector(".task-name").textContent = task.name;
+        row.querySelector(".task-status").textContent = task.status.text;
+        row.querySelector(".delete-button").onclick = function () {
           deleteTask(task.id);
         };
 
-        const assigneeUl = row.querySelector('.task-assignees');
+        const assigneeUl = row.querySelector(".task-assignees");
         task.persons.forEach((person) => {
           const assigneeLi = createAssigneeLi(assigneeLiTemplate, task, person);
           assigneeUl.appendChild(assigneeLi);
@@ -61,16 +61,16 @@ function populateTasksTable() {
         tasksTableBody.appendChild(row);
       });
     })
-    .catch((error) => console.error('Error fetching tasks:', error));
+    .catch((error) => console.error("Error fetching tasks:", error));
 }
 
 function createAssigneeLi(assigneeLiTemplate, task, assignment) {
   const assigneeLi = document.importNode(assigneeLiTemplate, true);
-  assigneeLi.querySelector('.assigneeName').textContent =
+  assigneeLi.querySelector(".assigneeName").textContent =
     assignment.person.name;
-  assigneeLi.querySelector('.unassignButton').onclick = function () {
+  assigneeLi.querySelector(".unassignButton").onclick = function () {
     fetch(`${apiUrl}/tasks/${task.id}/assignee/${assignment.person.id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     }).then(populateTasksTable);
   };
   return assigneeLi;
@@ -79,19 +79,19 @@ function createAssigneeLi(assigneeLiTemplate, task, assignment) {
 // Function to add a new task
 function addTask(event) {
   event.preventDefault();
-  const taskName = document.getElementById('taskName').value;
-  const taskStatus = document.getElementById('taskStatus').value;
+  const taskName = document.getElementById("taskName").value;
+  const taskStatus = document.getElementById("taskStatus").value;
   const selectedAssigneesOptions = document.querySelectorAll(
-    '#assignees option:checked',
+    "#assignees option:checked"
   );
   const selectedAssigneeIds = Array.from(selectedAssigneesOptions).map(
-    (option) => +option.value,
+    (option) => +option.value
   );
 
   fetch(`${apiUrl}/tasks`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       name: taskName,
@@ -102,23 +102,144 @@ function addTask(event) {
     .then((response) => response.json())
     .then(() => {
       populateTasksTable(); // Refresh the table
-      document.getElementById('taskForm').reset(); // Reset the form
+      document.getElementById("taskForm").reset(); // Reset the form
     })
-    .catch((error) => console.error('Error adding task:', error));
+    .catch((error) => console.error("Error adding task:", error));
 }
 
 // Function to delete a task
 function deleteTask(id) {
   fetch(`${apiUrl}/tasks/${id}`, {
-    method: 'DELETE',
+    method: "DELETE",
   })
     .then(() => {
       populateTasksTable(); // Refresh the table
     })
-    .catch((error) => console.error('Error deleting task:', error));
+    .catch((error) => console.error("Error deleting task:", error));
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+//Ali's function
+//flag to know which filter was selected
+let statusFlag = false;
+let AssigneeFlag = false;
+//check if event listener exists
+let eventListenerExists = false;
+//object variable to save multiple filters
+const filters = {};
+
+// function to filter by status
+function fetchTasksByFilter(data) {
+  console.log(data);
+  //encode the data so that it can be sent to the router function
+  const queryData = encodeURIComponent(JSON.stringify(data));
+  fetch(`${apiUrl}/tasks/filters/${queryData}`, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+    .then((response) => {
+      return response.json();
+    })
+    .then((tasks) => {
+      console.log("Tasks has been fetched: ", tasks);
+    })
+    .catch((error) => {
+      console.error("Error fetching Tasks By Status: ", error);
+    });
+}
+
+//create the filter button
+function createFilterButton(form) {
+  const button = document.createElement("button");
+  button.setAttribute("id", "btnFilter");
+  button.setAttribute("type", "button"); // Ensure it's not a form submit button
+  const buttonText = document.createTextNode("Filter");
+  button.appendChild(buttonText);
+  form.append(button);
+  //create new line for specific inputs
+  form.append(document.createElement("br"));
+}
+
+//create eventlistener element based on filter options
+function listenerEvent() {
+  if (!eventListenerExists) {
+    document.getElementById("btnFilter").addEventListener("click", () => {
+      if (statusFlag) {
+        const statusValue = document.getElementById("taskStatusFilter").value;
+        alert(`The status selected is ${statusValue}`);
+        filters.Status = statusValue;
+      }
+      if (AssigneeFlag) {
+        const assigneeValue =
+          document.getElementById("taskAssigneeFilter").value;
+        alert(`The assingee selected is ${assigneeValue}`);
+        filters.Assignee = assigneeValue;
+      }
+      console.log("Filter Values are: ", filters);
+      fetchTasksByFilter(filters);
+    });
+    eventListenerExists = true;
+  }
+}
+
+function statusSelected() {
+  alert("Status is selected");
+  statusFlag = true;
+  document.getElementById("myDropdown").classList.toggle("show");
+  const formFilter = document.getElementById("Filter");
+  if (!formFilter.querySelector("#btnFilter")) {
+    createFilterButton(formFilter);
+  }
+  //check if taskStatusFilter element exists to prevent duplicates
+  if (!formFilter.querySelector("#taskStatusFilter")) {
+    const selectStatusLabel = document.createElement("label");
+    selectStatusLabel.setAttribute("for", "taskStatusFilter");
+    selectStatusLabel.textContent = "Task Status: ";
+    const selectStatusFilter = document.createElement("select");
+    //id of this select statement is taskStatus
+    selectStatusFilter.setAttribute("id", "taskStatusFilter");
+    formFilter.appendChild(selectStatusLabel);
+    formFilter.appendChild(selectStatusFilter);
+    const statusList = ["Pending", "In Progress", "Completed", "On Hold"];
+    for (let i = 0; i < statusList.length; i++) {
+      let option = document.createElement("option");
+      // value of each options is based on the array value
+      option.setAttribute("value", i + 1);
+      let output = document.createTextNode(statusList[i].toUpperCase());
+      option.appendChild(output);
+      selectStatusFilter.appendChild(option);
+    }
+    //create new line for specific inputs
+    formFilter.append(document.createElement("br"));
+    listenerEvent();
+  }
+}
+
+function assigneesSelected() {
+  alert("Assignees is selected");
+  AssigneeFlag = true;
+  document.getElementById("myDropdown").classList.toggle("show");
+  const formFilter = document.getElementById("Filter");
+  if (!formFilter.querySelector("#btnFilter")) {
+    createFilterButton(formFilter);
+  }
+  if (!formFilter.querySelector("#taskAssigneeFilter")) {
+    const inputAssigneeLabel = document.createElement("label");
+    inputAssigneeLabel.textContent = "Assignee Name: ";
+    inputAssigneeLabel.setAttribute("for", "taskAssigneeFilter");
+    const inputAssigneeFilter = document.createElement("input");
+    inputAssigneeFilter.setAttribute("id", "taskAssigneeFilter");
+    inputAssigneeFilter.setAttribute("type", "text");
+    inputAssigneeFilter.setAttribute("placeholder", "Enter Assignee Name");
+    formFilter.appendChild(inputAssigneeLabel);
+    formFilter.appendChild(inputAssigneeFilter);
+  }
+  //create new line for specific inputs
+  formFilter.append(document.createElement("br"));
+  listenerEvent();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
   // Populate the status options on page load
   populateStatusOptions();
 
@@ -126,8 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
   populateAssigneesOptions();
 
   // Event listener for form submission
-  document.getElementById('taskForm').addEventListener('submit', addTask);
+  document.getElementById("taskForm").addEventListener("submit", addTask);
 
-  // Populate the tasks table on page load
   populateTasksTable();
 });
