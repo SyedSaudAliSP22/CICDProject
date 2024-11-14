@@ -100,7 +100,11 @@ function addTask(event) {
     }),
   })
     .then((response) => response.json())
-    .then(() => {
+    .then((task) => {
+      if (!task || task.error) {
+        console.error('Error in response:', task?.error || 'Unknown error');
+        return;
+      }
       populateTasksTable(); // Refresh the table
       document.getElementById("taskForm").reset(); // Reset the form
     })
