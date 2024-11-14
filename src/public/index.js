@@ -51,6 +51,9 @@ function populateTasksTable() {
         row.querySelector(".delete-button").onclick = function () {
           deleteTask(task.id);
         };
+        row.querySelector('.update-button').onclick = function () {
+          displayUpdateTask(task.id);
+        };
 
         const assigneeUl = row.querySelector(".task-assignees");
         task.persons.forEach((person) => {
@@ -122,6 +125,50 @@ function deleteTask(id) {
     .catch((error) => console.error("Error deleting task:", error));
 }
 
+// Function for DISPLAYING update form
+function displayUpdateTask(id) {
+  
+  fetch(`${apiUrl}/statuses`)
+    .then((response) => response.json())
+    .then((statuses) => {
+      
+      const taskStatus = document.getElementById('taskStatus');
+      statuses.forEach((status) => {
+        document.getElementById("statusUpdateChoices").innerHTML += `
+          <input type="radio" id="status-${status.id}" name="updateTaskStatusChoice" value="${status.text}" onclick="updateTask(${id}, ${status.id})">
+          <label for="${status.text}">${status.text}</label><br>
+        `;
+      });
+
+    })
+    .catch((error) => console.error('Error fetching statuses:', error));
+
+    document.getElementById("updateTaskForm").style.opacity = '1';
+}
+
+// function to update task
+function updateTask(id, statusId){
+
+  fetch(`${apiUrl}/tasks/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ 
+      statusId: parseInt(statusId)
+    })
+  })
+    .then(() => {
+      populateTasksTable(); // Refresh the table
+    })
+    .catch((error) => console.error('Error deleting task:', error));
+    
+    document.getElementById("updateTaskForm").style.opacity = '0';
+    document.getElementById("statusUpdateChoices").innerHTML = '';
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
 //Ali's function
 //flag to know which filter was selected
 let statusFlag = false;
@@ -254,4 +301,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("taskForm").addEventListener("submit", addTask);
 
   populateTasksTable();
-});
+})})
