@@ -2,7 +2,11 @@ const prisma = require('./prismaClient');
 const auditLogModel = require('./auditLog.model');
 const userId = 123;
 
-module.exports.createTask = function createTask(name, statusId, assignedPersonId = []) {
+module.exports.createTask = function createTask(
+  name,
+  statusId,
+  assignedPersonId = []
+) {
   // Reference: https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations#explicit-many-to-many-relations
   return prisma.task
     .create({
@@ -26,6 +30,7 @@ module.exports.createTask = function createTask(name, statusId, assignedPersonId
         newData: task,
         changedBy: userId,
       }).then(() => task);
+
     });
 };
 
@@ -42,7 +47,7 @@ module.exports.getAllTasks = function getAllTasks() {
       },
     })
     .then((tasks) => {
-      console.log('All tasks:', tasks);
+      console.log("All tasks:", tasks);
       return tasks;
     });
 };
@@ -103,7 +108,10 @@ module.exports.deleteTask = function deleteTask(id) {
     });
 };
 
-module.exports.deleteTaskAssignment = function deleteTaskAssignment(taskId, personId) {
+module.exports.deleteTaskAssignment = function deleteTaskAssignment(
+  taskId,
+  personId
+) {
   return prisma.taskAssignment
     .delete({
       where: {
@@ -121,5 +129,39 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(taskId, pers
         oldData: assignment,
         changedBy: userId,
       }).then(() => assignment);
+    });
+};
+
+//Ali's Code
+module.exports.FilterTasks = function filterTasks(data) {
+  console.log("Data Collected in Model: ", data);
+  //create where statement
+  const filters = {};
+  //filter by task status
+  if (data.Status) {
+    filters.statusId = parseInt(data.Status);
+  }
+  // filter by assignee name
+  if (data.Assignee) {
+    //filter tasks where it has at least one name
+    filters.persons = {
+      some: {
+        person: {
+          name: data.Assignee,
+        },
+      },
+    };
+  }
+  return prisma.task
+    .findMany({
+      where: filters,
+      include: {
+        status: true,
+        persons: { include: { person: true } },
+      },
+    })
+    .then((tasks) => {
+      console.log("Tasks After Filtering: ", tasks);
+      return tasks;
     });
 };
