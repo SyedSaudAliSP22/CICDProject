@@ -51,3 +51,15 @@ model TaskAssignment {
 
   @@id(name: "assignmentId", [taskId, personId])
 }
+
+model AuditLog {
+  id            Int @id @default(autoincrement())
+  transactionId String?
+  tableName     String
+  recordId      Int?
+  operation     String
+  oldData       Json?
+  newData       Json?
+  changedBy     Int?
+  changedAt     DateTime @default(now())
+}

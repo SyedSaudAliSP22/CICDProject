@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log</title>
+
+    <button onclick="window.location.href = 'index.html'">Project Management</button>
+</head>
+<body>
+    <h1>Audit Logs</h1>
+    <table id="auditLogTable" border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Transaction ID</th>
+                <th>Table Name</th>
+                <th>Record ID</th>
+                <th>Operation</th>
+                <th>Old Data</th>
+                <th>New Data</th>
+                <th>Changed By</th>
+                <th>Changed At</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Rows will be populated by JavaScript -->
+        </tbody>
+    </table>
+    <script src="script.js"></script>
+</body>
+</html>
