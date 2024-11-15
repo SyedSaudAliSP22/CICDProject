@@ -12,7 +12,7 @@ module.exports.comparePassword = function (req, res, next) {
                 next();
             } else {
                 res.status(401).json({
-                    message: "Wrong password",
+                    message: "Incorrect password! Please try again.",
                 });
             }
     };

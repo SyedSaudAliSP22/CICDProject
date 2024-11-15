@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Management</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+  <header>
+    <nav>
+      <ul class="navbar">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" onclick="logout()" class="logout-btn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+  <h1>Project Management</h1>
+
+  <!-- Form to add new task -->
+  <form id="taskForm">
+    <p>
+      <label for="taskName">Task Name:</label>
+      <input type="text" id="taskName" name="taskName" required />
+    </p>
+    <p>
+      <label for="taskStatus">Status:</label>
+      <select id="taskStatus" name="taskStatus" required></select>
+    </p>
+    <p>
+      <label for="assignees">Assign To:</label>
+      <select id="assignees" name="assignees" multiple required></select>
+    </p>
+    <button type="submit">Add Task</button>
+  </form>
+
+  <h2>All Tasks</h2>
+
+  <!-- Table to view all tasks -->
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Assignees</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tasksTableBody">
+      <!-- Rows will be populated by JavaScript -->
+    </tbody>
+  </table>
+
+  <!-- Template for task row -->
+  <template id="taskRowTemplate">
+    <tr>
+      <td class="task-id"></td>
+      <td class="task-name"></td>
+      <td class="task-status"></td>
+      <td>
+        <ul class="task-assignees"></ul>
+      </td>
+      <td>
+        <button class="delete-button">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="assigneeLiTemplate">
+    <li>
+      <span class="assigneeName"></span>
+      <button class="unassignButton">❌</button>
+    </li>
+  </template>
+
+  <!-- Footer Section -->
+  <footer>
+    <p>&copy; 2024 Continuous Debugging. All rights reserved.</p>
+  </footer>
+
+  <script src="index.js" type="text/javascript"></script>
+  <script src="authAdmin.js" type="text/javascript"></script>
+</body>
+
+</html>
