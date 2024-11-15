@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["driverAdapters"]
 }
 
@@ -17,6 +17,12 @@ model Task {
   statusId Int
   status   Status           @relation(fields: [statusId], references: [id])
   persons  TaskAssignment[]
+
+  // New field for tasks that this task depends on
+  dependencies TaskDependency[] @relation("TaskDependsOn")
+
+  // New field for tasks that depend on this task
+  dependents TaskDependency[] @relation("TaskDependedOn")
 }
 
 model Status {
@@ -53,4 +59,15 @@ model AuditLog {
   newData       Json?
   changedBy     Int?
   changedAt     DateTime @default(now())
+}
+
+model TaskDependency {
+  id              Int @id @default(autoincrement())
+  taskId          Int
+  dependsOnTaskId Int
+
+  task          Task @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnTask Task @relation("TaskDependedOn", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, dependsOnTaskId]) // Ensures no duplicate dependencies
 }
