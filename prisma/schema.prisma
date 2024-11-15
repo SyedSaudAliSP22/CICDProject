@@ -54,8 +54,8 @@ model TaskDependency {
   taskId          Int
   dependsOnTaskId Int
 
-  task          Task @relation("TaskDependsOn", fields: [taskId], references: [id])
-  dependsOnTask Task @relation("TaskDependedOn", fields: [dependsOnTaskId], references: [id])
+  task          Task @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnTask Task @relation("TaskDependedOn", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
 
   @@unique([taskId, dependsOnTaskId]) // Ensures no duplicate dependencies
 }

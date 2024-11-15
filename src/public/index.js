@@ -58,6 +58,18 @@ function populateTasksTable() {
           assigneeUl.appendChild(assigneeLi);
         });
 
+        // Dependency Section
+        const dependencyList = row.querySelector('.task-dependencies'); // Get existing list
+        dependencyList.innerHTML = ''; // Clear existing list items
+
+        if (task.dependencies.length > 0) {
+          task.dependencies.forEach((dependency) => {
+            const dependencyItem = document.createElement('li');
+            dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
+            dependencyList.appendChild(dependencyItem);
+          });
+        }
+
         tasksTableBody.appendChild(row);
       });
     })
@@ -100,10 +112,22 @@ function addTask(event) {
       name: taskName,
       statusId: +taskStatus,
       assignedPersonId: selectedAssigneeIds,
-      dependencies: selectedDependencyIds,
     }),
   })
     .then((response) => response.json())
+    .then((createdTask) => {
+      // Send selected dependencies for the created task
+      const dependencyPromises = selectedDependencyIds.map(dependsOnTaskId =>
+        fetch(`${apiUrl}/task-dependencies/${createdTask.id}/dependency`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dependsOnTaskId }),
+        })
+      );
+
+      // Wait for all dependencies to be created, then refresh the table
+      return Promise.all(dependencyPromises);
+    })
     .then(() => {
       populateTasksTable(); // Refresh the table
       document.getElementById('taskForm').reset(); // Reset the form
