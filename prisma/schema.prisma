@@ -31,12 +31,21 @@ model Status {
   tasks Task[]
 }
 
+model Role {
+  id      Int      @id @default(autoincrement())
+  name    String
+  persons Person[]
+}
+
 model Person {
-  id     Int              @id @default(autoincrement())
-  email  String           @unique
-  name   String
-  avatar String?
-  tasks  TaskAssignment[]
+  id         Int              @id @default(autoincrement())
+  email      String           @unique
+  name       String
+  password   String           @db.VarChar(255)
+  role       Int              @default(2)
+  avatar     String?
+  tasks      TaskAssignment[]
+  personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
 }
 
 model TaskAssignment {
