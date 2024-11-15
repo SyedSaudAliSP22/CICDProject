@@ -4,6 +4,7 @@ const createError = require('http-errors');
 const taskRouter = require('./routers/Task.router');
 const statusRouter = require('./routers/Status.router');
 const personRouter = require('./routers/Person.router');
+const auditLogRouter = require('./routers/auditLog.router');
 const taskDependencyRouter = require('./routers/TaskDependency.router');
 const path = require('path');
 
@@ -14,6 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/tasks', taskRouter);
 app.use('/statuses', statusRouter);
 app.use('/persons', personRouter);
+app.use('/auditLogs', auditLogRouter);
 app.use('/task-dependencies', taskDependencyRouter);
 
 app.use((req, res, next) => {
