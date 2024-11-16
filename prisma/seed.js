@@ -1,3 +1,4 @@
+const bcrypt = require('bcrypt');
 const prisma = require('../src/models/prismaClient');
 
 const statuses = [
@@ -7,28 +8,33 @@ const statuses = [
   { text: 'On Hold' },
 ];
 
+const roles = [
+  { name: 'Admin' },
+  { name: 'User' },
+];
+
 // Seed Persons
 const persons = [
-  { email: 'alice@example.com', name: 'Alice' }, // Task 1
-  { email: 'bob@example.com', name: 'Bob' }, // Task 1
-  { email: 'carol@example.com', name: 'Carol' }, // Task 2
-  { email: 'dave@example.com', name: 'Dave' }, // Task 2
-  { email: 'eve@example.com', name: 'Eve' },
-  { email: 'frank@example.com', name: 'Frank' },
-  { email: 'grace@example.com', name: 'Grace' },
-  { email: 'heidi@example.com', name: 'Heidi' },
-  { email: 'ivan@example.com', name: 'Ivan' },
-  { email: 'judy@example.com', name: 'Judy' },
-  { email: 'mallory@example.com', name: 'Mallory' },
-  { email: 'oscar@example.com', name: 'Oscar' },
-  { email: 'peggy@example.com', name: 'Peggy' },
-  { email: 'trent@example.com', name: 'Trent' },
-  { email: 'victor@example.com', name: 'Victor' },
-  { email: 'walter@example.com', name: 'Walter' },
-  { email: 'xavier@example.com', name: 'Xavier' },
-  { email: 'yvonne@example.com', name: 'Yvonne' },
-  { email: 'zara@example.com', name: 'Zara' },
-  { email: 'leo@example.com', name: 'Leo' },
+  { email: 'alice@example.com', name: 'Alice', password: 'password123', role: 1 }, // Task 1
+  { email: 'bob@example.com', name: 'Bob', password: 'password123', role: 2 }, // Task 1
+  { email: 'carol@example.com', name: 'Carol', password: 'password123', role: 2 }, // Task 2
+  { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2
+  { email: 'eve@example.com', name: 'Eve', password: 'password123', role: 2 },
+  { email: 'frank@example.com', name: 'Frank', password: 'password123', role: 2 },
+  { email: 'grace@example.com', name: 'Grace', password: 'password123', role: 2 },
+  { email: 'heidi@example.com', name: 'Heidi', password: 'password123', role: 2 },
+  { email: 'ivan@example.com', name: 'Ivan', password: 'password123', role: 2 },
+  { email: 'judy@example.com', name: 'Judy', password: 'password123', role: 2 },
+  { email: 'mallory@example.com', name: 'Mallory', password: 'password123', role: 2 },
+  { email: 'oscar@example.com', name: 'Oscar', password: 'password123', role: 2 },
+  { email: 'peggy@example.com', name: 'Peggy', password: 'password123', role: 2 },
+  { email: 'trent@example.com', name: 'Trent', password: 'password123', role: 2 },
+  { email: 'victor@example.com', name: 'Victor', password: 'password123', role: 2 },
+  { email: 'walter@example.com', name: 'Walter', password: 'password123', role: 2 },
+  { email: 'xavier@example.com', name: 'Xavier', password: 'password123', role: 2 },
+  { email: 'yvonne@example.com', name: 'Yvonne', password: 'password123', role: 2 },
+  { email: 'zara@example.com', name: 'Zara', password: 'password123', role: 2 },
+  { email: 'leo@example.com', name: 'Leo', password: 'password123', role: 2 },
 ];
 
 async function main() {
@@ -38,11 +44,22 @@ async function main() {
     data: statuses,
   });
 
-  const insertedPersons = await prisma.person.createManyAndReturn({
-    data: persons,
+  const insertedRoles = await prisma.role.createMany({
+    data: roles,
   });
 
-  console.log(insertedPersons, insertedStatuses);
+  // Hash passwords and seed Persons
+  const hashedPersons = [];
+  for (var i = 0; i < persons.length; i++) {
+    const hashedPassword = await bcrypt.hash(persons[i].password, 10);
+    hashedPersons.push({ ...persons[i], password: hashedPassword });
+  }
+
+  const insertedPersons = await prisma.person.createManyAndReturn({
+    data: hashedPersons,
+  });
+
+  console.log(insertedPersons, insertedStatuses, insertedRoles);
 
   const insertedTasks = await prisma.task.createManyAndReturn({
     data: [
