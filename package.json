@@ -2,9 +2,11 @@
   "dependencies": {
     "@prisma/adapter-pg": "^5.20.0",
     "@prisma/client": "^5.16.1",
+    "dotenv": "^16.4.5",
     "dotenv-cli": "^7.4.2",
-    "express": "^4.19.2",
+    "express": "^4.21.1",
     "http-errors": "^2.0.0",
+    "nodemon": "^3.1.7",
     "pg": "^8.13.0"
   },
   "devDependencies": {
@@ -21,8 +23,11 @@
   "scripts": {
     "postinstall": "npx prisma generate",
     "migration:dev": "dotenv -e .env.development -- npx prisma migrate dev",
+    "migration:localdev": "dotenv -e .env.localdev -- npx prisma migrate dev",
     "migration:reset": "dotenv -e .env.development -- npx prisma migrate reset",
     "start": "dotenv -e .env.development -- node ./src/server.js",
+    "dev": "dotenv -e .env.development -- nodemon ./src/server.js",
+    "localdev_dev": "dotenv -e .env.localdev -- nodemon ./src/server.js",
     "test": "dotenv -e .env.test -- playwright test --config=configs/playwright.config.js",
     "lint": "eslint -c configs/eslint.config.mjs ./src/*",
     "test-trace": "npm test -- --reporter=html --trace on"

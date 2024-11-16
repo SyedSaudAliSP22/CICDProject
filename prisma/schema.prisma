@@ -17,6 +17,7 @@ model Task {
   statusId Int
   status   Status           @relation(fields: [statusId], references: [id])
   persons  TaskAssignment[]
+  comments Comment[]
 }
 
 model Status {
@@ -41,4 +42,15 @@ model TaskAssignment {
   assignedAt DateTime @default(now())
 
   @@id(name: "assignmentId", [taskId, personId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int      
+  userName  String   
+  message   String   
+  createdAt DateTime @default(now()) 
+  
+  
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 }
