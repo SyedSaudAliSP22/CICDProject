@@ -1,0 +1,177 @@
+/* General Reset and Box Sizing */
+* {
+    margin: 0;
+}
+
+/* Body Styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar Container */
+ul {
+    list-style: none;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #333;
+    padding: 1em 1.5em;
+}
+
+/* Navbar Links */
+.navbar li {
+    margin: 0 10px;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 15px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.navbar a:hover {
+    background-color: #555;
+    border-radius: 5px;
+}
+
+/* Logout Button */
+.logout-btn {
+    background-color: #e74c3c;
+    border-radius: 5px;
+    font-weight: bold;
+    color: white;
+}
+
+.logout-btn:hover {
+    background-color: #c0392b;
+}
+
+/* Main Content */
+h1 {
+    margin: 10px;
+    text-align: center;
+    color: #333;
+}
+
+h2 {
+    margin-left: 20px;
+    color: #333;
+}
+
+/* Form Styling */
+form {
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 5px;
+    max-width: 600px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+form p {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+input,
+select,
+button {
+    width: 100%;
+    padding: 5px;
+    margin-top: 5px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #5cb85c;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #4cae4c;
+}
+
+button:active {
+    background-color: #3e8e3e;
+}
+
+.delete-button {
+    width: 30%;
+}
+
+/* Table Styling */
+table {
+    width: 97%;
+    border-collapse: collapse;
+    margin: 20px;
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px #0000001a;
+}
+
+th,
+td {
+    padding: 5px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+}
+
+/* Task Assignees List */
+ul.task-assignees {
+    list-style: none;
+    padding: 0;
+}
+
+ul.task-assignees li {
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.unassignButton {
+    width: 25%;
+    margin-left: 10px;
+    color: #e74c3c;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.unassignButton:hover {
+    color: #c0392b;
+}
+
+/* Footer */
+footer {
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    padding: 1em 0;
+    width: 100%;
+    margin-top: auto;
+}

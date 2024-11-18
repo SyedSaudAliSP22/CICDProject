@@ -44,6 +44,11 @@ module.exports.getAllTasks = function getAllTasks() {
             person: true,
           },
         },
+        dependencies: {
+          include: {
+            dependsOnTask: true,
+          },
+        },
       },
     })
     .then((tasks) => {

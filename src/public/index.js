@@ -61,6 +61,18 @@ function populateTasksTable() {
           assigneeUl.appendChild(assigneeLi);
         });
 
+        // Dependency Section
+        const dependencyList = row.querySelector('.task-dependencies'); // Get existing list
+        dependencyList.innerHTML = ''; // Clear existing list items
+
+        if (task.dependencies.length > 0) {
+          task.dependencies.forEach((dependency) => {
+            const dependencyItem = document.createElement('li');
+            dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
+            dependencyList.appendChild(dependencyItem);
+          });
+        }
+
         tasksTableBody.appendChild(row);
       });
     })
@@ -91,6 +103,9 @@ function addTask(event) {
     (option) => +option.value
   );
 
+  const selectedDependenciesOptions = document.querySelectorAll('#dependencies option:checked');
+  const selectedDependencyIds = Array.from(selectedDependenciesOptions).map((option) => +option.value);
+
   fetch(`${apiUrl}/tasks`, {
     method: "POST",
     headers: {
@@ -103,6 +118,19 @@ function addTask(event) {
     }),
   })
     .then((response) => response.json())
+    .then((createdTask) => {
+      // Send selected dependencies for the created task
+      const dependencyPromises = selectedDependencyIds.map(dependsOnTaskId =>
+        fetch(`${apiUrl}/task-dependencies/${createdTask.id}/dependency`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dependsOnTaskId }),
+        })
+      );
+
+      // Wait for all dependencies to be created, then refresh the table
+      return Promise.all(dependencyPromises);
+    })
     .then((task) => {
       if (!task || task.error) {
         console.error('Error in response:', task?.error || 'Unknown error');
@@ -169,14 +197,14 @@ function updateTask(id, statusId) {
 
 
 // document.addEventListener('DOMContentLoaded', () => {
-  //Ali's function
-  //flag to know which filter was selected
-  let statusFlag = false;
-  let AssigneeFlag = false;
-  //check if event listener exists
-  let eventListenerExists = false;
-  //object variable to save multiple filters
-  const filters = {};
+//Ali's function
+//flag to know which filter was selected
+let statusFlag = false;
+let AssigneeFlag = false;
+//check if event listener exists
+let eventListenerExists = false;
+//object variable to save multiple filters
+const filters = {};
 
   // function to filter by status
   function fetchTasksByFilter(data) {
@@ -266,40 +294,60 @@ function updateTask(id, statusId) {
     }
   }
 
-  function assigneesSelected() {
-    alert("Assignees is selected");
-    AssigneeFlag = true;
-    document.getElementById("myDropdown").classList.toggle("show");
-    const formFilter = document.getElementById("Filter");
-    if (!formFilter.querySelector("#btnFilter")) {
-      createFilterButton(formFilter);
-    }
-    if (!formFilter.querySelector("#taskAssigneeFilter")) {
-      const inputAssigneeLabel = document.createElement("label");
-      inputAssigneeLabel.textContent = "Assignee Name: ";
-      inputAssigneeLabel.setAttribute("for", "taskAssigneeFilter");
-      const inputAssigneeFilter = document.createElement("input");
-      inputAssigneeFilter.setAttribute("id", "taskAssigneeFilter");
-      inputAssigneeFilter.setAttribute("type", "text");
-      inputAssigneeFilter.setAttribute("placeholder", "Enter Assignee Name");
-      formFilter.appendChild(inputAssigneeLabel);
-      formFilter.appendChild(inputAssigneeFilter);
-    }
-    //create new line for specific inputs
-    formFilter.append(document.createElement("br"));
-    listenerEvent();
+function assigneesSelected() {
+  alert("Assignees is selected");
+  AssigneeFlag = true;
+  document.getElementById("myDropdown").classList.toggle("show");
+  const formFilter = document.getElementById("Filter");
+  if (!formFilter.querySelector("#btnFilter")) {
+    createFilterButton(formFilter);
   }
+  if (!formFilter.querySelector("#taskAssigneeFilter")) {
+    const inputAssigneeLabel = document.createElement("label");
+    inputAssigneeLabel.textContent = "Assignee Name: ";
+    inputAssigneeLabel.setAttribute("for", "taskAssigneeFilter");
+    const inputAssigneeFilter = document.createElement("input");
+    inputAssigneeFilter.setAttribute("id", "taskAssigneeFilter");
+    inputAssigneeFilter.setAttribute("type", "text");
+    inputAssigneeFilter.setAttribute("placeholder", "Enter Assignee Name");
+    formFilter.appendChild(inputAssigneeLabel);
+    formFilter.appendChild(inputAssigneeFilter);
+  }
+  //create new line for specific inputs
+  formFilter.append(document.createElement("br"));
+  listenerEvent();
+}
+
+// Populate the dependencies dropdown with all tasks
+function populateDependenciesOptions() {
+  fetch(`${apiUrl}/tasks`)
+    .then((response) => response.json())
+    .then((tasks) => {
+      const dependenciesSelect = document.getElementById('dependencies');
+      tasks.forEach((task) => {
+        const option = document.createElement('option');
+        option.value = task.id;
+        option.textContent = task.name;
+        dependenciesSelect.appendChild(option);
+      });
+    })
+    .catch((error) => console.error('Error fetching tasks for dependencies:', error));
+}
+
 
   document.addEventListener("DOMContentLoaded", () => {
     // Populate the status options on page load
     populateStatusOptions();
 
-    // Populate the assignees options on page load
-    populateAssigneesOptions();
+  // Populate the assignees options on page load
+  populateAssigneesOptions();
+
+  // Populate the dependencies dropdown with all tasks
+  populateDependenciesOptions();
 
     // Event listener for form submission
     document.getElementById("taskForm").addEventListener("submit", addTask);
 
-    populateTasksTable();
-  })
+  populateTasksTable();
+})
 // })

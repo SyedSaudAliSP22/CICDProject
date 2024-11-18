@@ -1,5 +1,91 @@
 <!DOCTYPE html>
 <html>
+
+<head>
+  <title>Project Management</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    /* The Modal (background) */
+    .modal {
+      display: none;
+      /* Hidden by default */
+      position: fixed;
+      /* Stay in place */
+      z-index: 1;
+      /* Sit on top */
+      padding-top: 100px;
+      /* Location of the box */
+      left: 0;
+      top: 0;
+      width: 100%;
+      /* Full width */
+      height: 100%;
+      /* Full height */
+      overflow: auto;
+      /* Enable scroll if needed */
+      background-color: rgb(0, 0, 0);
+      /* Fallback color */
+      background-color: rgba(0, 0, 0, 0.4);
+      /* Black w/ opacity */
+    }
+
+    /* Modal Content */
+    .modal-content {
+      background-color: #fefefe;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+    }
+
+    /* The Close Button */
+    .close {
+      color: #aaaaaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #000;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Project Management</h1>
+
+  <!-- Form to add new task -->
+  <form id="taskForm">
+    <p>
+      <label for="taskName">Task Name:</label>
+      <input type="text" id="taskName" name="taskName" required />
+    </p>
+    <p>
+      <label for="taskStatus">Status:</label>
+      <select id="taskStatus" name="taskStatus" required></select>
+    </p>
+    <p>
+      <label for="assignees">Assign To:</label>
+      <select id="assignees" name="assignees" multiple required></select>
+    </p>
+    <button type="submit">Add Task</button>
+  </form>
+
   <head>
     <title>Project Management</title>
 
@@ -78,22 +164,6 @@
   <body>
     <h1>Project Management</h1>
 
-    <!-- Form to add new task -->
-    <form id="taskForm">
-      <p>
-        <label for="taskName">Task Name:</label>
-        <input type="text" id="taskName" name="taskName" required />
-      </p>
-      <p>
-        <label for="taskStatus">Status:</label>
-        <select id="taskStatus" name="taskStatus" required></select>
-      </p>
-      <p>
-        <label for="assignees">Assign To:</label>
-        <select id="assignees" name="assignees" multiple required></select>
-      </p>
-      <button type="submit">Add Task</button>
-    </form>
 
     <h2>All Tasks</h2>
     <!-- Ali's Feature: Filtering Menu -->
@@ -108,44 +178,100 @@
     </div>
     <form id="Filter"></form>
 
-    <!-- Table to view all tasks -->
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Assignees</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="tasksTableBody">
-        <!-- Rows will be populated by JavaScript -->
-      </tbody>
-    </table>
+<body>
+  <h1>Project Management</h1>
 
-    <!-- Template for task row -->
-    <template id="taskRowTemplate">
+  <!-- Form to add new task -->
+  <form id="taskForm">
+    <p>
+      <label for="taskName">Task Name:</label>
+      <input type="text" id="taskName" name="taskName" required />
+    </p>
+    <p>
+      <label for="taskStatus">Status:</label>
+      <select id="taskStatus" name="taskStatus" required></select>
+    </p>
+    <p>
+      <label for="assignees">Assign To:</label>
+      <select id="assignees" name="assignees" multiple required></select>
+    </p>
+    <p>
+      <label for="dependencies">Dependencies:</label>
+      <select id="dependencies" name="dependencies" multiple></select>
+    </p>
+    <button type="submit">Add Task</button>
+  </form>
+
+  <h2>All Tasks</h2>
+
+  <!-- Table to view all tasks -->
+  <table>
+    <thead>
       <tr>
-        <td class="task-id"></td>
-        <td class="task-name"></td>
-        <td class="task-status"></td>
-        <td>
-          <ul class="task-assignees"></ul>
-        </td>
-        <td>
-          <button class="delete-button">Delete</button>
-          <button class="update-button">Update</button>
-        </td>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Assignees</th>
+        <th>Dependencies</th>
+        <th>Actions</th>
       </tr>
-    </template>
+    </thead>
+    <tbody id="tasksTableBody">
+      <!-- Rows will be populated by JavaScript -->
+    </tbody>
+  </table>
 
-    <template id="assigneeLiTemplate">
-      <li>
-        <span class="assigneeName"></span>
-        <button class="unassignButton">❌</button>
-      </li>
-    </template>
+  <!-- Template for task row -->
+  <template id="taskRowTemplate">
+    <tr>
+      <td class="task-id"></td>
+      <td class="task-name"></td>
+      <td class="task-status"></td>
+      <td>
+        <ul class="task-assignees"></ul>
+      </td>
+      <td>
+        <button class="delete-button">Delete</button>
+        <button id="viewCmtsBtn" class="view-comments-button">View Comments</button>
+        <ul class="task-dependencies"></ul>
+      </td>
+      <td>
+        <button class="delete-button">Delete</button>
+        <button class="update-button">Update</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="assigneeLiTemplate">
+    <li>
+      <span class="assigneeName"></span>
+      <button class="unassignButton">❌</button>
+    </li>
+  </template>
+
+  <!-- Modal for viewing and managing comments -->
+  <div id="commentsModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Comments</h2>
+      <div id="commentsList">
+        <!-- Comments will be displayed here -->
+      </div>
+      <form id="addCommentForm">
+        <input type="text" id="userName" placeholder="Enter your name" required />
+        <input type="text" id="commentMsg" placeholder="Enter a message.." required />
+        <button type="submit">Add Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./index.js" type="text/javascript"></script>
+  <script src="./comment.js" type="text/javascript"></script>
+  <!-- <script src="./comments.js" type="text/javascript"></script> -->
+</body>
+
+</html>
+  <script src="./index.js" type="text/javascript"></script>
 
     <form id="updateTaskForm">
       <p>Select new task status:</p>

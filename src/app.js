@@ -4,7 +4,9 @@ const createError = require('http-errors');
 const taskRouter = require('./routers/Task.router');
 const statusRouter = require('./routers/Status.router');
 const personRouter = require('./routers/Person.router');
+const commentRouter = require('./routers/Comment.router');
 const auditLogRouter = require('./routers/auditLog.router');
+const taskDependencyRouter = require('./routers/TaskDependency.router');
 const path = require('path');
 
 const app = express();
@@ -14,10 +16,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/tasks', taskRouter);
 app.use('/statuses', statusRouter);
 app.use('/persons', personRouter);
+app.use('/comments', commentRouter);
 app.use('/auditLogs', auditLogRouter);
+app.use('/task-dependencies', taskDependencyRouter);
 
 app.use((req, res, next) => {
-  next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
+  next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`)); 
 });
 
 // eslint-disable-next-line no-unused-vars
