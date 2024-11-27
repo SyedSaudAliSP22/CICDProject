@@ -29,3 +29,22 @@ module.exports.getDependencies = function getDependencies(taskId) {
             return dependencies;
         });
 };
+
+
+
+// Delete a dependency for a specific task
+module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTaskId) {
+    return prisma.taskDependency
+        .delete({
+            where: {
+                taskId_dependsOnTaskId: {
+                    taskId,
+                    dependsOnTaskId,
+                },
+            },
+        })
+        .then((deletedDependency) => {
+            console.log('Deleted dependency:', deletedDependency);
+            return deletedDependency;
+        });
+};

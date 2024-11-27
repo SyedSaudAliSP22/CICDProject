@@ -69,6 +69,15 @@ function populateTasksTable() {
           task.dependencies.forEach((dependency) => {
             const dependencyItem = document.createElement('li');
             dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
+
+            // Add delete button for the dependency
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Delete';
+            deleteButton.classList.add('delete-dependency-button');
+            deleteButton.onclick = () => deleteDependency(task.id, dependency.dependsOnTask.id);
+            dependencyItem.appendChild(deleteButton);
+
+
             dependencyList.appendChild(dependencyItem);
           });
         }
@@ -121,7 +130,7 @@ function addTask(event) {
     .then((createdTask) => {
       // Send selected dependencies for the created task
       const dependencyPromises = selectedDependencyIds.map(dependsOnTaskId =>
-        fetch(`${apiUrl}/task-dependencies/${createdTask.id}/dependency`, {
+        fetch(`${apiUrl}/taskDependencies/${createdTask.id}/dependency`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dependsOnTaskId }),
@@ -155,11 +164,11 @@ function deleteTask(id) {
 
 // Function for DISPLAYING update form
 function displayUpdateTask(id) {
-  
+
   fetch(`${apiUrl}/statuses`)
     .then((response) => response.json())
     .then((statuses) => {
-      
+
       const taskStatus = document.getElementById('taskStatus');
       statuses.forEach((status) => {
         document.getElementById("statusUpdateChoices").innerHTML += `
@@ -171,18 +180,18 @@ function displayUpdateTask(id) {
     })
     .catch((error) => console.error('Error fetching statuses:', error));
 
-    document.getElementById("updateTaskForm").style.opacity = '1';
+  document.getElementById("updateTaskForm").style.opacity = '1';
 }
 
 // function to update task
-function updateTask(id, statusId){
+function updateTask(id, statusId) {
 
   fetch(`${apiUrl}/tasks/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ 
+    body: JSON.stringify({
       statusId: parseInt(statusId)
     })
   })
@@ -190,9 +199,9 @@ function updateTask(id, statusId){
       populateTasksTable(); // Refresh the table
     })
     .catch((error) => console.error('Error deleting task:', error));
-    
-    document.getElementById("updateTaskForm").style.opacity = '0';
-    document.getElementById("statusUpdateChoices").innerHTML = '';
+
+  document.getElementById("updateTaskForm").style.opacity = '0';
+  document.getElementById("statusUpdateChoices").innerHTML = '';
 }
 
 
@@ -333,6 +342,19 @@ function populateDependenciesOptions() {
     })
     .catch((error) => console.error('Error fetching tasks for dependencies:', error));
 }
+
+// Delete dependency for a specific task
+function deleteDependency(taskId, dependsOnTaskId) {
+  fetch(`${apiUrl}/taskDependencies/${taskId}/dependency/${dependsOnTaskId}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  })
+    .then(() => {
+      populateTasksTable(); // Refresh the table to reflect changes
+    })
+    .catch((error) => console.error('Error deleting dependency:', error));
+}
+
 
 
 document.addEventListener("DOMContentLoaded", () => {
