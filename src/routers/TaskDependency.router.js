@@ -3,6 +3,7 @@ const router = express.Router();
 const {
     addDependency,
     getDependencies,
+    updateDependency,
     deleteDependency
 } = require('../models/TaskDependency.model');
 
@@ -27,6 +28,19 @@ router.get('/:taskId/dependencies', (req, res, next) => {
         .then((dependencies) => res.status(200).json(dependencies))
         .catch((error) => {
             console.error('Error retrieving dependency:', error);
+            res.status(500).json({ error: 'Internal server error.' });
+        });
+});
+
+// Update a dependency for a specific task
+router.put('/:dependencyId', (req, res, next) => {
+    const { dependencyId } = req.params;
+    const { newDependsOnTaskId } = req.body;
+
+    updateDependency(parseInt(dependencyId), parseInt(newDependsOnTaskId))
+        .then((updatedDependency) => res.status(200).json(updatedDependency))
+        .catch((error) => {
+            console.error('Error updating dependency:', error);
             res.status(500).json({ error: 'Internal server error.' });
         });
 });

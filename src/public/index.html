@@ -51,7 +51,8 @@
     }
 
     /* The Close Button */
-    .close {
+    .close,
+    .close-dependency {
       color: #aaaaaa;
       float: right;
       font-size: 28px;
@@ -59,7 +60,9 @@
     }
 
     .close:hover,
-    .close:focus {
+    .close:focus,
+    .close-dependency:hover,
+    .close-dependency:focus {
       color: #000;
       text-decoration: none;
       cursor: pointer;
@@ -191,7 +194,7 @@
         <ul class="task-assignees"></ul>
       </td>
       <td>
-        <ul class="task-dependencies"></ul>
+        <ol class="task-dependencies"></ol>
       </td>
       <td>
         <button class="delete-button">Delete</button>
@@ -220,6 +223,21 @@
         <input type="text" id="userName" placeholder="Enter your name" required />
         <input type="text" id="commentMsg" placeholder="Enter a message.." required />
         <button type="submit">Add Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal for displaying Tasks to update dependency -->
+  <div id="updateDependencyModal" class="modal">
+    <div class="modal-content">
+      <span class="close-dependency">&times;</span>
+      <h2>Update Dependency</h2>
+      <form id="updateDependencyForm">
+        <label for="newDependsOnTaskId">New Dependency:</label>
+        <select id="newDependsOnTaskId" required>
+          <!-- Tasks will be displayed here -->
+        </select>
+        <button type="submit">Update</button>
       </form>
     </div>
   </div>
