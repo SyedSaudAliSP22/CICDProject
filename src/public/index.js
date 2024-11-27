@@ -332,16 +332,6 @@ function statusSelected() {
       option.appendChild(output);
       selectStatusFilter.appendChild(option);
     }
-    // const removeFilterBtn = document.createElement("button");
-    // removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
-    // removeFilterBtn.setAttribute("type", "button");
-    // const removeFilterIcon = document.createElement("i");
-    // removeFilterIcon.classList.add("fas", "fa-ban");
-    // removeFilterBtn.appendChild(removeFilterIcon);
-    // removeFilterBtn.addEventListener("click", () => {
-    //   alert("Remove Filter Button is clicked");
-    // });
-    // formFilter.append(removeFilterBtn);
     formFilter.append(document.createElement("br"));
     listenerEvent();
   }
