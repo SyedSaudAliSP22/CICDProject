@@ -44,6 +44,7 @@ function populateTasksTable() {
       tasksTableBody.innerHTML = ""; // Clear existing rows
 
       tasks.forEach((task) => {
+        console.log("Populate Task Table Tasks: ", task);
         const row = document.importNode(rowTemplate, true);
         row.querySelector(".task-id").textContent = task.id;
         row.querySelector(".task-name").textContent = task.name;
@@ -51,7 +52,7 @@ function populateTasksTable() {
         row.querySelector(".delete-button").onclick = function () {
           deleteTask(task.id);
         };
-        row.querySelector('.update-button').onclick = function () {
+        row.querySelector(".update-button").onclick = function () {
           displayUpdateTask(task.id);
         };
 
@@ -62,12 +63,12 @@ function populateTasksTable() {
         });
 
         // Dependency Section
-        const dependencyList = row.querySelector('.task-dependencies'); // Get existing list
-        dependencyList.innerHTML = ''; // Clear existing list items
+        const dependencyList = row.querySelector(".task-dependencies"); // Get existing list
+        dependencyList.innerHTML = ""; // Clear existing list items
 
         if (task.dependencies.length > 0) {
           task.dependencies.forEach((dependency) => {
-            const dependencyItem = document.createElement('li');
+            const dependencyItem = document.createElement("li");
             dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
             dependencyList.appendChild(dependencyItem);
           });
@@ -103,8 +104,12 @@ function addTask(event) {
     (option) => +option.value
   );
 
-  const selectedDependenciesOptions = document.querySelectorAll('#dependencies option:checked');
-  const selectedDependencyIds = Array.from(selectedDependenciesOptions).map((option) => +option.value);
+  const selectedDependenciesOptions = document.querySelectorAll(
+    "#dependencies option:checked"
+  );
+  const selectedDependencyIds = Array.from(selectedDependenciesOptions).map(
+    (option) => +option.value
+  );
 
   fetch(`${apiUrl}/tasks`, {
     method: "POST",
@@ -120,10 +125,10 @@ function addTask(event) {
     .then((response) => response.json())
     .then((createdTask) => {
       // Send selected dependencies for the created task
-      const dependencyPromises = selectedDependencyIds.map(dependsOnTaskId =>
+      const dependencyPromises = selectedDependencyIds.map((dependsOnTaskId) =>
         fetch(`${apiUrl}/task-dependencies/${createdTask.id}/dependency`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ dependsOnTaskId }),
         })
       );
@@ -133,7 +138,7 @@ function addTask(event) {
     })
     .then((task) => {
       if (!task || task.error) {
-        console.error('Error in response:', task?.error || 'Unknown error');
+        console.error("Error in response:", task?.error || "Unknown error");
         return;
       }
       populateTasksTable(); // Refresh the table
@@ -155,52 +160,47 @@ function deleteTask(id) {
 
 // Function for DISPLAYING update form
 function displayUpdateTask(id) {
-  
   fetch(`${apiUrl}/statuses`)
     .then((response) => response.json())
     .then((statuses) => {
-      
-      const taskStatus = document.getElementById('taskStatus');
+      const taskStatus = document.getElementById("taskStatus");
       statuses.forEach((status) => {
         document.getElementById("statusUpdateChoices").innerHTML += `
           <input type="radio" id="status-${status.id}" name="updateTaskStatusChoice" value="${status.text}" onclick="updateTask(${id}, ${status.id})">
           <label for="${status.text}">${status.text}</label><br>
         `;
       });
-
     })
-    .catch((error) => console.error('Error fetching statuses:', error));
+    .catch((error) => console.error("Error fetching statuses:", error));
 
-    document.getElementById("updateTaskForm").style.opacity = '1';
+  document.getElementById("updateTaskForm").style.opacity = "1";
 }
 
 // function to update task
-function updateTask(id, statusId){
-
+function updateTask(id, statusId) {
   fetch(`${apiUrl}/tasks/${id}`, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify({ 
-      statusId: parseInt(statusId)
-    })
+    body: JSON.stringify({
+      statusId: parseInt(statusId),
+    }),
   })
     .then(() => {
       populateTasksTable(); // Refresh the table
     })
-    .catch((error) => console.error('Error deleting task:', error));
-    
-    document.getElementById("updateTaskForm").style.opacity = '0';
-    document.getElementById("statusUpdateChoices").innerHTML = '';
+    .catch((error) => console.error("Error deleting task:", error));
+
+  document.getElementById("updateTaskForm").style.opacity = "0";
+  document.getElementById("statusUpdateChoices").innerHTML = "";
 }
 
-
-// document.addEventListener('DOMContentLoaded', () => {
 //Ali's function
 //flag to know which filter was selected
 let statusFlag = false;
 let AssigneeFlag = false;
+let dateFlag = false;
 //check if event listener exists
 let eventListenerExists = false;
 //object variable to save multiple filters
@@ -219,8 +219,49 @@ function fetchTasksByFilter(data) {
     .then((response) => {
       return response.json();
     })
-    .then((tasks) => {
-      console.log("Tasks has been fetched: ", tasks);
+    .then((body) => {
+      console.log("Tasks has been fetched: ", body);
+      const taskList = body.tasks;
+      const tasksTableBody = document.getElementById("tasksTableBody");
+      const rowTemplate = document.getElementById("taskRowTemplate").content;
+      const assigneeLiTemplate =
+        document.getElementById("assigneeLiTemplate").content;
+      tasksTableBody.innerHTML = ""; // Clear existing rows
+      taskList.forEach((taskItem) => {
+        const row = document.importNode(rowTemplate, true);
+        //assign task properties
+        row.querySelector(".task-id").textContent = taskItem.id;
+        row.querySelector(".task-name").textContent = taskItem.name;
+        row.querySelector(".task-status").textContent = taskItem.status.text;
+        row.querySelector(".delete-button").onclick = () => {
+          deleteTask(taskItem.id);
+        };
+        row.querySelector(".update-button").onclick = () => {
+          displayUpdateTask(taskItem.id);
+        };
+        //Ul is unordered list
+        const assigneeUl = row.querySelector(".task-assignees");
+        const assigneeList = taskItem.persons;
+        assigneeList.forEach((person) => {
+          //li is listed item
+          const assigneeLi = createAssigneeLi(
+            assigneeLiTemplate,
+            taskItem,
+            person
+          );
+          assigneeUl.appendChild(assigneeLi);
+        });
+        const dependencyList = row.querySelector(".task-dependencies");
+        dependencyList.innerHTML = ""; //clear existing items
+        if (taskItem.dependencies.length > 0) {
+          taskItem.dependencies.forEach(function (dependency) {
+            const dependencyItem = document.createElement("li");
+            dependencyItem.textContent = dependency.dependsOnTask.name; // show name of dependency task
+            dependencyItem.appendChild(dependencyList);
+          });
+        }
+        tasksTableBody.appendChild(row);
+      });
     })
     .catch((error) => {
       console.error("Error fetching Tasks By Status: ", error);
@@ -245,14 +286,18 @@ function listenerEvent() {
     document.getElementById("btnFilter").addEventListener("click", () => {
       if (statusFlag) {
         const statusValue = document.getElementById("taskStatusFilter").value;
-        alert(`The status selected is ${statusValue}`);
-        filters.Status = statusValue;
+        filters.status = statusValue;
       }
       if (AssigneeFlag) {
         const assigneeValue =
           document.getElementById("taskAssigneeFilter").value;
-        alert(`The assingee selected is ${assigneeValue}`);
-        filters.Assignee = assigneeValue;
+        filters.assignee = assigneeValue;
+      }
+      if (dateFlag) {
+        const minDateValue = document.getElementById("taskDateFilterMin").value;
+        const maxDateValue = document.getElementById("taskDateFilterMax").value;
+        filters.startDate = minDateValue;
+        filters.endDate = maxDateValue;
       }
       console.log("Filter Values are: ", filters);
       fetchTasksByFilter(filters);
@@ -262,7 +307,6 @@ function listenerEvent() {
 }
 
 function statusSelected() {
-  alert("Status is selected");
   statusFlag = true;
   document.getElementById("myDropdown").classList.toggle("show");
   const formFilter = document.getElementById("Filter");
@@ -288,14 +332,22 @@ function statusSelected() {
       option.appendChild(output);
       selectStatusFilter.appendChild(option);
     }
-    //create new line for specific inputs
+    // const removeFilterBtn = document.createElement("button");
+    // removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
+    // removeFilterBtn.setAttribute("type", "button");
+    // const removeFilterIcon = document.createElement("i");
+    // removeFilterIcon.classList.add("fas", "fa-ban");
+    // removeFilterBtn.appendChild(removeFilterIcon);
+    // removeFilterBtn.addEventListener("click", () => {
+    //   alert("Remove Filter Button is clicked");
+    // });
+    // formFilter.append(removeFilterBtn);
     formFilter.append(document.createElement("br"));
     listenerEvent();
   }
 }
 
 function assigneesSelected() {
-  alert("Assignees is selected");
   AssigneeFlag = true;
   document.getElementById("myDropdown").classList.toggle("show");
   const formFilter = document.getElementById("Filter");
@@ -318,22 +370,58 @@ function assigneesSelected() {
   listenerEvent();
 }
 
+function createdDateSelected() {
+  dateFlag = true;
+  document.getElementById("myDropdown").classList.toggle("show");
+  const formFilter = document.getElementById("Filter");
+  if (!formFilter.querySelector("#btnFilter")) {
+    createFilterButton(formFilter);
+  }
+  if (
+    !formFilter.querySelector("#taskDateFilterMin") &&
+    !formFilter.querySelector("#taskDateFilterMax")
+  ) {
+    const startDateLabel = document.createElement("label");
+    startDateLabel.textContent = "Mininum Task Created Date: ";
+    startDateLabel.setAttribute("for", "taskDateFilterMin");
+    const endDateLabel = document.createElement("label");
+    endDateLabel.textContent = "Maximum Task Created Date: ";
+    endDateLabel.setAttribute("for", "taskDateFilterMax");
+    const startDateFilter = document.createElement("input");
+    startDateFilter.setAttribute("id", "taskDateFilterMin");
+    startDateFilter.setAttribute("type", "date");
+    const endDateFilter = document.createElement("input");
+    endDateFilter.setAttribute("id", "taskDateFilterMax");
+    endDateFilter.setAttribute("type", "date");
+    formFilter.appendChild(startDateLabel);
+    formFilter.appendChild(startDateFilter);
+    //add next input in new line
+    formFilter.appendChild(document.createElement("br"));
+    formFilter.appendChild(endDateLabel);
+    formFilter.appendChild(endDateFilter);
+  }
+  //create new line for specific inputs
+  formFilter.append(document.createElement("br"));
+  listenerEvent();
+}
+
 // Populate the dependencies dropdown with all tasks
 function populateDependenciesOptions() {
   fetch(`${apiUrl}/tasks`)
     .then((response) => response.json())
     .then((tasks) => {
-      const dependenciesSelect = document.getElementById('dependencies');
+      const dependenciesSelect = document.getElementById("dependencies");
       tasks.forEach((task) => {
-        const option = document.createElement('option');
+        const option = document.createElement("option");
         option.value = task.id;
         option.textContent = task.name;
         dependenciesSelect.appendChild(option);
       });
     })
-    .catch((error) => console.error('Error fetching tasks for dependencies:', error));
+    .catch((error) =>
+      console.error("Error fetching tasks for dependencies:", error)
+    );
 }
-
 
 document.addEventListener("DOMContentLoaded", () => {
   // Populate the status options on page load
@@ -349,5 +437,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("taskForm").addEventListener("submit", addTask);
 
   populateTasksTable();
-})
-// })
+});
