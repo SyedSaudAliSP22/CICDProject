@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 const saltRounds = 10;
 
-// The comparePassword function compares the password in the request body with the hash in res.locals.hash
+// The comparePassword function compares the password in the request body with the hash in res.userData.hash
 module.exports.comparePassword = function (req, res, next) {
     // Check password
     const callback = (err, isMatch) => {
@@ -9,28 +9,13 @@ module.exports.comparePassword = function (req, res, next) {
             console.error("Error bcrypt:", err);
             res.status(500).json(err);
         } else if (isMatch) {
-                next();
-            } else {
-                res.status(401).json({
-                    message: "Incorrect password! Please try again.",
-                });
-            }
-    };
-
-    bcrypt.compare(req.body.password, res.locals.hash, callback);
-};
-
-// The hashPassword function hashes the password in the request body
-module.exports.hashPassword = function (req, res, next) {
-    const callback = (err, hash) => {
-        if (err) {
-            console.error("Error bcrypt:", err);
-            res.status(500).json(err);
-        } else {
-            res.locals.hash = hash;
             next();
+        } else {
+            res.status(401).json({
+                message: "Incorrect password! Please try again.",
+            });
         }
     };
-    console.log(req.body.password, saltRounds)
-    bcrypt.hash(req.body.password, saltRounds, callback);
+
+    bcrypt.compare(req.body.password, res.userData.hash, callback);
 };

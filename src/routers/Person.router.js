@@ -23,11 +23,11 @@ router.post('/login', (req, res, next) => {
       if (!person) {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
-      res.locals.hash = person.password;
-      res.locals.username = person.name;
-      res.locals.member_id = person.id;
-      res.locals.role = person.role;
-      next();
+      res.userData.hash = person.password;
+      res.userData.email = person.email;
+      res.userData.person_id = person.id;
+      res.userData.role = person.role;
+      next(); // next() to comparePassword
     })
     .catch(function (error) {
       return res.status(500).json({ message: error.message });

@@ -13,6 +13,16 @@ const roles = [
   { name: 'User' },
 ];
 
+const permissions = [
+  { name: 'View Tasks', description: 'Can view tasks' },
+  { name: 'Create Tasks', description: 'Can create tasks' },
+  { name: 'Edit Tasks', description: 'Can edit tasks' },
+  { name: 'Delete Tasks', description: 'Can delete tasks' },
+  { name: 'Assign Tasks', description: 'Can assign tasks to users' },
+  { name: 'Manage Users', description: 'Can manage user roles' },
+  { name: 'Approve Tasks', description: 'Can approve tasks for completion' },
+];
+
 // Seed Persons
 const persons = [
   { email: 'alice@example.com', name: 'Alice', password: 'password123', role: 1 }, // Task 1
@@ -44,9 +54,27 @@ async function main() {
     data: statuses,
   });
 
-  const insertedRoles = await prisma.role.createMany({
+  await prisma.role.createMany({
     data: roles,
   });
+
+  const insertedRoles = await prisma.role.findMany();
+
+  // Seed Permissions
+  await prisma.permission.createMany({
+    data: permissions,
+  });
+
+  const insertedPermissions = await prisma.permission.findMany();
+
+  for (const permission of insertedPermissions) {
+    await prisma.rolePermission.create({
+      data: {
+        roleId: insertedRoles[0].id,
+        permissionId: permission.id,
+      },
+    });
+  }
 
   // Hash passwords and seed Persons
   const hashedPersons = [];

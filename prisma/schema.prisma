@@ -33,9 +33,10 @@ model Status {
 }
 
 model Role {
-  id      Int      @id @default(autoincrement())
-  name    String
-  persons Person[]
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  persons        Person[]
+  RolePermission RolePermission[]
 }
 
 model Person {
@@ -49,6 +50,21 @@ model Person {
   personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
 }
 
+model Permission {
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  description    String
+  RolePermission RolePermission[]
+}
+
+model RolePermission {
+  id           Int        @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+}
+
 model TaskAssignment {
   taskId     Int
   task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -59,20 +75,18 @@ model TaskAssignment {
   @@id(name: "assignmentId", [taskId, personId])
 }
 
-
 model Comment {
   id        Int      @id @default(autoincrement())
-  taskId    Int      
-  userName  String   
-  message   String   
-  createdAt DateTime @default(now()) 
-  
-  
+  taskId    Int
+  userName  String
+  message   String
+  createdAt DateTime @default(now())
+
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 }
 
 model AuditLog {
-  id            Int @id @default(autoincrement())
+  id            Int      @id @default(autoincrement())
   transactionId String?
   tableName     String
   recordId      Int?
@@ -93,4 +107,3 @@ model TaskDependency {
 
   @@unique([taskId, dependsOnTaskId]) // Ensures no duplicate dependencies
 }
-

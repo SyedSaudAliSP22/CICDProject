@@ -8,9 +8,9 @@ const tokenAlgorithm = process.env.JWT_ALGORITHM;
 module.exports.generateToken = function (req, res, next) {
 
     const payload = {
-        person_id: res.locals.person_id,
-        username: res.locals.username,
-        role: res.locals.role,
+        person_id: res.userData.person_id,
+        email: res.userData.email,
+        role: res.userData.role,
         timestamp: new Date()
     };
 
@@ -24,7 +24,7 @@ module.exports.generateToken = function (req, res, next) {
             console.error("Error jwt:", err);
             res.status(500).json(err);
         } else {
-            res.locals.token = token;
+            res.userData.token = token;
             next();
         }
     };
@@ -35,11 +35,10 @@ module.exports.generateToken = function (req, res, next) {
 // The sendToken function sends the token to the client.
 module.exports.sendToken = function (req, res, next) {
     res.status(200).json({
-        message: res.locals.message,
-        token: res.locals.token,
-        username: res.locals.username,
-        member_id: res.locals.person_id,
-        role: res.locals.role,
+        token: res.userData.token,
+        email: res.userData.email,
+        person_id: res.userData.person_id,
+        role: res.userData.role,
     });
 };
 
@@ -62,10 +61,10 @@ module.exports.verifyToken = function (req, res, next) {
             return res.status(401).json({ error: "Invalid token" });
         }
 
-        res.locals.username = decoded.username;
-        res.locals.member_id = decoded.person_id,
-            res.locals.role = decoded.role;
-        res.locals.tokenTimestamp = decoded.timestamp;
+        res.userData.email = decoded.email;
+        res.userData.member_id = decoded.person_id;
+        res.userData.role = decoded.role;
+        res.userData.tokenTimestamp = decoded.timestamp;
 
         next();
     };
@@ -75,11 +74,13 @@ module.exports.verifyToken = function (req, res, next) {
 
 // The verifyIsAdmin function checks if the user has the administrator role.
 module.exports.verifyIsAdmin = function (req, res, next) {
+    const roles = {
+        ADMIN: '1',
+        USER: '2',
+    }
 
-    console.log(res.locals.role, typeof (res.locals.role))
-    if (res.locals.role !== 2) {
+    if (res.userData.role !== roles.ADMIN) {
         return res.status(403).json({ error: 'Requires administrator role.' });
     }
     next();
-
 };
