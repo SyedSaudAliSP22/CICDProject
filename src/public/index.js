@@ -69,6 +69,22 @@ function populateTasksTable() {
           task.dependencies.forEach((dependency) => {
             const dependencyItem = document.createElement('li');
             dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
+
+            // Add update button for the dependency
+            const updateButton = document.createElement('button');
+            updateButton.textContent = 'Update';
+            updateButton.classList.add('update-dependency-button');
+            updateButton.onclick = () => openUpdateDependencyModal(dependency.id, task.id); // Open modal for updating
+            dependencyItem.appendChild(updateButton);
+
+            // Add delete button for the dependency
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Delete';
+            deleteButton.classList.add('delete-dependency-button');
+            deleteButton.onclick = () => deleteDependency(task.id, dependency.dependsOnTask.id);
+            dependencyItem.appendChild(deleteButton);
+
+
             dependencyList.appendChild(dependencyItem);
           });
         }
@@ -121,7 +137,7 @@ function addTask(event) {
     .then((createdTask) => {
       // Send selected dependencies for the created task
       const dependencyPromises = selectedDependencyIds.map(dependsOnTaskId =>
-        fetch(`${apiUrl}/task-dependencies/${createdTask.id}/dependency`, {
+        fetch(`${apiUrl}/taskDependencies/${createdTask.id}/dependency`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dependsOnTaskId }),
@@ -332,6 +348,85 @@ function populateDependenciesOptions() {
       });
     })
     .catch((error) => console.error('Error fetching tasks for dependencies:', error));
+}
+
+// Delete dependency for a specific task
+function deleteDependency(taskId, dependsOnTaskId) {
+  fetch(`${apiUrl}/taskDependencies/${taskId}/dependency/${dependsOnTaskId}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  })
+    .then((response) => response.json())
+    .then(() => {
+      populateTasksTable(); // Refresh the table to reflect changes
+    })
+    .catch((error) => console.error('Error deleting dependency:', error));
+}
+
+function updateDependency(dependencyId, newDependsOnTaskId) {
+  fetch(`${apiUrl}/taskDependencies/${dependencyId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ newDependsOnTaskId }),
+  })
+    .then((response) => response.json())
+    .then(() => {
+      populateTasksTable(); // Refresh the table to reflect changes
+    })
+    .catch((error) => {
+      console.error('Error updating dependency:', error)
+      alert(error)
+    });
+}
+
+
+// Open the update modal
+function openUpdateDependencyModal(dependencyId, currentTaskId) {
+  const modal = document.getElementById('updateDependencyModal');
+  modal.style.display = 'block';
+
+  // Populate task dependencies in the dropdown
+  const select = document.getElementById('newDependsOnTaskId');
+  select.innerHTML = ''; // Clear existing options
+
+  fetch(`${apiUrl}/tasks`)
+    .then(response => response.json())
+    .then(tasks => {
+      // Get all dependencies of the current task
+      const currentTask = tasks.find((t) => t.id === currentTaskId); // Find the current task
+      const existingDependencyIds = currentTask?.dependencies.map((dep) => dep.dependsOnTaskId) || []; // Get existing dependencies
+
+      tasks
+        .filter((t) => !existingDependencyIds.includes(t.id) && t.id !== currentTaskId) // Exclude the current task & dependencies
+        .forEach(task => {
+          const option = document.createElement('option');
+          option.value = task.id;
+          option.textContent = task.name; // Display task name
+          select.appendChild(option);
+        });
+    });
+
+  // Close modal when clicking on the close button
+  document.querySelector('.close-dependency').onclick = () => {
+    document.getElementById('updateDependencyModal').style.display = 'none';
+  };
+
+  // Add event listener for clicks outside the modal to close it
+  window.onclick = (event) => {
+    const modal = document.getElementById('updateDependencyModal');
+    if (event.target === modal) {
+      modal.style.display = 'none';
+    }
+  };
+
+  // Handle form submission
+  const form = document.getElementById('updateDependencyForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const newDependsOnTaskId = document.getElementById('newDependsOnTaskId').value;
+    updateDependency(dependencyId, newDependsOnTaskId);
+    modal.style.display = 'none';
+  };
 }
 
 
