@@ -1,88 +1,98 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project Management</title>
-  <link rel="stylesheet" href="index.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- <link rel="stylesheet" href="index.css"> -->
 </head>
 
 <body>
-  <header>
-    <nav>
-      <ul class="navbar">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="#" onclick="logout()" class="logout-btn">Logout</a></li>
-      </ul>
-    </nav>
-  </header>
-  <h1>Project Management</h1>
+    <header class="bg-dark text-white py-3">
+        <div class="container">
+            <nav class="d-flex justify-content-between align-items-center">
+                <a href="index.html" class="text-white text-decoration-none fs-4">Role Management</a>
+                <button id="logout-btn" class="btn btn-outline-danger">Logout</button>
+            </nav>
+        </div>
+    </header>
 
-  <!-- Form to add new task -->
-  <form id="taskForm">
-    <p>
-      <label for="taskName">Task Name:</label>
-      <input type="text" id="taskName" name="taskName" required />
-    </p>
-    <p>
-      <label for="taskStatus">Status:</label>
-      <select id="taskStatus" name="taskStatus" required></select>
-    </p>
-    <p>
-      <label for="assignees">Assign To:</label>
-      <select id="assignees" name="assignees" multiple required></select>
-    </p>
-    <button type="submit">Add Task</button>
-  </form>
+    <div class="container py-5">
+        <form id="role-management-form" class="p-4 bg-light shadow rounded col-md-6 mx-auto">
+            <h1 class="text-center mb-4">Role Management</h1>
 
-  <h2>All Tasks</h2>
+            <div class="mb-3">
+                <label for="action-select" class="form-label">Select Action:</label>
+                <select id="action-select" name="action-select" class="form-select">
+                    <option value="" selected disabled>Please select an action</option>
+                    <option value="create">Create New Role</option>
+                    <option value="update">Update Existing Role</option>
+                </select>
+            </div>
 
-  <!-- Table to view all tasks -->
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Status</th>
-        <th>Assignees</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="tasksTableBody">
-      <!-- Rows will be populated by JavaScript -->
-    </tbody>
-  </table>
+            <div id="create-role-section" class="mb-3" style="display: none;">
+                <label for="new-role-name" class="form-label">New Role Name:</label>
+                <input type="text" id="new-role-name" name="new-role-name" class="form-control" />
+            </div>
 
-  <!-- Template for task row -->
-  <template id="taskRowTemplate">
-    <tr>
-      <td class="task-id"></td>
-      <td class="task-name"></td>
-      <td class="task-status"></td>
-      <td>
-        <ul class="task-assignees"></ul>
-      </td>
-      <td>
-        <button class="delete-button">Delete</button>
-      </td>
-    </tr>
-  </template>
+            <div id="update-role-section" class="mb-3" style="display: none;">
+                <label for="existing-role-select" class="form-label">Select Existing Role:</label>
+                <select id="existing-role-select" name="existing-role-select" class="form-select">
+                    <!-- Existing roles will be populated here -->
+                </select>
+            </div>
 
-  <template id="assigneeLiTemplate">
-    <li>
-      <span class="assigneeName"></span>
-      <button class="unassignButton">❌</button>
-    </li>
-  </template>
+            <div id="permissions-section" class="mb-3" style="display: none;">
+                <label for="permissions-select" class="form-label">Permissions:</label>
+                <select multiple id="permissions-select" name="permissions-select" class="form-select">
+                    <!-- Permissions will be dynamically populated -->
+                </select>
+            </div>
 
-  <!-- Footer Section -->
-  <footer>
-    <p>&copy; 2024 Continuous Debugging. All rights reserved.</p>
-  </footer>
+            <div class="text-center">
+                <button type="submit" class="btn btn-outline-primary rounded-pill">Save Role</button>
+            </div>
+        </form>
+    </div>
 
-  <script src="index.js" type="text/javascript"></script>
-  <script src="authAdmin.js" type="text/javascript"></script>
+    <footer class="bg-dark text-center text-white py-3 fixed-bottom">
+        <div class="container pt-2">
+            <p>&copy; 2024 Continuous Debugging. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { checkIsAdmin, logout, fetchRolesAndPermissions, handleActionSelection, handleRoleSelection, handleRoleFormSubmit } from '../functions.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkIsAdmin();
+
+            const token = localStorage.getItem('token');
+            const actionSelect = document.getElementById('action-select');
+            const createRoleSection = document.getElementById('create-role-section');
+            const updateRoleSection = document.getElementById('update-role-section');
+            const existingRoleSelect = document.getElementById('existing-role-select');
+            const newRoleNameInput = document.getElementById('new-role-name');
+            const permissionsSection = document.getElementById('permissions-section');
+            const permissionsSelect = document.getElementById('permissions-select');
+            const roleManagementForm = document.getElementById('role-management-form');
+
+            // Hide sections initially
+            createRoleSection.style.display = 'none';
+            updateRoleSection.style.display = 'none';
+
+            fetchRolesAndPermissions(token, existingRoleSelect, permissionsSelect);
+            handleActionSelection(actionSelect, createRoleSection, updateRoleSection, permissionsSection);
+            handleRoleSelection(token, existingRoleSelect, permissionsSelect);
+            roleManagementForm.addEventListener('submit', (e) => handleRoleFormSubmit(e, actionSelect, existingRoleSelect, newRoleNameInput, permissionsSelect, token));
+        });
+
+        const logoutButton = document.getElementById('logout-btn');
+        logoutButton.addEventListener('click', logout);
+    </script>
 </body>
 
 </html>

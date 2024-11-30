@@ -9,7 +9,7 @@ module.exports.generateToken = function (req, res, next) {
 
     const payload = {
         person_id: res.locals.person_id,
-        username: res.locals.username,
+        email: res.locals.email,
         role: res.locals.role,
         timestamp: new Date()
     };
@@ -35,10 +35,9 @@ module.exports.generateToken = function (req, res, next) {
 // The sendToken function sends the token to the client.
 module.exports.sendToken = function (req, res, next) {
     res.status(200).json({
-        message: res.locals.message,
         token: res.locals.token,
-        username: res.locals.username,
-        member_id: res.locals.person_id,
+        email: res.locals.email,
+        person_id: res.locals.person_id,
         role: res.locals.role,
     });
 };
@@ -62,9 +61,9 @@ module.exports.verifyToken = function (req, res, next) {
             return res.status(401).json({ error: "Invalid token" });
         }
 
-        res.locals.username = decoded.username;
-        res.locals.member_id = decoded.person_id,
-            res.locals.role = decoded.role;
+        res.locals.email = decoded.email;
+        res.locals.member_id = decoded.person_id;
+        res.locals.role = decoded.role;
         res.locals.tokenTimestamp = decoded.timestamp;
 
         next();
@@ -75,11 +74,13 @@ module.exports.verifyToken = function (req, res, next) {
 
 // The verifyIsAdmin function checks if the user has the administrator role.
 module.exports.verifyIsAdmin = function (req, res, next) {
+    const roles = {
+        ADMIN: 1,
+        USER: 2,
+    }
 
-    console.log(res.locals.role, typeof (res.locals.role))
-    if (res.locals.role !== 2) {
+    if (res.locals.role !== roles.ADMIN) {
         return res.status(403).json({ error: 'Requires administrator role.' });
     }
     next();
-
 };

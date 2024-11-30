@@ -36,9 +36,10 @@ model Status {
 }
 
 model Role {
-  id      Int      @id @default(autoincrement())
-  name    String
-  persons Person[]
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  persons        Person[]
+  RolePermission RolePermission[]
 }
 
 model Person {
@@ -50,6 +51,21 @@ model Person {
   avatar     String?
   tasks      TaskAssignment[]
   personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
+}
+
+model Permission {
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  description    String
+  RolePermission RolePermission[]
+}
+
+model RolePermission {
+  id           Int        @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 }
 
 model TaskAssignment {
