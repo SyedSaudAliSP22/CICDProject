@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
   <head>
     <title>Project Management</title>
     <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
@@ -125,6 +126,174 @@
 
     <h2>All Tasks</h2>
 
+
+<head>
+  <title>Project Management</title>
+  <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    /* The Modal (background) */
+    .modal {
+      display: none;
+      /* Hidden by default */
+      position: fixed;
+      /* Stay in place */
+      z-index: 1;
+      /* Sit on top */
+      padding-top: 100px;
+      /* Location of the box */
+      left: 0;
+      top: 0;
+      width: 100%;
+      /* Full width */
+      height: 100%;
+      /* Full height */
+      overflow: auto;
+      /* Enable scroll if needed */
+      background-color: rgb(0, 0, 0);
+      /* Fallback color */
+      background-color: rgba(0, 0, 0, 0.4);
+      /* Black w/ opacity */
+    }
+
+    /* Modal Content */
+    .modal-content {
+      background-color: #fefefe;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+    }
+
+    /* The Close Button */
+    .close,
+    .close-dependency {
+      color: #aaaaaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus,
+    .close-dependency:hover,
+    .close-dependency:focus {
+      color: #000;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #updateTaskForm {
+      background: #e2bde2c2;
+      display: grid;
+      position: absolute;
+      top: 31vh;
+      left: 30vw;
+      width: 40vw;
+      height: 30vw;
+      font-size: 2.5vw;
+      opacity: 0;
+    }
+
+
+    .dropBtn {
+      background-color: #000000;
+      color: white;
+      padding: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dropBtn:hover {
+      background-color: #828282;
+      color: black;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f6f6f6;
+      min-width: 230px;
+      overflow: auto;
+      border: 1px solid #ddd;
+      z-index: 1;
+    }
+
+    .dropdown-content a {
+      color: rgb(95, 120, 84);
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .dropdown a:hover {
+      background-color: #ddd;
+    }
+
+    .dropdown-content.show {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Project Management</h1>
+
+  <!-- Form to add new task -->
+  <form id="taskForm">
+    <p>
+      <label for="taskName">Task Name:</label>
+      <input type="text" id="taskName" name="taskName" required />
+    </p>
+    <p>
+      <label for="taskStatus">Status:</label>
+      <select id="taskStatus" name="taskStatus" required></select>
+    </p>
+    <p>
+      <label for="assignees">Assign To:</label>
+      <select id="assignees" name="assignees" multiple required></select>
+    </p>
+    <p>
+      <label for="dependencies">Dependencies:</label>
+      <select id="dependencies" name="dependencies" multiple></select>
+    </p>
+    <button type="submit">Add Task</button>
+  </form>
+
+  <h2>All Tasks</h2>
+  <!-- Ali's Feature: Filtering Menu -->
+  <div class="dropdown">
+    <button onclick="dropIt('myDropdown')" class="dropBtn">
+      Filter Tasks
+    </button>
+    <div id="myDropdown" class="dropdown-content">
+      <a onclick="statusSelected()">Status</a>
+      <a onclick="assigneesSelected()">Assignees</a>
+    </div>
+  </div>
+  <form id="Filter"></form>
+
+  <h2>All Tasks</h2>
+
+
     <!-- Table to view all tasks -->
     <table>
       <thead>
@@ -162,6 +331,7 @@
           </button>
         </td>
       </tr>
+
     </template>
 
     <template id="assigneeLiTemplate">
@@ -194,6 +364,48 @@
           />
           <button type="submit">Add Comment</button>
         </form>
+
+    </thead>
+    <tbody id="tasksTableBody">
+      <!-- Rows will be populated by JavaScript -->
+    </tbody>
+  </table>
+
+  <!-- Template for task row -->
+  <template id="taskRowTemplate">
+    <tr>
+      <td class="task-id"></td>
+      <td class="task-name"></td>
+      <td class="task-status"></td>
+      <td>
+        <ul class="task-assignees"></ul>
+      </td>
+      <td>
+        <ol class="task-dependencies"></ol>
+      </td>
+      <td>
+        <button class="delete-button">Delete</button>
+        <button class="update-button">Update</button>
+        <button id="viewCmtsBtn" class="view-comments-button">View Comments</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="assigneeLiTemplate">
+    <li>
+      <span class="assigneeName"></span>
+      <button class="unassignButton">❌</button>
+    </li>
+  </template>
+
+  <!-- Modal for viewing and managing comments -->
+  <div id="commentsModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Comments</h2>
+      <div id="commentsList">
+        <!-- Comments will be displayed here -->
+
       </div>
     </div>
 
@@ -210,11 +422,42 @@
       </div>
     </form>
 
-    <script src="./index.js" type="text/javascript"></script>
-    <script>
-      function dropIt(e) {
-        document.getElementById(e).classList.toggle("show");
-      }
-    </script>
-  </body>
+  <!-- Modal for displaying Tasks to update dependency -->
+  <div id="updateDependencyModal" class="modal">
+    <div class="modal-content">
+      <span class="close-dependency">&times;</span>
+      <h2>Update Dependency</h2>
+      <form id="updateDependencyForm">
+        <label for="newDependsOnTaskId">New Dependency:</label>
+        <select id="newDependsOnTaskId" required>
+          <!-- Tasks will be displayed here -->
+        </select>
+        <button type="submit">Update</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./index.js" type="text/javascript"></script>
+  <script src="./comment.js" type="text/javascript"></script>
+  <!-- <script src="./comments.js" type="text/javascript"></script> -->
+
+  <script src="./index.js" type="text/javascript"></script>
+
+  <form id="updateTaskForm">
+    <p>Select new task status:</p>
+    <div id="statusUpdateChoices">
+      <!-- To be filled in with javascript -->
+    </div>
+
+  </form>
+
+  <script src="./index.js" type="text/javascript"></script>
+  <script>
+    function dropIt(e) {
+      document.getElementById(e).classList.toggle("show");
+    }
+  </script>
+</body>
+
+
 </html>

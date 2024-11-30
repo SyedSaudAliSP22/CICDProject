@@ -18,10 +18,10 @@ app.use('/statuses', statusRouter);
 app.use('/persons', personRouter);
 app.use('/comments', commentRouter);
 app.use('/auditLogs', auditLogRouter);
-app.use('/task-dependencies', taskDependencyRouter);
+app.use('/taskDependencies', taskDependencyRouter);
 
 app.use((req, res, next) => {
-  next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`)); 
+  next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
 });
 
 // eslint-disable-next-line no-unused-vars
