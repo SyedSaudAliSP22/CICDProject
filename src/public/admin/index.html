@@ -84,9 +84,9 @@
             createRoleSection.style.display = 'none';
             updateRoleSection.style.display = 'none';
 
-            fetchRolesAndPermissions(existingRoleSelect, permissionsSelect);
+            fetchRolesAndPermissions(token, existingRoleSelect, permissionsSelect);
             handleActionSelection(actionSelect, createRoleSection, updateRoleSection, permissionsSection);
-            handleRoleSelection(existingRoleSelect, permissionsSelect);
+            handleRoleSelection(token, existingRoleSelect, permissionsSelect);
             roleManagementForm.addEventListener('submit', (e) => handleRoleFormSubmit(e, actionSelect, existingRoleSelect, newRoleNameInput, permissionsSelect, token));
         });
 

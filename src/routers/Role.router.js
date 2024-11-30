@@ -1,7 +1,9 @@
 const express = require('express');
 const { getAllRoles, createNewRole, updateRoleByRoleId } = require('../models/Role.model');
-const { verifyIsAdmin } = require('../middleware/jwtMiddleware');
+const { verifyToken, verifyIsAdmin } = require('../middleware/jwtMiddleware');
 const router = express.Router();
+
+router.use(verifyToken);
 
 router.get('/', (req, res, next) => {
     getAllRoles()

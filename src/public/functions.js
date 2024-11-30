@@ -1,5 +1,10 @@
 export const apiUrl = "http://localhost:3000";
 
+export const roles = {
+    ADMIN: 1,
+    USER: 2,
+};
+
 // Function to handle login
 export function handleLogin(event) {
     event.preventDefault(); // Prevent form submission
@@ -19,17 +24,17 @@ export function handleLogin(event) {
         .then(function (response) {
             if (response.status === 200) {
                 response.json().then(function (data) {
-
+                    console.log(data.role);
                     localStorage.setItem('token', data.token);
-                    localStorage.setItem('username', data.username);
-                    localStorage.setItem('member_id', data.user_id);
+                    localStorage.setItem('email', data.email);
+                    localStorage.setItem('member_id', data.person_id);
                     localStorage.setItem('role', data.role);
 
-                    if (data.role === 1) {    // 1 is admin role
+                    if (data.role === roles.ADMIN) {
                         // Redirect to admin page
                         window.location.href = "/admin/index.html";
                     }
-                    if (data.role === 2) {    // 2 is user role
+                    if (data.role === roles.USER) {
                         // Redirect to non-admin home page
                         window.location.href = "/index.html";
                     }
@@ -60,13 +65,8 @@ export function checkLogin() {
 
 // Function to check if user is logged in and not an admin
 export function checkIsAdmin() {
-    const roles = {
-        ADMIN: '1',
-        USER: '2',
-    }
-
     if (localStorage.getItem('token')) {
-        if (localStorage.getItem('role') !== roles.ADMIN) {
+        if (parseInt(localStorage.getItem('role')) !== roles.ADMIN) {
             window.location.href = '/index.html'; // Redirect to non-admin home page
         }
     } else {
@@ -84,8 +84,12 @@ export function logout() {
 }
 
 // Function to fetch roles and permissions
-export function fetchRolesAndPermissions(existingRoleSelect, permissionsSelect) {
-    fetch(`${apiUrl}/roles`)
+export function fetchRolesAndPermissions(token, existingRoleSelect, permissionsSelect) {
+    fetch(`${apiUrl}/roles`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        }
+    })
         .then(response => response.json())
         .then(roles => {
             existingRoleSelect.innerHTML = '<option value="">Select a Role</option>';
@@ -97,7 +101,11 @@ export function fetchRolesAndPermissions(existingRoleSelect, permissionsSelect) 
             });
         });
 
-    fetch(`${apiUrl}/permissions`)
+    fetch(`${apiUrl}/permissions`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        }
+    })
         .then(response => response.json())
         .then(permissions => {
             permissionsSelect.innerHTML = '';
@@ -132,12 +140,16 @@ export function handleActionSelection(actionSelect, createRoleSection, updateRol
 };
 
 // Function to handle role selection
-export function handleRoleSelection(existingRoleSelect, permissionsSelect) {
+export function handleRoleSelection(token, existingRoleSelect, permissionsSelect) {
     existingRoleSelect.addEventListener('change', () => {
         const selectRoleId = existingRoleSelect.value;
 
         if (selectRoleId) {
-            fetch(`${apiUrl}/rolePermissions/${selectRoleId}`)
+            fetch(`${apiUrl}/rolePermissions/${selectRoleId}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                }
+            })
                 .then(response => response.json())
                 .then(rolePermissions => {
                     for (let i = 0; i < permissionsSelect.options.length; i++) {
