@@ -30,4 +30,21 @@ router.get('/', (req, res) => {
         });
 });
 
+router.post('/undo/:id', (req, res) => {
+    const logId = parseInt(req.params.id, 10);
+
+    if (isNaN(logId)) {
+        return res.status(400).json({ error: 'Invalid log ID' });
+    }
+
+    auditLogModel.undoAuditLog(logId)
+        .then((result) => {
+            res.json({ message: 'Undo successful', data: result });
+        })
+        .catch((error) => {
+            console.error('Error undoing audit log:', error);
+            res.status(500).json({ error: 'Failed to undo action' });
+        });
+});
+
 module.exports = router;

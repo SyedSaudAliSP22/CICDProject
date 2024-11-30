@@ -24,7 +24,7 @@ app.use('/permissions', permissionRouter);
 app.use('/rolePermissions', rolePermissionRouter)
 app.use('/comments', commentRouter);
 app.use('/auditLogs', auditLogRouter);
-app.use('/task-dependencies', taskDependencyRouter);
+app.use('/taskDependencies', taskDependencyRouter);
 
 app.use((req, res, next) => {
   next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));
