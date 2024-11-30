@@ -220,7 +220,7 @@ function fetchTasksByFilter(data) {
       return response.json();
     })
     .then((body) => {
-      console.log("Tasks has been fetched: ", body);
+      // console.log("Tasks has been fetched: ", body);
       const taskList = body.tasks;
       const tasksTableBody = document.getElementById("tasksTableBody");
       const rowTemplate = document.getElementById("taskRowTemplate").content;
@@ -311,7 +311,7 @@ function listenerEvent() {
         delete filters.startDate;
         delete filters.endDate;
       }
-      console.log("Filter Values are: ", filters);
+      // console.log("Filter Values are: ", filters);
       fetchTasksByFilter(filters);
     });
     eventListenerExists = true;
@@ -351,7 +351,7 @@ function statusSelected() {
     removeFilterIcon.classList.add("fas", "fa-ban");
     removeFilterBtn.appendChild(removeFilterIcon);
     removeFilterBtn.addEventListener("click", () => {
-      alert("Remove Filter Button for Status is clicked");
+      // alert("Remove Filter Button for Status is clicked");
       //make status flag false
       statusFlag = false;
       formFilter.removeChild(selectStatusLabel);
@@ -368,7 +368,7 @@ function statusSelected() {
       }
       //remove br element for task input
       const br = document.querySelector("#brTaskStatus");
-      console.log(br);
+      // console.log(br);
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
@@ -403,7 +403,7 @@ function assigneesSelected() {
     removeFilterIcon.classList.add("fas", "fa-ban");
     removeFilterBtn.appendChild(removeFilterIcon);
     removeFilterBtn.addEventListener("click", () => {
-      alert("Remove Filter Button for Assignee is clicked");
+      // alert("Remove Filter Button for Assignee is clicked");
       //make assignee flag false
       assigneeFlag = false;
       formFilter.removeChild(inputAssigneeLabel);
@@ -420,7 +420,7 @@ function assigneesSelected() {
       }
       //remove br element for assignee input
       const br = document.querySelector("#brTaskAssignee");
-      console.log(br);
+      // console.log(br);
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
@@ -471,7 +471,7 @@ function createdDateSelected() {
     removeFilterIcon.classList.add("fas", "fa-ban");
     removeFilterBtn.appendChild(removeFilterIcon);
     removeFilterBtn.addEventListener("click", () => {
-      alert("Remove Filter Button for Date is clicked");
+      // alert("Remove Filter Button for Date is clicked");
       //make date flag false
       dateFlag = false;
       formFilter.removeChild(startDateLabel);
@@ -490,10 +490,10 @@ function createdDateSelected() {
       }
       //remove br element for date input
       const brEnd = document.querySelector("#brTaskDateEnd");
-      console.log(brEnd);
+      // console.log(brEnd);
       brEnd.remove();
       const brStart = document.querySelector("#brTaskDateStart");
-      console.log(brStart);
+      // console.log(brStart);
       brStart.remove();
     });
     formFilter.appendChild(removeFilterBtn);
