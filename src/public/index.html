@@ -55,7 +55,8 @@
       }
 
       /* The Close Button */
-      .close {
+      .close,
+      .close-dependency {
         color: #aaaaaa;
         float: right;
         font-size: 28px;
@@ -63,7 +64,9 @@
       }
 
       .close:hover,
-      .close:focus {
+      .close:focus,
+      .close-dependency:hover,
+      .close-dependency:focus {
         color: #000;
         text-decoration: none;
         cursor: pointer;
@@ -80,6 +83,51 @@
         font-size: 2.5vw;
         opacity: 0;
       }
+
+      .dropBtn {
+      background-color: #000000;
+      color: white;
+      padding: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dropBtn:hover {
+      background-color: #828282;
+      color: black;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f6f6f6;
+      min-width: 230px;
+      overflow: auto;
+      border: 1px solid #ddd;
+      z-index: 1;
+    }
+
+    .dropdown-content a {
+      color: rgb(95, 120, 84);
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .dropdown a:hover {
+      background-color: #ddd;
+    }
+
+    .dropdown-content.show {
+      display: block;
+    }
     </style>
   </head>
 
@@ -197,11 +245,23 @@
       </div>
     </div>
 
+    <!-- Modal for displaying Tasks to update dependency -->
+    <div id="updateDependencyModal" class="modal">
+      <div class="modal-content">
+        <span class="close-dependency">&times;</span>
+        <h2>Update Dependency</h2>
+        <form id="updateDependencyForm">
+          <label for="newDependsOnTaskId">New Dependency:</label>
+          <select id="newDependsOnTaskId" required>
+            <!-- Tasks will be displayed here -->
+          </select>
+          <button type="submit">Update</button>
+        </form>
+      </div>
+    </div>
+
     <script src="./index.js" type="text/javascript"></script>
     <script src="./comment.js" type="text/javascript"></script>
-    <!-- <script src="./comments.js" type="text/javascript"></script> -->
-
-    <!-- <script src="./index.js" type="text/javascript"></script> -->
 
     <form id="updateTaskForm">
       <p>Select new task status:</p>
@@ -210,7 +270,6 @@
       </div>
     </form>
 
-    <!-- <script src="./index.js" type="text/javascript"></script> -->
     <script>
       function dropIt(e) {
         document.getElementById(e).classList.toggle("show");
