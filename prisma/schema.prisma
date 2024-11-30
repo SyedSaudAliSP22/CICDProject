@@ -24,6 +24,9 @@ model Task {
 
   // New field for tasks that depend on this task
   dependents TaskDependency[] @relation("TaskDependedOn")
+
+  //new field for date created
+  dateCreated DateTime @default(now())
 }
 
 model Status {
@@ -59,20 +62,18 @@ model TaskAssignment {
   @@id(name: "assignmentId", [taskId, personId])
 }
 
-
 model Comment {
   id        Int      @id @default(autoincrement())
-  taskId    Int      
-  userName  String   
-  message   String   
-  createdAt DateTime @default(now()) 
-  
-  
+  taskId    Int
+  userName  String
+  message   String
+  createdAt DateTime @default(now())
+
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 }
 
 model AuditLog {
-  id            Int @id @default(autoincrement())
+  id            Int      @id @default(autoincrement())
   transactionId String?
   tableName     String
   recordId      Int?
@@ -93,4 +94,3 @@ model TaskDependency {
 
   @@unique([taskId, dependsOnTaskId]) // Ensures no duplicate dependencies
 }
-

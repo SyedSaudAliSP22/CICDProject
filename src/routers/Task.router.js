@@ -7,7 +7,7 @@ const {
   updateTask,
   deleteTask,
   deleteTaskAssignment,
-  FilterTasks,
+  filterTasks,
 } = require("../models/Task.model");
 
 // Create a new task
@@ -60,15 +60,17 @@ router.delete("/:taskId/assignee/:personId", (req, res, next) => {
 //Ali's code
 //Advanced Filter
 router.get("/filters/:data", (req, res, next) => {
+  //Employ sorting functionality as well such as ascending descending task name order, task status
+  //(Remove comment above before CA1 submission)
   //parse the values in JSON to be sent to the model
   const data = JSON.parse(req.params.data);
   //change parameter value
-  return FilterTasks(data)
+  return filterTasks(data)
     .then(function (tasks) {
-      return res.json({ tasks: tasks });
+      return res.json({ tasks });
     })
     .catch((error) => {
-      return res.status(500).json({ error: error });
+      return res.status(500).json({ error });
     });
 });
 
