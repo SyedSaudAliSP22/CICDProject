@@ -15,6 +15,19 @@ module.exports.addDependency = function addDependency(taskId, dependsOnTaskId) {
         });
 };
 
+// Update a dependency
+module.exports.updateDependency = function updateDependency(dependencyId, newDependsOnTaskId) {
+    return prisma.taskDependency
+        .update({
+            where: { id: dependencyId },
+            data: { dependsOnTaskId: newDependsOnTaskId },
+        })
+        .then((updatedDependency) => {
+            console.log('Dependency updated:', updatedDependency);
+            return updatedDependency;
+        });
+};
+
 // Get dependencies for a specific task
 module.exports.getDependencies = function getDependencies(taskId) {
     return prisma.taskDependency
@@ -27,5 +40,24 @@ module.exports.getDependencies = function getDependencies(taskId) {
         .then((dependencies) => {
             console.log(`Dependencies for task ID ${taskId}:`, dependencies);
             return dependencies;
+        });
+};
+
+
+
+// Delete a dependency for a specific task
+module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTaskId) {
+    return prisma.taskDependency
+        .delete({
+            where: {
+                taskId_dependsOnTaskId: {
+                    taskId,
+                    dependsOnTaskId,
+                },
+            },
+        })
+        .then((deletedDependency) => {
+            console.log('Deleted dependency:', deletedDependency);
+            return deletedDependency;
         });
 };
