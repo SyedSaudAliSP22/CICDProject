@@ -46,6 +46,9 @@ module.exports.getAllTasks = function getAllTasks() {
           },
         },
         dependencies: {
+          orderBy: {
+            dependsOnTaskId: 'asc',
+          },
           include: {
             dependsOnTask: true,
           },
