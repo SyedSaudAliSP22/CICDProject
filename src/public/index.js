@@ -199,7 +199,7 @@ function updateTask(id, statusId) {
 //Ali's function
 //flag to know which filter was selected
 let statusFlag = false;
-let AssigneeFlag = false;
+let assigneeFlag = false;
 let dateFlag = false;
 //check if event listener exists
 let eventListenerExists = false;
@@ -277,7 +277,9 @@ function createFilterButton(form) {
   button.appendChild(buttonText);
   form.append(button);
   //create new line for specific inputs
-  form.append(document.createElement("br"));
+  const brElement = document.createElement("br");
+  brElement.setAttribute("id", "btnBr");
+  form.append(brElement);
 }
 
 //create eventlistener element based on filter options
@@ -287,17 +289,27 @@ function listenerEvent() {
       if (statusFlag) {
         const statusValue = document.getElementById("taskStatusFilter").value;
         filters.status = statusValue;
+      } else {
+        //remove status value
+        delete filters.status;
       }
-      if (AssigneeFlag) {
+      if (assigneeFlag) {
         const assigneeValue =
           document.getElementById("taskAssigneeFilter").value;
         filters.assignee = assigneeValue;
+      } else {
+        //remove assignee value
+        delete filters.assignee;
       }
       if (dateFlag) {
         const minDateValue = document.getElementById("taskDateFilterMin").value;
         const maxDateValue = document.getElementById("taskDateFilterMax").value;
         filters.startDate = minDateValue;
         filters.endDate = maxDateValue;
+      } else {
+        //remove date values
+        delete filters.startDate;
+        delete filters.endDate;
       }
       console.log("Filter Values are: ", filters);
       fetchTasksByFilter(filters);
@@ -332,13 +344,43 @@ function statusSelected() {
       option.appendChild(output);
       selectStatusFilter.appendChild(option);
     }
-    formFilter.append(document.createElement("br"));
+    const removeFilterBtn = document.createElement("button");
+    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
+    removeFilterBtn.setAttribute("type", "button");
+    const removeFilterIcon = document.createElement("i");
+    removeFilterIcon.classList.add("fas", "fa-ban");
+    removeFilterBtn.appendChild(removeFilterIcon);
+    removeFilterBtn.addEventListener("click", () => {
+      alert("Remove Filter Button for Status is clicked");
+      //make status flag false
+      statusFlag = false;
+      formFilter.removeChild(selectStatusLabel);
+      formFilter.removeChild(selectStatusFilter);
+      formFilter.removeChild(removeFilterBtn);
+      //check if other input exists
+      if (!assigneeFlag && !dateFlag) {
+        const filterButton = document.getElementById("btnFilter");
+        filterButton.remove();
+        //remove br element for filter button
+        const brFilter = document.getElementById("btnBr");
+        brFilter.remove();
+        eventListenerExists = false;
+      }
+      //remove br element for task input
+      const br = document.querySelector("#brTaskStatus");
+      console.log(br);
+      br.remove();
+    });
+    formFilter.appendChild(removeFilterBtn);
+    const brElement = document.createElement("br");
+    brElement.setAttribute("id", "brTaskStatus");
+    formFilter.append(brElement);
     listenerEvent();
   }
 }
 
 function assigneesSelected() {
-  AssigneeFlag = true;
+  assigneeFlag = true;
   document.getElementById("myDropdown").classList.toggle("show");
   const formFilter = document.getElementById("Filter");
   if (!formFilter.querySelector("#btnFilter")) {
@@ -354,12 +396,43 @@ function assigneesSelected() {
     inputAssigneeFilter.setAttribute("placeholder", "Enter Assignee Name");
     formFilter.appendChild(inputAssigneeLabel);
     formFilter.appendChild(inputAssigneeFilter);
+    const removeFilterBtn = document.createElement("button");
+    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
+    removeFilterBtn.setAttribute("type", "button");
+    const removeFilterIcon = document.createElement("i");
+    removeFilterIcon.classList.add("fas", "fa-ban");
+    removeFilterBtn.appendChild(removeFilterIcon);
+    removeFilterBtn.addEventListener("click", () => {
+      alert("Remove Filter Button for Assignee is clicked");
+      //make assignee flag false
+      assigneeFlag = false;
+      formFilter.removeChild(inputAssigneeLabel);
+      formFilter.removeChild(inputAssigneeFilter);
+      formFilter.removeChild(removeFilterBtn);
+      //check if other input exists
+      if (!statusFlag && !dateFlag) {
+        const filterButton = document.getElementById("btnFilter");
+        filterButton.remove();
+        //remove br element for filter button
+        const brFilter = document.getElementById("btnBr");
+        brFilter.remove();
+        eventListenerExists = false;
+      }
+      //remove br element for assignee input
+      const br = document.querySelector("#brTaskAssignee");
+      console.log(br);
+      br.remove();
+    });
+    formFilter.appendChild(removeFilterBtn);
+    const brElement = document.createElement("br");
+    //create new line for specific inputs
+    brElement.setAttribute("id", "brTaskAssignee");
+    formFilter.append(brElement);
+    listenerEvent();
   }
-  //create new line for specific inputs
-  formFilter.append(document.createElement("br"));
-  listenerEvent();
 }
 
+//created date selected is incomplete
 function createdDateSelected() {
   dateFlag = true;
   document.getElementById("myDropdown").classList.toggle("show");
@@ -386,13 +459,50 @@ function createdDateSelected() {
     formFilter.appendChild(startDateLabel);
     formFilter.appendChild(startDateFilter);
     //add next input in new line
-    formFilter.appendChild(document.createElement("br"));
+    const brStartElement = document.createElement("br");
+    brStartElement.setAttribute("id", "brTaskDateStart");
+    formFilter.append(brStartElement);
     formFilter.appendChild(endDateLabel);
     formFilter.appendChild(endDateFilter);
+    const removeFilterBtn = document.createElement("button");
+    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
+    removeFilterBtn.setAttribute("type", "button");
+    const removeFilterIcon = document.createElement("i");
+    removeFilterIcon.classList.add("fas", "fa-ban");
+    removeFilterBtn.appendChild(removeFilterIcon);
+    removeFilterBtn.addEventListener("click", () => {
+      alert("Remove Filter Button for Date is clicked");
+      //make date flag false
+      dateFlag = false;
+      formFilter.removeChild(startDateLabel);
+      formFilter.removeChild(startDateFilter);
+      formFilter.removeChild(endDateLabel);
+      formFilter.removeChild(endDateFilter);
+      formFilter.removeChild(removeFilterBtn);
+      //check if other input exists
+      if (!statusFlag && !assigneeFlag) {
+        const filterButton = document.getElementById("btnFilter");
+        filterButton.remove();
+        //remove br element for filter button
+        const brFilter = document.getElementById("btnBr");
+        brFilter.remove();
+        eventListenerExists = false;
+      }
+      //remove br element for date input
+      const brEnd = document.querySelector("#brTaskDateEnd");
+      console.log(brEnd);
+      brEnd.remove();
+      const brStart = document.querySelector("#brTaskDateStart");
+      console.log(brStart);
+      brStart.remove();
+    });
+    formFilter.appendChild(removeFilterBtn);
+    const brEndElement = document.createElement("br");
+    //create new line for specific inputs
+    brEndElement.setAttribute("id", "brTaskDateEnd");
+    formFilter.append(brEndElement);
+    listenerEvent();
   }
-  //create new line for specific inputs
-  formFilter.append(document.createElement("br"));
-  listenerEvent();
 }
 
 // Populate the dependencies dropdown with all tasks
