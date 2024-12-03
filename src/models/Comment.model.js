@@ -1,11 +1,12 @@
 const prisma = require('./prismaClient')
 
-module.exports.createComment = function createComment (taskId, userName, message) {
+module.exports.createComment = function createComment (taskId, personId, actualPersonId, message) {
   return prisma.comment
     .create({
       data: {
         taskId,
-        userName,
+        personId,
+        actualPersonId,
         message 
       }
     })
@@ -22,8 +23,16 @@ module.exports.createComment = function createComment (taskId, userName, message
 module.exports.getCommentsByTaskId = function getCommentsByTaskId (taskId) {
   return prisma.comment
     .findMany({
-      where: { taskId },
-      orderBy: { createdAt: 'asc' }
+      where: {
+        taskId
+      },
+      orderBy: {
+        createdAt: 'asc'
+      },
+      include: {
+        person: true,
+        actualCommenter: true
+      }
     })
     .then(comments => {
       console.log(`Comments for task ID ${taskId}:`, comments)
@@ -38,8 +47,12 @@ module.exports.getCommentsByTaskId = function getCommentsByTaskId (taskId) {
 module.exports.updateComment = function updateComment (id, message) {
   return prisma.comment
     .update({
-      where: { id },
-      data: { message } 
+      where: {
+        id
+      },
+      data: {
+        message
+      } 
     })
     .then(comment => {
       console.log('Comment updated:', comment)
@@ -54,7 +67,9 @@ module.exports.updateComment = function updateComment (id, message) {
 module.exports.deleteComment = function deleteComment (id) {
   return prisma.comment
     .delete({
-      where: { id }
+      where: {
+        id
+      }
     })
     .then(comment => {
       console.log('Comment deleted:', comment)
