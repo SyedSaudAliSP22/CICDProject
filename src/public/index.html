@@ -7,6 +7,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
     />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="filterBtn.css" />
     <style>
       table {
@@ -176,58 +177,7 @@
     }
   </style>
 </head>
-
 <body>
-  <h1>Project Management</h1>
-
-  <!-- Form to add new task -->
-  <form id="taskForm">
-    <p>
-      <label for="taskName">Task Name:</label>
-      <input type="text" id="taskName" name="taskName" required />
-    </p>
-    <p>
-      <label for="taskStatus">Status:</label>
-      <select id="taskStatus" name="taskStatus" required></select>
-    </p>
-    <p>
-      <label for="assignees">Assign To:</label>
-      <select id="assignees" name="assignees" multiple required></select>
-    </p>
-    <button type="submit">Add Task</button>
-  </form>
-
-  <head>
-    <title>Project Management</title>
-
-    <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
-
-    <style>
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        padding: 10px;
-        border: 1px solid #ddd;
-        text-align: left;
-      }
-      #updateTaskForm{
-        background: #e2bde2c2;
-        display: grid;
-        position: absolute;
-        top: 31vh;
-        left: 30vw;
-        width: 40vw;
-        height: 30vw;
-        font-size: 2.5vw;
-        opacity: 0;
-      }
-    </style>
-  </head>
-
-  <body>
     <h1>Project Management</h1>
 
     <!-- Form to add new task -->
