@@ -1,5 +1,6 @@
 const express = require('express')
 const router = express.Router()
+const { verifyToken } = require('../middleware/jwtMiddleware')
 const {
   createComment,
   getCommentsByTaskId,
@@ -8,16 +9,21 @@ const {
 } = require('../models/Comment.model')
 
 // Create a new comment
-router.post('/', (req, res, next) => {
-  const { taskId, userName, message } = req.body
+router.post('/', verifyToken, (req, res, next) => {
+  const { taskId, personId, message } = req.body
+  const actualPersonId = parseInt(res.locals.member_id) 
 
-  if (taskId <= 0 || !taskId || !userName || !message) {
+  if (!actualPersonId) {
+    return res.status(401).json({ error: 'User authentication required.' })
+  }
+
+  if (taskId <= 0 || !taskId || !personId || !message) {
     return res
       .status(400)
-      .json({ error: 'Invalid field inputs: taskId, userName, or message' })
+      .json({ error: 'Invalid values provided: taskId, personId, or message' })
   } 
 
-  createComment(taskId, userName, message)
+  createComment(taskId, personId, actualPersonId, message)
     .then(comment => {
       res.status(201).json({
         message: 'Comment successfully created.',
@@ -45,7 +51,10 @@ router.get('/:taskId', (req, res, next) => {
       if (!comments || comments.length === 0) {
         return res
           .status(404)
-          .json({ error: 'No comments found for the specified Task ID.' })
+          .json({
+            error: 'No comments found for the specified Task ID.',
+            comments: comments
+          })
       }
       res.status(200).json({
         message: 'Comments successfully retrieved.',
@@ -61,7 +70,7 @@ router.get('/:taskId', (req, res, next) => {
 })
 
 // Update a comment
-router.put('/:id', (req, res, next) => {
+router.put('/:id', verifyToken, (req, res, next) => {
   const { id } = req.params
   const { message } = req.body
 
@@ -73,9 +82,6 @@ router.put('/:id', (req, res, next) => {
 
   updateComment(parseInt(id), message)
     .then(comment => {
-      if (!comment) {
-        return res.status(404).json({ error: 'Comment not found.' })
-      }
       res.status(200).json({
         message: 'Comment successfully updated.',
         comment: comment
@@ -90,14 +96,11 @@ router.put('/:id', (req, res, next) => {
 })
 
 // Delete a comment
-router.delete('/:id', (req, res, next) => {
+router.delete('/:id', verifyToken, (req, res, next) => {
   const { id } = req.params
 
   deleteComment(parseInt(id))
     .then(deleted => {
-      if (!deleted) {
-        return res.status(404).json({ error: 'Comment not found.' })
-      }
       res.status(204).send()
     })
     .catch(err => {

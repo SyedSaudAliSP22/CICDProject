@@ -51,6 +51,10 @@ model Person {
   avatar     String?
   tasks      TaskAssignment[]
   personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
+
+  votes CommentVote[]
+  comments Comment[]
+  Comment Comment[] @relation("ActualCommentCreator")
 }
 
 model Permission {
@@ -68,6 +72,7 @@ model RolePermission {
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 }
 
+
 model TaskAssignment {
   taskId     Int
   task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -78,14 +83,40 @@ model TaskAssignment {
   @@id(name: "assignmentId", [taskId, personId])
 }
 
-model Comment {
-  id        Int      @id @default(autoincrement())
-  taskId    Int
-  userName  String
-  message   String
-  createdAt DateTime @default(now())
+enum voteType {
+  LIKE
+  DISLIKE
+}
 
+model CommentVote {
+  id        Int      @id @default(autoincrement())
+  commentId Int      
+  personId  Int      
+  voteType  voteType
+  votedAt   DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, personId])
+}
+
+model Comment {
+  id              Int      @id @default(autoincrement())
+  taskId          Int      
+  personId        Int      // Will store either the actual personId or the id of anonymous user (21)
+  actualPersonId  Int      // Will store the actual personId of the comment creator
+  message         String   
+  createdAt       DateTime @default(now()) 
+  votes           CommentVote[]
+  
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  actualCommenter Person  @relation("ActualCommentCreator", fields: [actualPersonId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([personId]) 
+  @@index([actualPersonId])
 }
 
 model AuditLog {

@@ -6,7 +6,6 @@ const tokenAlgorithm = process.env.JWT_ALGORITHM;
 
 // The generateToken function generates a token using the payload and options provided.
 module.exports.generateToken = function (req, res, next) {
-
     const payload = {
         person_id: res.locals.person_id,
         email: res.locals.email,
@@ -36,6 +35,7 @@ module.exports.generateToken = function (req, res, next) {
 module.exports.sendToken = function (req, res, next) {
     res.status(200).json({
         token: res.locals.token,
+        username: res.locals.username,
         email: res.locals.email,
         person_id: res.locals.person_id,
         role: res.locals.role,
@@ -61,6 +61,7 @@ module.exports.verifyToken = function (req, res, next) {
             return res.status(401).json({ error: "Invalid token" });
         }
 
+        res.locals.username = decoded.username
         res.locals.email = decoded.email;
         res.locals.member_id = decoded.person_id;
         res.locals.role = decoded.role;
