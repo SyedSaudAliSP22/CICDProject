@@ -7,6 +7,7 @@ const personRouter = require('./routers/Person.router');
 const roleRouter = require('./routers/Role.router');
 const permissionRouter = require('./routers/Permission.router');
 const rolePermissionRouter = require('./routers/RolePermission.router');
+const temporaryRoleRequest = require('./routers/TemporaryRoleRequest.router');
 const commentRouter = require('./routers/Comment.router');
 const auditLogRouter = require('./routers/auditLog.router');
 const taskDependencyRouter = require('./routers/TaskDependency.router');
@@ -21,7 +22,8 @@ app.use('/statuses', statusRouter);
 app.use('/persons', personRouter);
 app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
-app.use('/rolePermissions', rolePermissionRouter)
+app.use('/rolePermissions', rolePermissionRouter);
+app.use('/temporaryRoleRequest', temporaryRoleRequest);
 app.use('/comments', commentRouter);
 app.use('/auditLogs', auditLogRouter);
 app.use('/taskDependencies', taskDependencyRouter);
