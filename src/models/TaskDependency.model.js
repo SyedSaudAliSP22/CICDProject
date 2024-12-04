@@ -15,19 +15,6 @@ module.exports.addDependency = function addDependency(taskId, dependsOnTaskId) {
         });
 };
 
-// Update a dependency
-module.exports.updateDependency = function updateDependency(dependencyId, newDependsOnTaskId) {
-    return prisma.taskDependency
-        .update({
-            where: { id: dependencyId },
-            data: { dependsOnTaskId: newDependsOnTaskId },
-        })
-        .then((updatedDependency) => {
-            console.log('Dependency updated:', updatedDependency);
-            return updatedDependency;
-        });
-};
-
 // Get dependencies for a specific task
 module.exports.getDependencies = function getDependencies(taskId) {
     return prisma.taskDependency
@@ -43,7 +30,18 @@ module.exports.getDependencies = function getDependencies(taskId) {
         });
 };
 
-
+// Update a dependency
+module.exports.updateDependency = function updateDependency(dependencyId, newDependsOnTaskId) {
+    return prisma.taskDependency
+        .update({
+            where: { id: dependencyId },
+            data: { dependsOnTaskId: newDependsOnTaskId },
+        })
+        .then((updatedDependency) => {
+            console.log('Dependency updated:', updatedDependency);
+            return updatedDependency;
+        });
+};
 
 // Delete a dependency for a specific task
 module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTaskId) {
@@ -61,3 +59,31 @@ module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTas
             return deletedDependency;
         });
 };
+
+
+// Define the Completed Status ID
+const COMPLETED_STATUS_ID = 3;
+
+// Check if all dependent tasks are completed
+module.exports.checkDependenciesCompleted = function checkDependenciesCompleted(taskId) {
+    return prisma.taskDependency
+        .findMany({
+            where: {
+                taskId: taskId, // Get tasks that depend on the given task
+            },
+            include: {
+                dependsOnTask: {
+                    select: {
+                        statusId: true, // Check status of each dependent task
+                    },
+                },
+            },
+        })
+        // If any dependent task is not completed, return false
+        .then((checkDependenciesCompleted) => {
+            return checkDependenciesCompleted.every(dep => dep.dependsOnTask.statusId === COMPLETED_STATUS_ID)
+        })
+}
+
+
+module.exports.COMPLETED_STATUS_ID = COMPLETED_STATUS_ID;

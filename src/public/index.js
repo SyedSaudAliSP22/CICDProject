@@ -70,7 +70,7 @@ function populateTasksTable() {
           task.dependencies.forEach((dependency) => {
             const dependencyItem = document.createElement("li");
             dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
-            
+
             // Add update button for the dependency
             const updateButton = document.createElement('button');
             updateButton.textContent = 'Update';
@@ -202,10 +202,18 @@ function updateTask(id, statusId) {
       statusId: parseInt(statusId),
     }),
   })
-    .then(() => {
+    .then((response) => {
+      if (!response.ok) {
+        return response.json().then((data) => {
+          throw new Error(data.error || 'Failed to update task');
+        });
+      }
       populateTasksTable(); // Refresh the table
     })
-    .catch((error) => console.error("Error deleting task:", error));
+    .catch((error) => {
+      console.error("Error updating task:", error);
+      alert(error.message); // Display the error message to the user
+    });
 
   document.getElementById("updateTaskForm").style.opacity = "0";
   document.getElementById("statusUpdateChoices").innerHTML = "";

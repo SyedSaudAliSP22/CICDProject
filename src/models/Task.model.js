@@ -38,6 +38,9 @@ module.exports.createTask = function createTask(
 module.exports.getAllTasks = function getAllTasks() {
   return prisma.task
     .findMany({
+      orderBy: {
+        id: 'asc',
+      },
       include: {
         status: true,
         persons: {
