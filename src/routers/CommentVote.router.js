@@ -1,81 +1,81 @@
-const express = require('express')
-const router = express.Router()
+const express = require('express');
+const router = express.Router();
 const {
-    addVote,
-    getVotesForComment,
-    deleteVote
-} = require('../models/CommentVote.model')
+  addVote,
+  getVotesForComment,
+  removeVote,
+} = require('../models/CommentVote.model');
 
-// Add or update a vote
+// Add or update a vote (Upsert model)
 router.post('/', (req, res) => {
-  const { commentId, personId, voteType } = req.body
+  const { commentId, personId, voteType } = req.body;
 
   if (!commentId || !personId || !voteType) {
     return res.status(400).json({
-      error: 'Missing required fields: commentId, personId, and voteType'
-    })
+      error: 'Missing required fields: commentId, personId, and voteType',
+    });
   }
 
   addVote(parseInt(commentId), parseInt(personId), voteType)
-    .then(vote => {
+    .then((vote) => {
       res.status(201).json({
         message: 'Vote added/updated successfully',
-        vote: vote
-      })
+        vote: vote,
+      });
     })
-    .catch(err => {
-      console.error('Error adding/updating vote:', err)
+    .catch((err) => {
+      console.error('Error adding/updating vote:', err);
       res.status(500).json({
-        error: 'An error occurred while adding/updating your vote.'
-      })
-    })
-})
+        error: 'An error occurred while adding/updating your vote.',
+      });
+    });
+});
 
-// Get votes for a comment
+// Get the number of likes and dislikes for a comment
 router.get('/:commentId/:personId', (req, res) => {
-  const { commentId, personId } = req.params
+  const { commentId, personId } = req.params;
 
   if (!commentId || !personId) {
     return res.status(400).json({
-      error: 'Missing required fields: commentId and personId'
-    })
+      error: 'Missing required fields: commentId and personId',
+    });
   }
 
   getVotesForComment(parseInt(commentId), parseInt(personId))
     .then(([voteCounts, userVote]) => {
       res.status(200).json({
         voteCounts: voteCounts,
-        userVote: userVote
-      })
+        userVote: userVote,
+      });
     })
-    .catch(err => {
-      console.error('Error getting votes:', err)
+    .catch((err) => {
+      console.error('Error getting votes:', err);
       res.status(500).json({
-        error: 'An error occurred while retrieving votes'
-      })
-    })
-})
+        error: 'An error occurred while retrieving votes',
+      });
+    });
+});
 
-// Delete a vote
+// Remove a like or dislike for a comment
 router.delete('/:commentId/:personId', (req, res) => {
-  const { commentId, personId } = req.params
+  const { commentId, personId } = req.params;
 
   if (!commentId || !personId) {
     return res.status(400).json({
-      error: 'Missing required fields: commentId and personId'
-    })
+      error: 'Missing required fields: commentId and personId',
+    });
   }
 
-  deleteVote(parseInt(commentId), parseInt(personId))
+  removeVote(parseInt(commentId), parseInt(personId))
     .then(() => {
-      res.status(204).send()
+      res.status(204).send();
     })
-    .catch(err => {
-      console.error('Error deleting vote:', err)
+    .catch((err) => {
+      console.error('Error deleting vote:', err);
       res.status(500).json({
-        error: 'An error occurred while deleting the vote'
-      })
-    })
-})
+        error: 'An error occurred while deleting the vote',
+      });
+    });
+});
 
-module.exports = router
+module.exports = router;

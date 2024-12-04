@@ -8,6 +8,7 @@ const roleRouter = require('./routers/Role.router');
 const permissionRouter = require('./routers/Permission.router');
 const rolePermissionRouter = require('./routers/RolePermission.router');
 const commentRouter = require('./routers/Comment.router');
+const cmtVotesRouter = require('./routers/CommentVote.router');
 const auditLogRouter = require('./routers/auditLog.router');
 const taskDependencyRouter = require('./routers/TaskDependency.router');
 const path = require('path');
@@ -23,6 +24,7 @@ app.use('/roles', roleRouter);
 app.use('/permissions', permissionRouter);
 app.use('/rolePermissions', rolePermissionRouter)
 app.use('/comments', commentRouter);
+app.use('/votes', cmtVotesRouter);
 app.use('/auditLogs', auditLogRouter);
 app.use('/taskDependencies', taskDependencyRouter);
 
