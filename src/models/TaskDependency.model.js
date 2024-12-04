@@ -87,3 +87,38 @@ module.exports.checkDependenciesCompleted = function checkDependenciesCompleted(
 
 
 module.exports.COMPLETED_STATUS_ID = COMPLETED_STATUS_ID;
+
+
+// Generate task dependency graph
+module.exports.getTaskDependencyGraph = function getTaskDependencyGraph() {
+    return prisma.task
+        .findMany({
+            include: {
+                dependencies: {
+                    include: {
+                        dependsOnTask: {
+                            select: {
+                                id: true,
+                                name: true,
+                            },
+                        },
+                    },
+                },
+            },
+        })
+        .then((tasks) => {
+            // Transform the raw task data into a structured graph format
+            const graph = tasks.map((task) => ({
+                // For each task, include the task's id and name
+                taskId: task.id,
+                taskName: task.name,
+
+                // For each dependency of the task, include the dependent task's id and name
+                dependencies: task.dependencies.map((dep) => ({
+                    dependsOnTaskId: dep.dependsOnTask.id,
+                    dependsOnTaskName: dep.dependsOnTask.name,
+                })),
+            }));
+            return graph;
+        });
+};

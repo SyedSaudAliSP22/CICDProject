@@ -4,7 +4,8 @@ const {
     addDependency,
     getDependencies,
     updateDependency,
-    deleteDependency
+    deleteDependency,
+    getTaskDependencyGraph
 } = require('../models/TaskDependency.model');
 
 // Add a dependency for a specific task
@@ -55,6 +56,13 @@ router.delete('/:taskId/dependency/:dependsOnTaskId', (req, res, next) => {
             console.error('Error deleting dependency:', error);
             res.status(500).json({ error: 'Internal server error.' });
         });
+});
+
+// Generate task dependency graph
+router.get("/graph", (req, res, next) => {
+    getTaskDependencyGraph()
+        .then((graph) => res.status(200).json(graph))
+        .catch(next); // Error handling
 });
 
 module.exports = router;
