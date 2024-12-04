@@ -9,6 +9,7 @@ const {
   deleteTaskAssignment,
   filterTasks,
 } = require("../models/Task.model");
+const { COMPLETED_STATUS_ID, checkDependenciesCompleted } = require('../models/TaskDependency.model');
 
 // Create a new task
 router.post("/", (req, res, next) => {
@@ -37,9 +38,28 @@ router.get("/status/:statusId", (req, res, next) => {
 router.put("/:id", (req, res, next) => {
   const { id } = req.params;
   const data = req.body;
-  updateTask(parseInt(id), data)
-    .then((task) => res.status(200).json(task))
-    .catch(next);
+
+  // If the task status is being updated to "completed" (statusId = 3)
+  if (data.statusId === COMPLETED_STATUS_ID) {
+    // Check if task dependencies are completed before updating
+    checkDependenciesCompleted(parseInt(id))
+      .then((dependenciesCompleted) => {
+        if (!dependenciesCompleted) {
+          // If dependencies are not completed, return an error response without updating the task
+          return res.status(400).json({ error: 'Cannot complete this task as dependencies are incomplete.' });
+        }
+        // Proceed with updating the task if dependencies are completed
+        return updateTask(parseInt(id), data)
+          .then((task) => res.status(200).json(task))
+          .catch(next);
+      })
+      .catch(next); // Error handling for checkDependenciesCompleted
+  } else {
+    // If status is not being updated to "completed", proceed with task update
+    return updateTask(parseInt(id), data)
+      .then((task) => res.status(200).json(task))
+      .catch(next); // Handle any errors from the updateTask function
+  }
 });
 
 // Delete a task
