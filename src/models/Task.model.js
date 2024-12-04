@@ -35,6 +35,33 @@ module.exports.createTask = function createTask(
     });
 };
 
+
+module.exports.createTaskAssignment = function createTaskAssignment(
+  taskId,
+  personId
+) {
+  return prisma.taskAssignment
+    .create({
+      data: {
+        taskId,
+        personId,
+      },
+    })
+    .then((taskAssignment) => {
+      console.log("Task created:", taskAssignment);
+      return auditLogModel
+        .createAuditLog({
+          transactionId: `task-${taskId}`,
+          tableName: "Task",
+          recordId: taskId,
+          operation: "CREATE",
+          newData: taskAssignment,
+          changedBy: userId,
+        })
+        .then(() => task);
+    });
+};
+
 module.exports.getAllTasks = function getAllTasks() {
   return prisma.task
     .findMany({
@@ -62,6 +89,14 @@ module.exports.getAllTasks = function getAllTasks() {
       console.log("All tasks:", tasks);
       return tasks;
     });
+};
+
+module.exports.getTaskById = function getTaskById(pid) {
+  return prisma.task.findUnique({
+    where: {
+      id: pid,
+    },
+  });
 };
 
 module.exports.getTasksByStatus = function getTasksByStatus(statusId) {
