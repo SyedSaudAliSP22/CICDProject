@@ -9,11 +9,13 @@ const {
   deleteTaskAssignment,
   filterTasks,
 } = require("../models/Task.model");
+const { verifyToken } = require('../middleware/jwtMiddleware');
 
 // Create a new task
-router.post("/", (req, res, next) => {
+router.post("/", verifyToken, (req, res, next) => {
   const { name, statusId, assignedPersonId } = req.body;
-  createTask(name, statusId, assignedPersonId)
+  const changedBy = res.locals.member_id;
+  createTask(name, statusId, assignedPersonId, changedBy)
     .then((task) => res.status(201).json(task))
     .catch(next);
 });
@@ -34,25 +36,28 @@ router.get("/status/:statusId", (req, res, next) => {
 });
 
 // Update a task
-router.put("/:id", (req, res, next) => {
+router.put("/:id", verifyToken, (req, res, next) => {
   const { id } = req.params;
   const data = req.body;
-  updateTask(parseInt(id), data)
+  const changedBy = res.locals.member_id;
+  updateTask(parseInt(id), data, changedBy)
     .then((task) => res.status(200).json(task))
     .catch(next);
 });
 
 // Delete a task
-router.delete("/:id", (req, res, next) => {
+router.delete("/:id", verifyToken, (req, res, next) => {
   const { id } = req.params;
-  deleteTask(parseInt(id))
+  const changedBy = res.locals.member_id;
+  deleteTask(parseInt(id), changedBy)
     .then((task) => res.status(200).json(task))
     .catch(next);
 });
 
-router.delete("/:taskId/assignee/:personId", (req, res, next) => {
+router.delete("/:taskId/assignee/:personId", verifyToken, (req, res, next) => {
   const { taskId, personId } = req.params;
-  deleteTaskAssignment(+taskId, +personId)
+  changedBy = res.locals.member_id;
+  deleteTaskAssignment(+taskId, +personId, changedBy)
     .then((taskAssignment) => res.status(200).json(taskAssignment))
     .catch(next);
 });

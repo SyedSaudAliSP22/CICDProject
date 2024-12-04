@@ -8,7 +8,7 @@ const roleRouter = require('./routers/Role.router');
 const permissionRouter = require('./routers/Permission.router');
 const rolePermissionRouter = require('./routers/RolePermission.router');
 const commentRouter = require('./routers/Comment.router');
-const auditLogRouter = require('./routers/auditLog.router');
+const auditLogRouter = require('./routers/AuditLog.router');
 const taskDependencyRouter = require('./routers/TaskDependency.router');
 const path = require('path');
 

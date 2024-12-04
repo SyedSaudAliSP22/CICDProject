@@ -1,11 +1,11 @@
 const prisma = require("./prismaClient");
-const auditLogModel = require("./auditLog.model");
-const userId = 123;
+const auditLogModel = require("./AuditLog.model");
 
 module.exports.createTask = function createTask(
   name,
   statusId,
-  assignedPersonId = []
+  assignedPersonId = [],
+  changedBy
 ) {
   // Reference: https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations#explicit-many-to-many-relations
   return prisma.task
@@ -29,7 +29,7 @@ module.exports.createTask = function createTask(
           recordId: task.id,
           operation: "CREATE",
           newData: task,
-          changedBy: userId,
+          changedBy,
         })
         .then(() => task);
     });
@@ -80,50 +80,84 @@ module.exports.getTasksByStatus = function getTasksByStatus(statusId) {
     });
 };
 
-module.exports.updateTask = function updateTask(id, data) {
+module.exports.updateTask = function updateTask(id, data, changedBy) {
   return prisma.task
-    .update({
-      where: { id },
-      data,
-    })
+    .findUnique({ where: { id } })
     .then((task) => {
-      console.log("Task updated:", task);
-      return auditLogModel
-        .createAuditLog({
-          transactionId: `task-${task.id}`,
-          tableName: "Task",
-          recordId: task.id,
-          operation: "UPDATE",
-          newData: data,
-          changedBy: userId,
+      if (!task) {
+        throw new Error(`Task with ID ${id} not found.`);
+      }
+
+      const oldData = {
+        statusId: task.statusId,
+      };
+
+      return prisma.task
+        .update({
+          where: { id },
+          data,
         })
-        .then(() => task);
+        .then((updatedTask) => {
+          console.log("Task updated:", updatedTask);
+
+          return auditLogModel
+            .createAuditLog({
+              transactionId: `task-${updatedTask.id}`,
+              tableName: "Task",
+              recordId: updatedTask.id,
+              operation: "UPDATE",
+              oldData,
+              newData: data,
+              changedBy,
+            })
+            .then(() => updatedTask);
+        });
     });
 };
 
-module.exports.deleteTask = function deleteTask(id) {
-  return prisma.task
-    .delete({
+module.exports.deleteTask = function deleteTask(id, changedBy) {
+  return prisma.$transaction(async (prisma) => {
+    const task = await prisma.task.findUnique({
       where: { id },
-    })
-    .then((task) => {
-      console.log("Task deleted:", task);
-      return auditLogModel
-        .createAuditLog({
-          transactionId: `task-${task.id}`,
-          tableName: "Task",
-          recordId: task.id,
-          operation: "DELETE",
-          oldData: task,
-          changedBy: userId,
-        })
-        .then(() => task);
+      include: { persons: true },
     });
+
+    if (!task) {
+      throw new Error(`Task with ID ${id} not found!`);
+    }
+
+    const oldData = {
+      ...task,
+      assignments: task.persons.map((person) => ({
+        personId: person.personId,
+        assignedAt: person.assignedAt,
+      })),
+    };
+
+    await prisma.taskAssignment.deleteMany({
+      where: { taskId: id },
+    });
+
+    await prisma.task.delete({ where: { id } });
+
+    await auditLogModel.createAuditLog({
+      transactionId: `task-${task.id}`,
+      tableName: "Task",
+      recordId: task.id,
+      operation: "DELETE",
+      oldData,
+      changedBy,
+    });
+
+    console.log("Task deleted:", task);
+    return task;
+  });
 };
 
 module.exports.deleteTaskAssignment = function deleteTaskAssignment(
   taskId,
-  personId
+  personId,
+  changedBy
 ) {
   return prisma.taskAssignment
     .delete({
@@ -141,7 +175,7 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(
           recordId: taskId,
           operation: "DELETE_ASSIGNMENT",
           oldData: assignment,
-          changedBy: userId,
+          changedBy,
         })
         .then(() => assignment);
     });
