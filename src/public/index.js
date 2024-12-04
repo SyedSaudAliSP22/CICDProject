@@ -56,6 +56,10 @@ function populateTasksTable() {
           openUpdateTaskModal(task.id);
         };
 
+        if(task.status.text === "Completed"){
+          row.querySelector(".task-status").style.background = "green";
+        }
+
         const assigneeUl = row.querySelector(".task-assignees");
         task.persons.forEach((person) => {
           const assigneeLi = createAssigneeLi(assigneeLiTemplate, task, person);
@@ -175,7 +179,7 @@ function deleteTask(id) {
 
 
 // function to update task
-function updateTask(id, name, statusId) {
+function updateTask(id, name, statusId, assigneeId) {
   fetch(`${apiUrl}/tasks/${id}`, {
     method: "PUT",
     headers: {
@@ -199,8 +203,26 @@ function updateTask(id, name, statusId) {
       alert(error.message); // Display the error message to the user
     });
 
-  document.getElementById("updateTaskForm").style.opacity = "0";
-  document.getElementById("statusUpdateChoices").innerHTML = "";
+    
+  fetch(`${apiUrl}/tasks/${id}/assignee/${assigneeId}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+    }),
+  })
+    .then((response) => response.json())
+    .then((task) => {
+      if (!task || task.error) {
+        console.error("Error in response:", task?.error || "Unknown error");
+        return;
+      }
+      populateTasksTable(); // Refresh the table
+    })
+    .catch((error) => console.error("Error assigning task:", error));
+
+
 }
 
 //Ali's function
@@ -615,13 +637,24 @@ function openUpdateTaskModal(currentTaskId) {
   const modal = document.getElementById('updateTaskModal');
   modal.style.display = 'block';
 
-  // Populate task dependencies in the dropdown
+  
+  const nam = document.getElementById('newTaskName');
+  nam.value = ''; // Clear existing options
+
+  // Populate statuses in the dropdown
   const stat = document.getElementById('newStatuses');
   stat.innerHTML = ''; // Clear existing options
 
-  // Populate task dependencies in the dropdown
+  // Populate assignees in the dropdown
   const assign = document.getElementById('newAssignees');
   assign.innerHTML = ''; // Clear existing options
+
+  fetch(`${apiUrl}/tasks/${currentTaskId}`)
+    .then(response => response.json())
+    .then(task => {
+      console.log(task)
+      nam.value = task.name;
+    });
 
   fetch(`${apiUrl}/statuses`)
     .then(response => response.json())

@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const {
   createTask,
+  createTaskAssignment,
   getAllTasks,
+  getTaskById,
   getTasksByStatus,
   updateTask,
   deleteTask,
@@ -19,10 +21,26 @@ router.post("/", (req, res, next) => {
     .catch(next);
 });
 
+router.post("/:taskId/assignee/:personId", (req, res, next) => {
+  const taskId = req.params.taskId;
+  const personId = req.params.personId;
+  createTaskAssignment(+taskId, +personId)
+    .then((taskAssignment) => res.status(201).json(taskAssignment))
+    .catch(next);
+});
+
 // Retrieve all tasks
 router.get("/", (req, res, next) => {
   getAllTasks()
     .then((tasks) => res.status(200).json(tasks))
+    .catch(next);
+});
+
+// Retrieve task by id
+router.get("/:id", (req, res, next) => {
+  const id = req.params.id;
+  getTaskById(parseInt(id))
+    .then((task) => res.status(200).json(task))
     .catch(next);
 });
 
