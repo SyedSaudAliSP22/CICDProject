@@ -1,25 +1,27 @@
 <!DOCTYPE html>
 <html>
+  <head>
+    <title>Project Management</title>
+    <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
+    <button onclick="window.location.href='taskDependencyGraph.html'">View Dependency Graph</button>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="filterBtn.css" />
+    <style>
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
 
-<head>
-  <title>Project Management</title>
-  <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
-  <button onclick="window.location.href='taskDependencyGraph.html'">View Dependency Graph</button>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-  <link rel="stylesheet" href="filterBtn.css" />
-  <style>
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th,
-    td {
-      padding: 10px;
-      border: 1px solid #ddd;
-      text-align: left;
-    }
-
+      th,
+      td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: left;
+      }
     /* The Modal (background) */
     .modal {
       display: none;
@@ -28,7 +30,7 @@
       /* Stay in place */
       z-index: 1;
       /* Sit on top */
-      padding-top: 100px;
+      padding-top: 20px;
       /* Location of the box */
       left: 0;
       top: 0;
@@ -44,26 +46,26 @@
       /* Black w/ opacity */
     }
 
-    /* Modal Content */
-    .modal-content {
-      background-color: #fefefe;
-      margin: auto;
-      padding: 20px;
-      border: 1px solid #888;
-      width: 80%;
-    }
+      /* Modal Content */
+      .modal-content {
+        background-color: #fefefe;
+        margin: auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+      }
 
-    /* The Close Button */
-    .close,
-    .close-dependency {
-      color: #aaaaaa;
-      float: right;
-      font-size: 28px;
-      font-weight: bold;
-    }
+      /* The Close Button */
+      .close,
+      .close-dependency {
+        color: #aaaaaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+      }
 
     .close:hover,
-    .close:focus,
+    .close:focus, 
     .close-dependency:hover,
     .close-dependency:focus {
       color: #000;
@@ -71,7 +73,7 @@
       cursor: pointer;
     }
 
-    #updateTaskForm {
+     #updateTaskForm {
       background: #e2bde2c2;
       display: grid;
       position: absolute;
@@ -82,45 +84,134 @@
       font-size: 2.5vw;
       opacity: 0;
     }
+    .comment-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    #commentMsg {
+      flex: 1;
+      padding: 5px;
+    }
+
+    /* Comment Styles */
+    .comment {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .commenter-name {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .comment-timestamp {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .comment-content {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .comment-content p {
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .comment-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+    }
+
+    .votes {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .likeCounts, .dislikeCounts {
+      margin-left: 5px;
+      margin-right: 20px;
+    }
+
+    .likeIcon:hover, .dislikeIcon:hover {
+      cursor: pointer;
+    }
+
+    .comment-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .comment-btn {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: #f8f8f8;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .comment-btn:hover {
+      background-color: #eee;
+    }
   </style>
 </head>
-
 <body>
-  <h1>Project Management</h1>
+    <h1>Project Management</h1>
 
-  <!-- Form to add new task -->
-  <form id="taskForm">
-    <p>
-      <label for="taskName">Task Name:</label>
-      <input type="text" id="taskName" name="taskName" required />
-    </p>
-    <p>
-      <label for="taskStatus">Status:</label>
-      <select id="taskStatus" name="taskStatus" required></select>
-    </p>
-    <p>
-      <label for="assignees">Assign To:</label>
-      <select id="assignees" name="assignees" multiple required></select>
-    </p>
-    <p>
-      <label for="dependencies">Dependencies:</label>
-      <select id="dependencies" name="dependencies" multiple></select>
-    </p>
-    <button type="submit">Add Task</button>
-  </form>
+    <!-- Form to add new task -->
+    <form id="taskForm">
+      <p>
+        <label for="taskName">Task Name:</label>
+        <input type="text" id="taskName" name="taskName" required />
+      </p>
+      <p>
+        <label for="taskStatus">Status:</label>
+        <select id="taskStatus" name="taskStatus" required></select>
+      </p>
+      <p>
+        <label for="assignees">Assign To:</label>
+        <select id="assignees" name="assignees" multiple required></select>
+      </p>
+      <p>
+        <label for="dependencies">Dependencies:</label>
+        <select id="dependencies" name="dependencies" multiple></select>
+      </p>
+      <button type="submit">Add Task</button>
+    </form>
 
-  <h2>All Tasks</h2>
-  <!-- Ali's Feature: Filtering Menu -->
-  <div class="dropdown">
-    <button onclick="dropIt('myDropdown')" class="dropBtn">
-      Filter Tasks
-    </button>
-    <div id="myDropdown" class="dropdown-content">
-      <a onclick="statusSelected()">Status</a>
-      <a onclick="assigneesSelected()">Assignees</a>
-      <a onclick="createdDateSelected()">Created Date</a>
+    <h2>All Tasks</h2>
+    <!-- Ali's Feature: Filtering Menu -->
+    <div class="dropdown">
+      <button onclick="dropIt('myDropdown')" class="dropBtn">
+        Filter Tasks
+      </button>
+      <div id="myDropdown" class="dropdown-content">
+        <a onclick="statusSelected()">Status</a>
+        <a onclick="assigneesSelected()">Assignees</a>
+        <a onclick="createdDateSelected()">Created Date</a>
+      </div>
     </div>
-  </div>
   <form id="Filter">
     <!-- Filter Fields will be displayed here -->
   </form>
@@ -176,6 +267,24 @@
     <div class="modal-content">
       <span class="close">&times;</span>
       <h2>Comments</h2>
+      <form id="addCommentForm">
+        <div class="comment-form">
+          <input type="radio" id="username" name="commentType" value="username" checked>
+          <label for="username">Use my username</label>
+          <input type="radio" id="anonymous" name="commentType" value="anonymous">
+          <label for="anonymous">Anonymous</label>
+          <input type="text" id="commentMsg" placeholder="Enter a message.." required />
+          <button type="submit">Add Comment</button>
+        </div>
+      </form>
+      <p><b>Sort by:</b></p>
+      <!-- Display the sort dropdown with all the sort options -->
+      <select id="sortCmtsBy">
+        <option value="default">Default</option>
+        <option value="mostLikedIP12Hrs">Most Liked (Past 12h)</option>
+        <option value="likedCmtsIDO">No of Likes (Desc)</option>
+        <option value="dislikedCmtsIDO">No of Dislikes (Desc)</option>
+      </select>
       <div id="commentsList">
         <!-- Comments will be displayed here -->
       </div>
@@ -202,20 +311,43 @@
     </div>
   </div>
 
-  <form id="updateTaskForm">
-    <p>Select new task status:</p>
-    <div id="statusUpdateChoices">
-      <!-- To be filled in with javascript -->
+    <!-- <form id="updateTaskForm">
+      <p>Select new task status:</p>
+      <div id="statusUpdateChoices"> -->
+        <!-- To be filled in with javascript -->
+      <!-- </div>
+    </form> -->
+
+    
+  <!-- Modal for displaying update task -->
+  <div id="updateTaskModal" class="modal">
+    <div class="modal-content">
+      <span class="close-task">&times;</span>
+      <h2>Update Task</h2>
+      <form id="updateTaskForm">
+        <label for="newTaskName">Name:</label><br>
+        <input type="text" id="newTaskName" name="newTaskName" value=""><br>
+
+        <label for="newStatuses">Status:</label>
+        <select id="newStatuses" required>
+          <!-- Status will be displayed here -->
+        </select>
+
+        <label for="newAssignees">Add Assignees:</label>
+        <select id="newAssignees" required>
+          <!-- Assignees will be displayed here -->
+        </select>
+        <button type="submit">Update</button>
+      </form>
     </div>
-  </form>
+  </div>
 
-  <script>
-    function dropIt(e) {
-      document.getElementById(e).classList.toggle('show');
-    }
-  </script>
-  <script src="./index.js" type="text/javascript"></script>
-  <script src="./comment.js" type="text/javascript"></script>
-</body>
-
+    <script>
+      function dropIt(e) {
+        document.getElementById(e).classList.toggle('show');
+      }
+    </script>
+    <script src="./index.js" type="text/javascript"></script>
+    <script src="./comment.js" type="text/javascript"></script>
+  </body>
 </html>

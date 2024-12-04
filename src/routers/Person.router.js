@@ -23,6 +23,7 @@ router.post('/login', (req, res, next) => {
       if (!person) {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
+
       res.locals.hash = person.password;
       res.locals.email = person.email;
       res.locals.person_id = person.id;
