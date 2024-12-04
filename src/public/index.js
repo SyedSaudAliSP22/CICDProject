@@ -53,7 +53,7 @@ function populateTasksTable() {
           deleteTask(task.id);
         };
         row.querySelector(".update-button").onclick = function () {
-          displayUpdateTask(task.id);
+          openUpdateTaskModal(task.id);
         };
 
         const assigneeUl = row.querySelector(".task-assignees");
@@ -173,26 +173,9 @@ function deleteTask(id) {
     .catch((error) => console.error("Error deleting task:", error));
 }
 
-// Function for DISPLAYING update form
-function displayUpdateTask(id) {
-  fetch(`${apiUrl}/statuses`)
-    .then((response) => response.json())
-    .then((statuses) => {
-      const taskStatus = document.getElementById("taskStatus");
-      statuses.forEach((status) => {
-        document.getElementById("statusUpdateChoices").innerHTML += `
-          <input type="radio" id="status-${status.id}" name="updateTaskStatusChoice" value="${status.text}" onclick="updateTask(${id}, ${status.id})">
-          <label for="${status.text}">${status.text}</label><br>
-        `;
-      });
-    })
-    .catch((error) => console.error("Error fetching statuses:", error));
-
-  document.getElementById("updateTaskForm").style.opacity = "1";
-}
 
 // function to update task
-function updateTask(id, statusId) {
+function updateTask(id, name, statusId) {
   fetch(`${apiUrl}/tasks/${id}`, {
     method: "PUT",
     headers: {
@@ -200,15 +183,14 @@ function updateTask(id, statusId) {
     },
     body: JSON.stringify({
       statusId: parseInt(statusId),
+      name: name
     }),
   })
     .then(() => {
       populateTasksTable(); // Refresh the table
     })
     .catch((error) => console.error("Error deleting task:", error));
-
-  document.getElementById("updateTaskForm").style.opacity = "0";
-  document.getElementById("statusUpdateChoices").innerHTML = "";
+    
 }
 
 //Ali's function
@@ -616,6 +598,72 @@ function openUpdateDependencyModal(dependencyId, currentTaskId) {
     modal.style.display = 'none';
   };
 }
+
+
+// Open the update modal for tasks
+function openUpdateTaskModal(currentTaskId) {
+  const modal = document.getElementById('updateTaskModal');
+  modal.style.display = 'block';
+
+  // Populate task dependencies in the dropdown
+  const stat = document.getElementById('newStatuses');
+  stat.innerHTML = ''; // Clear existing options
+
+  // Populate task dependencies in the dropdown
+  const assign = document.getElementById('newAssignees');
+  assign.innerHTML = ''; // Clear existing options
+
+  fetch(`${apiUrl}/statuses`)
+    .then(response => response.json())
+    .then(statuses => {
+
+      statuses
+        .forEach(status => {
+          const option = document.createElement('option');
+          option.value = status.id;
+          option.textContent = status.text; // Display assignee name
+          stat.appendChild(option);
+        });
+    });
+    
+  fetch(`${apiUrl}/persons`)
+  .then(response => response.json())
+  .then(assignees => {
+
+    assignees
+      .forEach(assignee => {
+        const option = document.createElement('option');
+        option.value = assignee.id;
+        option.textContent = assignee.name; // Display assignee name
+        assign.appendChild(option);
+      });
+  });
+
+  // Close modal when clicking on the close button
+  document.querySelector('.close-task').onclick = () => {
+    document.getElementById('updateTaskModal').style.display = 'none';
+  };
+
+  // Add event listener for clicks outside the modal to close it
+  window.onclick = (event) => {
+    const modal = document.getElementById('updateTaskModal');
+    if (event.target === modal) {
+      modal.style.display = 'none';
+    }
+  };
+
+  // Handle form submission
+  const form = document.getElementById('updateTaskForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const newName = document.getElementById('newTaskName').value;
+    const newStatuses = document.getElementById('newStatuses').value;
+    const newAssignees = document.getElementById('newAssignees').value;
+    updateTask(currentTaskId, newName, newStatuses, newAssignees);
+    modal.style.display = 'none';
+  };
+}
+
 
 document.addEventListener("DOMContentLoaded", () => {
   // Populate the status options on page load
