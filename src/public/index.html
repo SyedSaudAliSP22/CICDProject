@@ -268,6 +268,14 @@
           <button type="submit">Add Comment</button>
         </div>
       </form>
+      <p><b>Sort by:</b></p>
+      <!-- Display the sort dropdown with all the sort options -->
+      <select id="sortCmtsBy">
+        <option value="default">Default</option>
+        <option value="mostLikedIP12Hrs">Most Liked (Past 12h)</option>
+        <option value="likedCmtsIDO">No of Likes (Desc)</option>
+        <option value="dislikedCmtsIDO">No of Dislikes (Desc)</option>
+      </select>
       <div id="commentsList">
         <!-- Comments will be displayed here -->
       </div>
