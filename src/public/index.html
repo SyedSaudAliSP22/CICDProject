@@ -163,18 +163,6 @@
     .comment-btn:hover {
       background-color: #eee;
     }
-
-    #updateTaskForm {
-      background: #e2bde2c2;
-      display: grid;
-      position: absolute;
-      top: 31vh;
-      left: 30vw;
-      width: 40vw;
-      height: 30vw;
-      font-size: 2.5vw;
-      opacity: 0;
-    }
   </style>
 </head>
 <body>
@@ -301,12 +289,38 @@
     </div>
   </div>
 
-    <form id="updateTaskForm">
+    <!-- <form id="updateTaskForm">
       <p>Select new task status:</p>
-      <div id="statusUpdateChoices">
+      <div id="statusUpdateChoices"> -->
         <!-- To be filled in with javascript -->
-      </div>
-    </form>
+      <!-- </div>
+    </form> -->
+
+    
+  <!-- Modal for displaying update task -->
+  <div id="updateTaskModal" class="modal">
+    <div class="modal-content">
+      <span class="close-task">&times;</span>
+      <h2>Update Task</h2>
+      <form id="updateTaskForm">
+        <label for="newTaskName">Name:</label><br>
+        <input type="text" id="newTaskName" name="newTaskName" value=""><br>
+
+        <label for="newStatuses">Status:</label>
+        <select id="newStatuses" required>
+          <!-- Status will be displayed here -->
+        </select>
+
+        <label for="newAssignees">Add Assignees:</label>
+        <select id="newAssignees" required>
+          <!-- Assignees will be displayed here -->
+        </select>
+        <button type="submit">Update</button>
+      </form>
+    </div>
+  </div>
+
+
 
     <script>
       function dropIt(e) {
