@@ -19,3 +19,20 @@ Starter project for ST0526 CICD
 4. Setup database: `npm run migrate:reset`
 5. Start server: `npm start`
 6. Run end-2-end test: `npm test`
+
+# Instructions
+
+Open the page, `http://localhost:3000`
+
+1. click the logout button
+2. login using:
+   - email: alice@example.com
+   - password: password123
+3. go back to page, `http://localhost:3000`
+
+This is to ensure that:
+   - Audit log is able to log the user's ID for each activity
+   - CRUD operations of Task management works
+
+Note: the time recorded in audit log, its in YYYY/MM.DD HH:mm:ss:ms format
+      then the Z is Zulu time so its just in the UTC timezone.
