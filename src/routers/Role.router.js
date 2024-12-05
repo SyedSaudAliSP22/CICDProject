@@ -11,12 +11,13 @@ router.get('/', (req, res, next) => {
         .catch(next);
 });
 
+
 router.post('/', verifyIsAdmin, (req, res, next) => {
     const { roleName, permissions } = req.body;
 
     createNewRole(roleName, permissions)
         .then(() => {
-            res.status(201).json({ message: 'Role successfully created!' })
+            res.status(201).json({ message: 'Role successfully created!' });
         })
         .catch((error) => {
             console.error(error);
@@ -30,7 +31,7 @@ router.put('/:roleId', verifyIsAdmin, (req, res, next) => {
 
     updateRoleByRoleId(roleId, newPermissions)
         .then(() => {
-            res.status(200).json({ message: 'Role successfully updated!' })
+            res.status(200).json({ message: 'Role successfully updated!' });
         })
         .catch((error) => {
             console.error(error);

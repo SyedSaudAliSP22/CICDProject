@@ -36,10 +36,12 @@ model Status {
 }
 
 model Role {
-  id             Int              @id @default(autoincrement())
-  name           String           @unique
-  persons        Person[]
-  RolePermission RolePermission[]
+  id                   Int                    @id @default(autoincrement())
+  name                 String                 @unique
+
+  persons              Person[]
+  RolePermission       RolePermission[]
+  TemporaryRoleRequest TemporaryRoleRequest[]
 }
 
 model Person {
@@ -49,9 +51,11 @@ model Person {
   password   String           @db.VarChar(255)
   role       Int              @default(2)
   avatar     String?
+  
   tasks      TaskAssignment[]
   personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
-
+  requestedRoles   TemporaryRoleRequest[] @relation("RequestingPerson")
+  approvedRequests TemporaryRoleRequest[] @relation("Approver")
   votes CommentVote[]
   comments Comment[]
   Comment Comment[] @relation("ActualCommentCreator")
@@ -61,6 +65,7 @@ model Permission {
   id             Int              @id @default(autoincrement())
   name           String           @unique
   description    String
+
   RolePermission RolePermission[]
 }
 
@@ -68,8 +73,28 @@ model RolePermission {
   id           Int        @id @default(autoincrement())
   roleId       Int
   permissionId Int
+
   role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model TemporaryRoleRequest {
+  id            Int      @id @default(autoincrement())
+  personId      Int
+  roleId        Int
+  reason        String
+  status        String   @default("PENDING")
+  approverId    Int?
+  response      String?
+  startDate     DateTime?
+  endDate       DateTime?
+  createdAt     DateTime @default(now())
+  
+  requester     Person   @relation("RequestingPerson", fields: [personId], references: [id], onDelete: Cascade)
+  requestedRole Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  approvedBy    Person?  @relation("Approver", fields: [approverId], references: [id])
 }
 
 
