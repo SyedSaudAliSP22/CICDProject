@@ -163,10 +163,44 @@
     .comment-btn:hover {
       background-color: #eee;
     }
+
+    #taskForm{
+      display: grid;
+      justify-content: center;
+      background: #f8f8f8;
+      border: 0.1vw dotted grey;
+      padding: 3vw 0;
+      font-size: 1.2vw;
+    }
+
+    .prettify, .delete-button, .update-button{
+      background-color: #04AA6D;
+      border: 0.2vw dotted transparent;
+      color: white;
+      padding: 0.5vw;
+      text-align: center;
+      font-size: 0.8vw;
+      margin: 0 0.5vw;
+      border-radius: 0.5vw;
+    }
+    .delete-button{
+      background-color: #d52424f6;
+    }
+    .update-button{
+      background-color: #2079e6f6;
+    }
+    .prettify:hover{
+      background-color: #35d197;
+      border: 0.2vw dotted aliceblue;
+    }
+    #pmh1{
+      padding: 2vw 0;
+      border-bottom: 0.1vw solid;
+    }
   </style>
 </head>
 <body>
-    <h1>Project Management</h1>
+    <h1 id="pmh1">Project Management</h1>
 
     <!-- Form to add new task -->
     <form id="taskForm">
@@ -186,7 +220,7 @@
         <label for="dependencies">Dependencies:</label>
         <select id="dependencies" name="dependencies" multiple></select>
       </p>
-      <button type="submit">Add Task</button>
+      <button type="submit" class="prettify">Add Task</button>
     </form>
 
     <h2>All Tasks</h2>
@@ -237,7 +271,7 @@
       <td>
         <button class="delete-button">Delete</button>
         <button class="update-button">Update</button>
-        <button id="viewCmtsBtn" class="view-comments-button">
+        <button id="viewCmtsBtn" class="view-comments-button prettify">
           View Comments
         </button>
       </td>

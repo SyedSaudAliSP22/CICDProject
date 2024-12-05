@@ -56,8 +56,21 @@ function populateTasksTable() {
           openUpdateTaskModal(task.id);
         };
 
-        if(task.status.text === "Completed"){
-          row.querySelector(".task-status").style.background = "green";
+        switch (task.status.text) {
+          case "Completed":
+            row.querySelector(".task-status").style.background = "#04aa6d17";
+            break;
+        
+          case "On Hold":
+            row.querySelector(".task-status").style.background = "#ff00350d";
+            break;
+      
+          case "Pending":
+            row.querySelector(".task-status").style.background = "#ffc6000a";
+            break;
+        
+          default:
+            break;
         }
 
         const assigneeUl = row.querySelector(".task-assignees");
