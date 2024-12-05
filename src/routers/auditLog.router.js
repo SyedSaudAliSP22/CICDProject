@@ -47,4 +47,21 @@ router.post('/undo/:id', (req, res) => {
         });
 });
 
+router.post('/redo/:id', (req, res) => {
+    const logId = parseInt(req.params.id, 10);
+
+    if (isNaN(logId)) {
+        return res.status(400).json({ error: 'Invalid log ID' });
+    }
+
+    auditLogModel.redoAuditLog(logId) 
+        .then((result) => {
+            res.json({ message: 'Redo successful', data: result });
+        })
+        .catch((error) => {
+            console.error('Error redoing audit log:', error);
+            res.status(500).json({ error: 'Failed to redo action '});
+        });
+});
+
 module.exports = router;

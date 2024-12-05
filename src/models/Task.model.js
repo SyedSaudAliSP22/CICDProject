@@ -19,26 +19,38 @@ module.exports.createTask = function createTask(
           })),
         },
       },
+      include: {
+        persons: true,
+      },
     })
     .then((task) => {
       console.log("Task created:", task);
+
+      const newData = {
+        ...task,
+        assignments: task.persons.map((person) => ({
+          personId: person.personId,
+          assignedAt: person.assignedAt,
+        })),
+      };
+
       return auditLogModel
         .createAuditLog({
           transactionId: `task-${task.id}`,
           tableName: "Task",
           recordId: task.id,
           operation: "CREATE",
-          newData: task,
+          newData,
           changedBy,
         })
         .then(() => task);
     });
 };
 
-
 module.exports.createTaskAssignment = function createTaskAssignment(
   taskId,
-  personId
+  personId,
+  changedBy
 ) {
   return prisma.taskAssignment
     .create({
@@ -48,17 +60,19 @@ module.exports.createTaskAssignment = function createTaskAssignment(
       },
     })
     .then((taskAssignment) => {
-      console.log("Task created:", taskAssignment);
+      console.log("Task assignment created:", taskAssignment);
+
       return auditLogModel
         .createAuditLog({
           transactionId: `task-${taskId}`,
-          tableName: "Task",
-          recordId: taskId,
-          operation: "CREATE",
+          tableName: "TaskAssignment",
+          recordId: taskAssignment.id,
+          operation: "CREATE_ASSIGNEE",
+          oldData: null,
           newData: taskAssignment,
-          changedBy: userId,
+          changedBy,
         })
-        .then(() => task);
+        .then(() => taskAssignment);
     });
 };
 
@@ -126,9 +140,7 @@ module.exports.updateTask = function updateTask(id, data, changedBy) {
         throw new Error(`Task with ID ${id} not found.`);
       }
 
-      const oldData = {
-        statusId: task.statusId,
-      };
+      const oldData = { ...task };
 
       return prisma.task
         .update({
@@ -145,7 +157,7 @@ module.exports.updateTask = function updateTask(id, data, changedBy) {
               recordId: updatedTask.id,
               operation: "UPDATE",
               oldData,
-              newData: data,
+              newData: updatedTask,
               changedBy,
             })
             .then(() => updatedTask);
