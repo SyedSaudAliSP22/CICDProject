@@ -23,18 +23,37 @@ module.exports.undoAuditLog = function undoAuditLog(logId) {
 
         const { tableName , recordId, operation, oldData } = logEntry;
 
+        console.log('Audit Log Entry:', logEntry);
+
         if (operation === 'CREATE') {
             return prisma[tableName.toLowerCase()].delete({
                 where: { id: recordId },
             });
         } else if (operation === 'DELETE') {
-            return prisma[tableName.toLowerCase()].create({
-                data: oldData,
-            });
+            const { assignments, ...taskData } = oldData;
+            return prisma.task
+                .create({
+                    data: {
+                        ...taskData,
+                        persons: {
+                            create: assignments.map((assignment) => ({
+                                personId: assignment.personId,
+                                assignedAt: assignment.assignedAt,
+                            })),
+                        },
+                    },
+                })
+                .then((task) => task);
         } else if (operation === 'UPDATE') {
+            if (!oldData || !oldData.statusId) {
+                throw new Error(`Missing statusId in oldData for log ${logId}`);
+            }
+
             return prisma[tableName.toLowerCase()].update({
                 where: { id: recordId },
-                data: oldData,
+                data: {
+                    statusId: oldData.statusId,
+                },
             });
         } else if (operation === 'DELETE_ASSIGNMENT') {
             const { taskId, personId, assignedAt } = oldData;

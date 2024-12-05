@@ -119,6 +119,9 @@ function createAssigneeLi(assigneeLiTemplate, task, assignment) {
   assigneeLi.querySelector(".unassignButton").onclick = function () {
     fetch(`${apiUrl}/tasks/${task.id}/assignee/${assignment.person.id}`, {
       method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
     }).then(populateTasksTable);
   };
   return assigneeLi;
@@ -147,6 +150,7 @@ function addTask(event) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
     },
     body: JSON.stringify({
       name: taskName,
@@ -183,6 +187,9 @@ function addTask(event) {
 function deleteTask(id) {
   fetch(`${apiUrl}/tasks/${id}`, {
     method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    }
   })
     .then(() => {
       populateTasksTable(); // Refresh the table
@@ -197,6 +204,7 @@ function updateTask(id, name, statusId, assigneeId) {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
     },
     body: JSON.stringify({
       statusId: parseInt(statusId),

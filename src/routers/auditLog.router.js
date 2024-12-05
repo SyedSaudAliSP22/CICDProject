@@ -1,5 +1,5 @@
 const express = require('express');
-const auditLogModel = require('../models/auditLog.model');
+const auditLogModel = require('../models/AuditLog.model');
 const router = express.Router();
 
 router.post('/', (req, res) => {

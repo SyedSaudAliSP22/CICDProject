@@ -11,12 +11,14 @@ const {
   deleteTaskAssignment,
   filterTasks,
 } = require("../models/Task.model");
+const { verifyToken } = require('../middleware/jwtMiddleware');
 const { COMPLETED_STATUS_ID, checkDependenciesCompleted } = require('../models/TaskDependency.model');
 
 // Create a new task
-router.post("/", (req, res, next) => {
+router.post("/", verifyToken, (req, res, next) => {
   const { name, statusId, assignedPersonId } = req.body;
-  createTask(name, statusId, assignedPersonId)
+  const changedBy = res.locals.member_id;
+  createTask(name, statusId, assignedPersonId, changedBy)
     .then((task) => res.status(201).json(task))
     .catch(next);
 });
@@ -53,9 +55,10 @@ router.get("/status/:statusId", (req, res, next) => {
 });
 
 // Update a task
-router.put("/:id", (req, res, next) => {
+router.put("/:id", verifyToken, (req, res, next) => {
   const { id } = req.params;
   const data = req.body;
+  const changedBy = res.locals.member_id;
 
   // If the task status is being updated to "completed" (statusId = 3)
   if (data.statusId === COMPLETED_STATUS_ID) {
@@ -67,30 +70,32 @@ router.put("/:id", (req, res, next) => {
           return res.status(400).json({ error: 'Cannot complete this task as dependencies are incomplete.' });
         }
         // Proceed with updating the task if dependencies are completed
-        return updateTask(parseInt(id), data)
+        return updateTask(parseInt(id), data, changedBy)
           .then((task) => res.status(200).json(task))
           .catch(next);
       })
       .catch(next); // Error handling for checkDependenciesCompleted
   } else {
     // If status is not being updated to "completed", proceed with task update
-    return updateTask(parseInt(id), data)
+    return updateTask(parseInt(id), data, changedBy)
       .then((task) => res.status(200).json(task))
       .catch(next); // Handle any errors from the updateTask function
   }
 });
 
 // Delete a task
-router.delete("/:id", (req, res, next) => {
+router.delete("/:id", verifyToken, (req, res, next) => {
   const { id } = req.params;
-  deleteTask(parseInt(id))
+  const changedBy = res.locals.member_id;
+  deleteTask(parseInt(id), changedBy)
     .then((task) => res.status(200).json(task))
     .catch(next);
 });
 
-router.delete("/:taskId/assignee/:personId", (req, res, next) => {
+router.delete("/:taskId/assignee/:personId", verifyToken, (req, res, next) => {
   const { taskId, personId } = req.params;
-  deleteTaskAssignment(+taskId, +personId)
+  changedBy = res.locals.member_id;
+  deleteTaskAssignment(+taskId, +personId, changedBy)
     .then((taskAssignment) => res.status(200).json(taskAssignment))
     .catch(next);
 });
