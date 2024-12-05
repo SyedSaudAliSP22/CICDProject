@@ -26,7 +26,8 @@ router.post("/", verifyToken, (req, res, next) => {
 router.post("/:taskId/assignee/:personId", (req, res, next) => {
   const taskId = req.params.taskId;
   const personId = req.params.personId;
-  createTaskAssignment(+taskId, +personId)
+  const changedBy = res.locals.member_id;
+  createTaskAssignment(+taskId, +personId, changedBy)
     .then((taskAssignment) => res.status(201).json(taskAssignment))
     .catch(next);
 });
