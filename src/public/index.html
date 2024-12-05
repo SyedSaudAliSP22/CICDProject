@@ -160,6 +160,40 @@
     .comment-btn:hover {
       background-color: #eee;
     }
+
+    #taskForm{
+      display: grid;
+      justify-content: center;
+      background: #f8f8f8;
+      border: 0.1vw dotted grey;
+      padding: 3vw 0;
+      font-size: 1.2vw;
+    }
+
+    .prettify, .delete-button, .update-button{
+      background-color: #04AA6D;
+      border: 0.2vw dotted transparent;
+      color: white;
+      padding: 0.5vw;
+      text-align: center;
+      font-size: 0.8vw;
+      margin: 0 0.5vw;
+      border-radius: 0.5vw;
+    }
+    .delete-button{
+      background-color: #d52424f6;
+    }
+    .update-button{
+      background-color: #2079e6f6;
+    }
+    .prettify:hover{
+      background-color: #35d197;
+      border: 0.2vw dotted aliceblue;
+    }
+    #pmh1{
+      padding: 2vw 0;
+      border-bottom: 0.1vw solid;
+    }
     
     .custom-header {
       background-color: #343a40;
@@ -218,41 +252,41 @@
       </nav>
     </div>
   </header>
+  
+  <h1 id="pmh1">Project Management</h1>
 
-  <h1>Project Management</h1>
+    <!-- Form to add new task -->
+    <form id="taskForm">
+      <p>
+        <label for="taskName">Task Name:</label>
+        <input type="text" id="taskName" name="taskName" required />
+      </p>
+      <p>
+        <label for="taskStatus">Status:</label>
+        <select id="taskStatus" name="taskStatus" required></select>
+      </p>
+      <p>
+        <label for="assignees">Assign To:</label>
+        <select id="assignees" name="assignees" multiple required></select>
+      </p>
+      <p>
+        <label for="dependencies">Dependencies:</label>
+        <select id="dependencies" name="dependencies" multiple></select>
+      </p>
+      <button type="submit" class="prettify">Add Task</button>
+    </form>
 
-  <!-- Form to add new task -->
-  <form id="taskForm">
-    <p>
-      <label for="taskName">Task Name:</label>
-      <input type="text" id="taskName" name="taskName" required />
-    </p>
-    <p>
-      <label for="taskStatus">Status:</label>
-      <select id="taskStatus" name="taskStatus" required></select>
-    </p>
-    <p>
-      <label for="assignees">Assign To:</label>
-      <select id="assignees" name="assignees" multiple required></select>
-    </p>
-    <p>
-      <label for="dependencies">Dependencies:</label>
-      <select id="dependencies" name="dependencies" multiple></select>
-    </p>
-    <button type="submit">Add Task</button>
-  </form>
-
-  <h2>All Tasks</h2>
-  <!-- Ali's Feature: Filtering Menu -->
-  <div class="dropdown">
-    <button onclick="dropIt('myDropdown')" class="dropBtn">
-      Filter Tasks
-    </button>
-    <div id="myDropdown" class="dropdown-content">
-      <a onclick="statusSelected()">Status</a>
-      <a onclick="assigneesSelected()">Assignees</a>
-      <a onclick="createdDateSelected()">Created Date</a>
-    </div>
+    <h2>All Tasks</h2>
+    <!-- Ali's Feature: Filtering Menu -->
+    <div class="dropdown">
+      <button onclick="dropIt('myDropdown')" class="dropBtn">
+        Filter Tasks
+      </button>
+      <div id="myDropdown" class="dropdown-content">
+        <a onclick="statusSelected()">Status</a>
+        <a onclick="assigneesSelected()">Assignees</a>
+        <a onclick="createdDateSelected()">Created Date</a>
+      </div>
   </div>
 
   <form id="Filter">
@@ -291,7 +325,7 @@
       <td>
         <button class="delete-button">Delete</button>
         <button class="update-button">Update</button>
-        <button id="viewCmtsBtn" class="view-comments-button">
+        <button id="viewCmtsBtn" class="view-comments-button prettify">
           View Comments
         </button>
       </td>
