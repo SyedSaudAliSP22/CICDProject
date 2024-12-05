@@ -1,62 +1,56 @@
-const prisma = require('./prismaClient')
+const prisma = require('./prismaClient');
 
-const vote_types = {
-  LIKE: 'LIKE',
-  DISLIKE: 'DISLIKE'
-}
-
-// Create/Update vote (using upsert to handle both cases)
-module.exports.addVote = function addVote (commentId, personId, voteType) {  
-  return prisma.commentVote
-    .upsert({
-      where: {
-        commentId_personId: {
-          commentId: commentId,
-          personId: personId
-        }
-      },
-      update: {
-        voteType: voteType
-      },
-      create: {
+// Use upsert to handle the cases for both create and update commentVotes
+// Reference: https://www.prisma.io/docs/orm/prisma-client/queries/crud
+module.exports.addVote = function addVote(commentId, personId, voteType) {
+  return prisma.commentVote.upsert({
+    where: {
+      commentId_personId: {
         commentId: commentId,
         personId: personId,
-        voteType: voteType
-      }
-    })
-}
+      },
+    },
+    update: {
+      voteType: voteType,
+    },
+    create: {
+      commentId: commentId,
+      personId: personId,
+      voteType: voteType,
+    },
+  });
+};
 
-/// Get vote counts and user's vote status
-module.exports.getVotesForComment = function getVotesForComment (commentId, personId) {
-  return prisma.
-    $transaction([
-      // Get total counts
-      prisma.commentVote.groupBy({
-        by: ['voteType'],
-        where: { commentId },
-        _count: { voteType: true }
-      }),
-      // Get user's vote if exists
-      prisma.commentVote.findUnique({
-        where: {
-          commentId_personId: {
-            commentId,
-            personId
-          }
-        }
-      })
-    ])
-}
-
-// Delete a vote
-module.exports.deleteVote = function deleteVote (commentId, personId) {
-  return prisma.commentVote
-    .delete({
+// Get number of likes and dislikes and user's vote status
+// Reference: https://www.prisma.io/docs/orm/prisma-client/queries/transactions#transactions-overview
+module.exports.getVotesForComment = function getVotesForComment(commentId, personId) {
+  return prisma.$transaction([
+    // Get total number of likes and dislikes
+    prisma.commentVote.groupBy({
+      by: ['voteType'],
+      where: { commentId },
+      _count: { voteType: true },
+    }),
+    // Get user's vote if user has voted for each comment so that the respective icon can be filled when the comments are displayed to the user
+    prisma.commentVote.findUnique({
       where: {
         commentId_personId: {
           commentId,
-          personId
-        }
-      }
-    })
-}
+          personId,
+        },
+      },
+    }),
+  ]);
+};
+
+// Remove a vote
+module.exports.removeVote = function removeVote(commentId, personId) {
+  return prisma.commentVote.delete({
+    where: {
+      commentId_personId: {
+        commentId,
+        personId,
+      },
+    },
+  });
+};

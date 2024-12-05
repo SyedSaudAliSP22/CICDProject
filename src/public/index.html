@@ -3,6 +3,7 @@
   <head>
     <title>Project Management</title>
     <button onclick="window.location.href = 'auditLog.html'">Audit Log</button>
+    <button onclick="window.location.href='taskDependencyGraph.html'">View Dependency Graph</button>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
@@ -21,7 +22,6 @@
         border: 1px solid #ddd;
         text-align: left;
       }
-
     /* The Modal (background) */
     .modal {
       display: none;
@@ -163,18 +163,6 @@
     .comment-btn:hover {
       background-color: #eee;
     }
-
-    #updateTaskForm {
-      background: #e2bde2c2;
-      display: grid;
-      position: absolute;
-      top: 31vh;
-      left: 30vw;
-      width: 40vw;
-      height: 30vw;
-      font-size: 2.5vw;
-      opacity: 0;
-    }
   </style>
 </head>
 <body>
@@ -213,57 +201,55 @@
         <a onclick="createdDateSelected()">Created Date</a>
       </div>
     </div>
-    <form id="Filter">
-      <!-- Filter Fields will be displayed here -->
-    </form>
+  <form id="Filter">
+    <!-- Filter Fields will be displayed here -->
+  </form>
 
-    <!-- <h2>All Tasks</h2> -->
-
-    <!-- Table to view all tasks -->
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Assignees</th>
-          <th>Dependencies</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="tasksTableBody">
-        <!-- Rows will be populated by JavaScript -->
-      </tbody>
-    </table>
-
-    <!-- Template for task row -->
-    <template id="taskRowTemplate">
+  <!-- Table to view all tasks -->
+  <table>
+    <thead>
       <tr>
-        <td class="task-id"></td>
-        <td class="task-name"></td>
-        <td class="task-status"></td>
-        <td>
-          <ul class="task-assignees"></ul>
-        </td>
-        <td>
-          <ul class="task-dependencies"></ul>
-        </td>
-        <td>
-          <button class="delete-button">Delete</button>
-          <button class="update-button">Update</button>
-          <button id="viewCmtsBtn" class="view-comments-button">
-            View Comments
-          </button>
-        </td>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Assignees</th>
+        <th>Dependencies</th>
+        <th>Actions</th>
       </tr>
-    </template>
+    </thead>
+    <tbody id="tasksTableBody">
+      <!-- Rows will be populated by JavaScript -->
+    </tbody>
+  </table>
 
-    <template id="assigneeLiTemplate">
-      <li>
-        <span class="assigneeName"></span>
-        <button class="unassignButton">❌</button>
-      </li>
-    </template>
+  <!-- Template for task row -->
+  <template id="taskRowTemplate">
+    <tr>
+      <td class="task-id"></td>
+      <td class="task-name"></td>
+      <td class="task-status"></td>
+      <td>
+        <ul class="task-assignees"></ul>
+      </td>
+      <td>
+        <ul class="task-dependencies"></ul>
+      </td>
+      <td>
+        <button class="delete-button">Delete</button>
+        <button class="update-button">Update</button>
+        <button id="viewCmtsBtn" class="view-comments-button">
+          View Comments
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="assigneeLiTemplate">
+    <li>
+      <span class="assigneeName"></span>
+      <button class="unassignButton">❌</button>
+    </li>
+  </template>
 
   <!-- Modal for viewing and managing comments -->
   <div id="commentsModal" class="modal">
@@ -280,9 +266,22 @@
           <button type="submit">Add Comment</button>
         </div>
       </form>
+      <p><b>Sort by:</b></p>
+      <!-- Display the sort dropdown with all the sort options -->
+      <select id="sortCmtsBy">
+        <option value="default">Default</option>
+        <option value="mostLikedIP12Hrs">Most Liked (Past 12h)</option>
+        <option value="likedCmtsIDO">No of Likes (Desc)</option>
+        <option value="dislikedCmtsIDO">No of Dislikes (Desc)</option>
+      </select>
       <div id="commentsList">
         <!-- Comments will be displayed here -->
       </div>
+      <form id="addCommentForm">
+        <input type="text" id="userName" placeholder="Enter your name" required />
+        <input type="text" id="commentMsg" placeholder="Enter a message.." required />
+        <button type="submit">Add Comment</button>
+      </form>
     </div>
   </div>
 
@@ -301,12 +300,29 @@
     </div>
   </div>
 
-    <form id="updateTaskForm">
-      <p>Select new task status:</p>
-      <div id="statusUpdateChoices">
-        <!-- To be filled in with javascript -->
-      </div>
-    </form>
+    
+  <!-- Modal for displaying update task -->
+  <div id="updateTaskModal" class="modal">
+    <div class="modal-content">
+      <span class="close-task">&times;</span>
+      <h2>Update Task</h2>
+      <form id="updateTaskForm">
+        <label for="newTaskName">Name:</label><br>
+        <input type="text" id="newTaskName" name="newTaskName" value=""><br>
+
+        <label for="newStatuses">Status:</label>
+        <select id="newStatuses" required>
+          <!-- Status will be displayed here -->
+        </select>
+
+        <label for="newAssignees">Add Assignees:</label>
+        <select id="newAssignees" required>
+          <!-- Assignees will be displayed here -->
+        </select>
+        <button type="submit">Update</button>
+      </form>
+    </div>
+  </div>
 
     <script>
       function dropIt(e) {
