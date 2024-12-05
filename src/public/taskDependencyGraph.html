@@ -5,11 +5,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task Management</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        div {
+            width: 50%;
+            margin: 1rem 0;
+        }
+
+        svg {
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+        }
+
+        #tdgh1 {
+            padding: 2vw 0;
+            border-bottom: 0.1vw solid;
+        }
+
+        p,
+        h2 {
+            text-align: left;
+            /* Align paragraph text to the left */
+            margin: 0;
+            /* Remove default margin for better spacing control */
+        }
+
+        button {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #04AA6D;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #35d197;
+        }
+    </style>
 </head>
 
 <body>
+    <button onclick="window.location.href = 'index.html'">Go Back</button>
+
     <div>
-        <h1>Task Dependency Graph</h1>
+        <h1 id="tdgh1">Task Dependency Graph</h1>
         <svg id="dependencyGraph"></svg>
     </div>
 
@@ -20,13 +74,14 @@
             <br>
             It helps users easily understand how tasks are connected.
             <br>
-            They can see not only which tasks directly depend on others, but also the complete chain of dependencies.
+            They can see not only which tasks directly depend on others but also the complete chain of dependencies.
             <br>
             If two tasks point to the same third task, it indicates that both tasks depend on the same task.
         </p>
     </div>
 
-    <!-- Scripts for data visualization using (D3.js code snippets) extension -->
+    <!-- Scripts for Data Visualization using (D3.js) library -->
+    <!-- If the library does not work, refer to taskDependencyGraph.js -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="taskDependencyGraph.js" type="module"></script>
 </body>

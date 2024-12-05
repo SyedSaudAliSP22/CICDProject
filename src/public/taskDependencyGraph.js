@@ -7,11 +7,15 @@ const apiUrl = ".";
     https://www.youtube.com/watch?v=1vHjMxe-4kI
 
     Credit to D3.js: https://d3js.org/d3-force/simulation
-
-    Make sure (D3.js code snippets) extension is installed
 */
 
-// data visualization using (D3.js code snippets) extension
+/* 
+    Data Visualization using (D3.js) library
+
+    If the library does not work, use "npm install d3"
+
+    Then in this file, import * as d3 from "d3";
+*/
 
 // Fetch id and name of tasks and task dependencies
 function fetchTaskDependencyGraph() {

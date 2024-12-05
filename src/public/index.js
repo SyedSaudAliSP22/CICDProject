@@ -60,15 +60,15 @@ function populateTasksTable() {
           case "Completed":
             row.querySelector(".task-status").style.background = "#04aa6d17";
             break;
-        
+
           case "On Hold":
             row.querySelector(".task-status").style.background = "#ff00350d";
             break;
-      
+
           case "Pending":
             row.querySelector(".task-status").style.background = "#ffc6000a";
             break;
-        
+
           default:
             break;
         }
@@ -224,7 +224,7 @@ function updateTask(id, name, statusId, assigneeId) {
       alert(error.message); // Display the error message to the user
     });
 
-    
+
   fetch(`${apiUrl}/tasks/${id}/assignee/${assigneeId}`, {
     method: "POST",
     headers: {
@@ -658,7 +658,7 @@ function openUpdateTaskModal(currentTaskId) {
   const modal = document.getElementById('updateTaskModal');
   modal.style.display = 'block';
 
-  
+
   const nam = document.getElementById('newTaskName');
   nam.value = ''; // Clear existing options
 
@@ -689,19 +689,19 @@ function openUpdateTaskModal(currentTaskId) {
           stat.appendChild(option);
         });
     });
-    
-  fetch(`${apiUrl}/persons`)
-  .then(response => response.json())
-  .then(assignees => {
 
-    assignees
-      .forEach(assignee => {
-        const option = document.createElement('option');
-        option.value = assignee.id;
-        option.textContent = assignee.name; // Display assignee name
-        assign.appendChild(option);
-      });
-  });
+  fetch(`${apiUrl}/persons`)
+    .then(response => response.json())
+    .then(assignees => {
+
+      assignees
+        .forEach(assignee => {
+          const option = document.createElement('option');
+          option.value = assignee.id;
+          option.textContent = assignee.name; // Display assignee name
+          assign.appendChild(option);
+        });
+    });
 
   // Close modal when clicking on the close button
   document.querySelector('.close-task').onclick = () => {
