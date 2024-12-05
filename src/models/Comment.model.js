@@ -1,67 +1,181 @@
-const prisma = require('./prismaClient')
+const prisma = require('./prismaClient');
 
-module.exports.createComment = function createComment (taskId, userName, message) {
+module.exports.createComment = function createComment(
+  taskId,
+  personId,
+  actualPersonId,
+  message
+) {
   return prisma.comment
     .create({
       data: {
         taskId,
-        userName,
-        message 
-      }
+        personId,
+        actualPersonId,
+        message,
+      },
     })
-    .then(comment => {
-      console.log('Comment created:', comment)
-      return comment
+    .then((comment) => {
+      console.log('Comment created:', comment);
+      return comment;
     })
-    .catch(err => {
-      console.error('Error creating comment:', err)
-      throw err
-    })
-}
+    .catch((err) => {
+      console.error('Error creating comment:', err);
+      throw err;
+    });
+};
 
-module.exports.getCommentsByTaskId = function getCommentsByTaskId (taskId) {
+module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {
   return prisma.comment
     .findMany({
-      where: { taskId },
-      orderBy: { createdAt: 'asc' }
+      where: {
+        taskId,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      include: {
+        person: true,
+        actualCommenter: true,
+      },
     })
-    .then(comments => {
-      console.log(`Comments for task ID ${taskId}:`, comments)
-      return comments
+    .then((comments) => {
+      console.log(`Comments for task ID ${taskId}:`, comments);
+      return comments;
     })
-    .catch(err => {
-      console.error('Error retrieving comments:', err)
-      throw err
-    })
-}
+    .catch((err) => {
+      console.error('Error retrieving comments:', err);
+      throw err;
+    });
+};
 
-module.exports.updateComment = function updateComment (id, message) {
+module.exports.updateComment = function updateComment(id, message) {
   return prisma.comment
     .update({
-      where: { id },
-      data: { message } 
+      where: {
+        id,
+      },
+      data: {
+        message,
+      },
     })
-    .then(comment => {
-      console.log('Comment updated:', comment)
-      return comment
+    .then((comment) => {
+      console.log('Comment updated:', comment);
+      return comment;
     })
-    .catch(err => {
-      console.error('Error updating comment:', err)
-      throw err
-    })
-}
+    .catch((err) => {
+      console.error('Error updating comment:', err);
+      throw err;
+    });
+};
 
-module.exports.deleteComment = function deleteComment (id) {
+module.exports.deleteComment = function deleteComment(id) {
   return prisma.comment
     .delete({
-      where: { id }
+      where: {
+        id,
+      },
     })
-    .then(comment => {
-      console.log('Comment deleted:', comment)
-      return comment
+    .then((comment) => {
+      console.log('Comment deleted:', comment);
+      return comment;
     })
-    .catch(err => {
-      console.error('Error deleting comment:', err)
-      throw err
-    })
-}
+    .catch((err) => {
+      console.error('Error deleting comment:', err);
+      throw err;
+    });
+};
+
+module.exports.sortByMostLikedCmtsIP12Hrs = function sortByMostLikedCmtsIP12Hrs(taskId) {
+  const time12HrsAgo = new Date(Date.now() - 12 * 60 * 60 * 1000);
+
+  return prisma.comment.findMany({
+    where: {
+      taskId: taskId,
+      votes: {
+        some: {
+          voteType: 'LIKE',
+          votedAt: {
+            gte: time12HrsAgo,
+          },
+        },
+      },
+    },
+    include: {
+      person: true,
+      actualCommenter: true,
+      votes: {
+        where: {
+          voteType: 'LIKE',
+          votedAt: {
+            gte: time12HrsAgo,
+          },
+        },
+      },
+    },
+    orderBy: [
+      {
+        votes: {
+          _count: 'desc',
+        },
+      },
+      {
+        createdAt: 'desc',
+      },
+    ],
+  });
+};
+
+module.exports.sortLikedCmtsIDO = function sortLikedCmtsIDO(taskId) {
+  return prisma.comment.findMany({
+    where: {
+      taskId: taskId,
+    },
+    include: {
+      person: true,
+      actualCommenter: true,
+      votes: {
+        where: {
+          voteType: 'LIKE',
+        },
+      },
+    },
+    orderBy: [
+      {
+        votes: {
+          _count: 'desc',
+        },
+      },
+      {
+        createdAt: 'desc', // This secondary sort by creation date is to handle scenarios where the number of likes for some comments are the same but they are all created on different date and time. So this will sort those comments by displaying the ones that were created most recently, followed by the old comments.
+      },
+    ],
+  });
+};
+
+module.exports.sortDislikedCmtsIDO = function sortDislikedCmtsIDO(taskId) {
+  return prisma.comment.findMany({
+    where: {
+      taskId: taskId,
+    },
+    include: {
+      person: true,
+      actualCommenter: true,
+      votes: {
+        where: {
+          voteType: 'DISLIKE',
+        },
+      },
+    },
+    orderBy: [
+      {
+        votes: {
+          _count: 'desc',
+        },
+      },
+      {
+        createdAt: 'desc', // This secondary sort by creation date is to handle scenarios where the number of likes for some comments are the same but they are all created on different date and time. So this will sort those comments by displaying the ones that were created most recently, followed by the old comments.
+      },
+    ],
+  });
+};

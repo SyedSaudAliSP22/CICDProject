@@ -6,7 +6,6 @@ const tokenAlgorithm = process.env.JWT_ALGORITHM;
 
 // The generateToken function generates a token using the payload and options provided.
 module.exports.generateToken = function (req, res, next) {
-
     const payload = {
         person_id: res.locals.person_id,
         username: res.locals.username,

@@ -45,14 +45,19 @@ const persons = [
   { email: 'yvonne@example.com', name: 'Yvonne', password: 'password123', role: 2 },
   { email: 'zara@example.com', name: 'Zara', password: 'password123', role: 2 },
   { email: 'leo@example.com', name: 'Leo', password: 'password123', role: 2 },
+  { email: 'anonymous@example.com', name: 'Anonymous', password: 'password123', role: 2 },
 ];
 
 async function main() {
   // Seed Statuses
 
-  const insertedStatuses = await prisma.status.createManyAndReturn({
-    data: statuses,
-  });
+  const insertedStatuses = [];
+  for (const status of statuses) {
+    const inserted = await prisma.status.create({
+      data: status
+    });
+    insertedStatuses.push(inserted);
+  }
 
   await prisma.role.createMany({
     data: roles,
@@ -83,18 +88,26 @@ async function main() {
     hashedPersons.push({ ...persons[i], password: hashedPassword });
   }
 
-  const insertedPersons = await prisma.person.createManyAndReturn({
-    data: hashedPersons,
-  });
+  const insertedPersons = [];
+  for (const person of hashedPersons) {
+    const inserted = await prisma.person.create({
+      data: person
+    });
+    insertedPersons.push(inserted);
+  }
 
   console.log(insertedPersons, insertedStatuses, insertedRoles);
 
-  const insertedTasks = await prisma.task.createManyAndReturn({
-    data: [
-      { name: 'Seed 1', statusId: insertedStatuses[0].id },
-      { name: 'Seed 2', statusId: insertedStatuses[1].id },
-    ],
-  });
+  const insertedTasks = [];
+  for (const task of [
+    { name: 'Seed 1', statusId: insertedStatuses[0].id },
+    { name: 'Seed 2', statusId: insertedStatuses[1].id },
+  ]) {
+    const inserted = await prisma.task.create({
+      data: task
+    });
+    insertedTasks.push(inserted);
+  }
 
   await prisma.taskAssignment.createMany({
     data: [
