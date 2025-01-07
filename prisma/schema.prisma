@@ -27,6 +27,11 @@ model Task {
 
   //new field for date created
   dateCreated DateTime @default(now())
+
+  //new field to set duedate
+  dueAt      DateTime?
+  //new field for tasks that submit file
+  Assignment Assignment[]
 }
 
 model Status {
@@ -36,8 +41,8 @@ model Status {
 }
 
 model Role {
-  id                   Int                    @id @default(autoincrement())
-  name                 String                 @unique
+  id   Int    @id @default(autoincrement())
+  name String @unique
 
   persons              Person[]
   RolePermission       RolePermission[]
@@ -45,58 +50,58 @@ model Role {
 }
 
 model Person {
-  id         Int              @id @default(autoincrement())
-  email      String           @unique
-  name       String
-  password   String           @db.VarChar(255)
-  role       Int              @default(2)
-  avatar     String?
-  
-  tasks      TaskAssignment[]
-  personRole Role             @relation(fields: [role], references: [id], onDelete: NoAction)
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  name     String
+  password String  @db.VarChar(255)
+  role     Int     @default(2)
+  avatar   String?
+
+  tasks            TaskAssignment[]
+  personRole       Role                   @relation(fields: [role], references: [id], onDelete: NoAction)
   requestedRoles   TemporaryRoleRequest[] @relation("RequestingPerson")
   approvedRequests TemporaryRoleRequest[] @relation("Approver")
-  votes CommentVote[]
-  comments Comment[]
-  Comment Comment[] @relation("ActualCommentCreator")
+  votes            CommentVote[]
+  comments         Comment[]
+  Comment          Comment[]              @relation("ActualCommentCreator")
+  Assignment       Assignment[]
 }
 
 model Permission {
-  id             Int              @id @default(autoincrement())
-  name           String           @unique
-  description    String
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  description String
 
   RolePermission RolePermission[]
 }
 
 model RolePermission {
-  id           Int        @id @default(autoincrement())
+  id           Int @id @default(autoincrement())
   roleId       Int
   permissionId Int
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@unique([roleId, permissionId])
 }
 
 model TemporaryRoleRequest {
-  id            Int      @id @default(autoincrement())
-  personId      Int
-  roleId        Int
-  reason        String
-  status        String   @default("PENDING")
-  approverId    Int?
-  response      String?
-  startDate     DateTime?
-  endDate       DateTime?
-  createdAt     DateTime @default(now())
-  
-  requester     Person   @relation("RequestingPerson", fields: [personId], references: [id], onDelete: Cascade)
-  requestedRole Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  approvedBy    Person?  @relation("Approver", fields: [approverId], references: [id])
-}
+  id         Int       @id @default(autoincrement())
+  personId   Int
+  roleId     Int
+  reason     String
+  status     String    @default("PENDING")
+  approverId Int?
+  response   String?
+  startDate  DateTime?
+  endDate    DateTime?
+  createdAt  DateTime  @default(now())
 
+  requester     Person  @relation("RequestingPerson", fields: [personId], references: [id], onDelete: Cascade)
+  requestedRole Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  approvedBy    Person? @relation("Approver", fields: [approverId], references: [id])
+}
 
 model TaskAssignment {
   taskId     Int
@@ -115,32 +120,32 @@ enum voteType {
 
 model CommentVote {
   id        Int      @id @default(autoincrement())
-  commentId Int      
-  personId  Int      
+  commentId Int
+  personId  Int
   voteType  voteType
   votedAt   DateTime @default(now())
 
   comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  person  Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
 
   @@unique([commentId, personId])
 }
 
 model Comment {
-  id              Int      @id @default(autoincrement())
-  taskId          Int      
-  personId        Int      // Will store either the actual personId or the id of anonymous user (21)
-  actualPersonId  Int      // Will store the actual personId of the comment creator
-  message         String   
-  createdAt       DateTime @default(now()) 
-  votes           CommentVote[]
-  
-  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
-  actualCommenter Person  @relation("ActualCommentCreator", fields: [actualPersonId], references: [id], onDelete: Cascade)
+  id             Int           @id @default(autoincrement())
+  taskId         Int
+  personId       Int // Will store either the actual personId or the id of anonymous user (21)
+  actualPersonId Int // Will store the actual personId of the comment creator
+  message        String
+  createdAt      DateTime      @default(now())
+  votes          CommentVote[]
+
+  task            Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  person          Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  actualCommenter Person @relation("ActualCommentCreator", fields: [actualPersonId], references: [id], onDelete: Cascade)
 
   @@index([taskId])
-  @@index([personId]) 
+  @@index([personId])
   @@index([actualPersonId])
 }
 
@@ -165,4 +170,18 @@ model TaskDependency {
   dependsOnTask Task @relation("TaskDependedOn", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
 
   @@unique([taskId, dependsOnTaskId]) // Ensures no duplicate dependencies
+}
+
+model Assignment {
+  id          Int      @id @default(autoincrement())
+  submittedAt DateTime @default(now())
+  fileName    String
+  mimeType    String
+  fileData    Bytes
+  taskId      Int
+  userId      Int
+  //add relation to task
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  //add relation to person
+  person      Person   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
