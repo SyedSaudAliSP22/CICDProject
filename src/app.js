@@ -12,6 +12,7 @@ const commentRouter = require('./routers/Comment.router');
 const cmtVotesRouter = require('./routers/CommentVote.router');
 const auditLogRouter = require('./routers/AuditLog.router');
 const taskDependencyRouter = require('./routers/TaskDependency.router');
+const submitTaskRouter = require('./routers/submitTask.router');
 const path = require('path');
 
 const app = express();
@@ -29,6 +30,7 @@ app.use('/comments', commentRouter);
 app.use('/votes', cmtVotesRouter);
 app.use('/auditLogs', auditLogRouter);
 app.use('/taskDependencies', taskDependencyRouter);
+app.use('/submit', submitTaskRouter);
 
 app.use((req, res, next) => {
   next(createError(404, `Unknown resource ${req.method} ${req.originalUrl}`));

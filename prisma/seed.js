@@ -6,12 +6,10 @@ const statuses = [
   { text: 'In Progress' },
   { text: 'Completed' },
   { text: 'On Hold' },
+  { text: 'OverDue' },
 ];
 
-const roles = [
-  { name: 'Admin' },
-  { name: 'User' },
-];
+const roles = [{ name: 'Admin' }, { name: 'User' }, { name: 'Assigneer' }];
 
 const permissions = [
   { name: 'View Tasks', description: 'Can view tasks' },
@@ -25,27 +23,103 @@ const permissions = [
 
 // Seed Persons
 const persons = [
-  { email: 'alice@example.com', name: 'Alice', password: 'password123', role: 1 }, // Task 1
+  {
+    email: 'alice@example.com',
+    name: 'Alice',
+    password: 'password123',
+    role: 1,
+  }, // Task 1
   { email: 'bob@example.com', name: 'Bob', password: 'password123', role: 2 }, // Task 1
-  { email: 'carol@example.com', name: 'Carol', password: 'password123', role: 2 }, // Task 2
+  {
+    email: 'carol@example.com',
+    name: 'Carol',
+    password: 'password123',
+    role: 2,
+  }, // Task 2
   { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2
   { email: 'eve@example.com', name: 'Eve', password: 'password123', role: 2 },
-  { email: 'frank@example.com', name: 'Frank', password: 'password123', role: 2 },
-  { email: 'grace@example.com', name: 'Grace', password: 'password123', role: 2 },
-  { email: 'heidi@example.com', name: 'Heidi', password: 'password123', role: 2 },
+  {
+    email: 'frank@example.com',
+    name: 'Frank',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'grace@example.com',
+    name: 'Grace',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'heidi@example.com',
+    name: 'Heidi',
+    password: 'password123',
+    role: 2,
+  },
   { email: 'ivan@example.com', name: 'Ivan', password: 'password123', role: 2 },
   { email: 'judy@example.com', name: 'Judy', password: 'password123', role: 2 },
-  { email: 'mallory@example.com', name: 'Mallory', password: 'password123', role: 2 },
-  { email: 'oscar@example.com', name: 'Oscar', password: 'password123', role: 2 },
-  { email: 'peggy@example.com', name: 'Peggy', password: 'password123', role: 2 },
-  { email: 'trent@example.com', name: 'Trent', password: 'password123', role: 2 },
-  { email: 'victor@example.com', name: 'Victor', password: 'password123', role: 2 },
-  { email: 'walter@example.com', name: 'Walter', password: 'password123', role: 2 },
-  { email: 'xavier@example.com', name: 'Xavier', password: 'password123', role: 2 },
-  { email: 'yvonne@example.com', name: 'Yvonne', password: 'password123', role: 2 },
+  {
+    email: 'mallory@example.com',
+    name: 'Mallory',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'oscar@example.com',
+    name: 'Oscar',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'peggy@example.com',
+    name: 'Peggy',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'trent@example.com',
+    name: 'Trent',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'victor@example.com',
+    name: 'Victor',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'walter@example.com',
+    name: 'Walter',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'xavier@example.com',
+    name: 'Xavier',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'yvonne@example.com',
+    name: 'Yvonne',
+    password: 'password123',
+    role: 2,
+  },
   { email: 'zara@example.com', name: 'Zara', password: 'password123', role: 2 },
   { email: 'leo@example.com', name: 'Leo', password: 'password123', role: 2 },
-  { email: 'anonymous@example.com', name: 'Anonymous', password: 'password123', role: 2 },
+  {
+    email: 'anonymous@example.com',
+    name: 'Anonymous',
+    password: 'password123',
+    role: 2,
+  },
+  {
+    email: 'kyle@example.com',
+    name: 'Kyle',
+    password: 'password123',
+    role: 3,
+  },
 ];
 
 async function main() {
@@ -54,7 +128,7 @@ async function main() {
   const insertedStatuses = [];
   for (const status of statuses) {
     const inserted = await prisma.status.create({
-      data: status
+      data: status,
     });
     insertedStatuses.push(inserted);
   }
@@ -91,7 +165,7 @@ async function main() {
   const insertedPersons = [];
   for (const person of hashedPersons) {
     const inserted = await prisma.person.create({
-      data: person
+      data: person,
     });
     insertedPersons.push(inserted);
   }
@@ -104,7 +178,7 @@ async function main() {
     { name: 'Seed 2', statusId: insertedStatuses[1].id },
   ]) {
     const inserted = await prisma.task.create({
-      data: task
+      data: task,
     });
     insertedTasks.push(inserted);
   }

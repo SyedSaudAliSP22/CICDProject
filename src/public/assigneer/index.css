@@ -1,0 +1,73 @@
+#taskForm {
+  display: grid;
+  justify-content: center;
+  background: #f8f8f8;
+  border: 0.1vw dotted grey;
+  padding: 3vw 0;
+  font-size: 1.2vw;
+}
+
+.container {
+  width: 90%;
+  margin: 0 auto;
+}
+
+.custom-header {
+  background-color: #343a40;
+  color: white;
+  padding: 1rem 0;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-link {
+  color: white;
+  text-decoration: none;
+  font-size: 1.25rem;
+  margin: 0 15px;
+}
+
+.nav-link:hover {
+  color: #ffc107;
+}
+
+#pmh1 {
+  padding: 2vw 0;
+  border-bottom: 0.1vw solid;
+}
+
+.logout-btn {
+  background-color: transparent;
+  border: 2px solid #dc3545;
+  border-radius: 10px;
+  color: #dc3545;
+  padding: 8px 15px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+.prettify:hover {
+  background-color: #35d197;
+  border: 0.2vw dotted aliceblue;
+}
+
+.prettify {
+  background-color: #04aa6d;
+  border: 0.2vw dotted transparent;
+  color: white;
+  padding: 0.5vw;
+  text-align: center;
+  font-size: 0.8vw;
+  margin: 0 0.5vw;
+  border-radius: 0.5vw;
+  cursor: pointer;
+}
