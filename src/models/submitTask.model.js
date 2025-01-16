@@ -1,5 +1,4 @@
 const prisma = require('./prismaClient');
-const auditLogModel = require('./auditLog.model');
 //this is incomplete
 //automatically update task status to completed
 module.exports.createAssignment = function createAssignment(
