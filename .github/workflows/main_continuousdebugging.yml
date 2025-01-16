@@ -32,6 +32,7 @@ jobs:
       - name: npm install, playwright install, build, and test
         run: |
           npm install
+          npx playwright install-deps
           npx playwright install
           npm run build --if-present
           npm run test --if-present
