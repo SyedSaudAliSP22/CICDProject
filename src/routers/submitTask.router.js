@@ -8,6 +8,7 @@ const {
   createAssignment,
   getAllAssignments,
   getAssignmentById,
+  deleteAssignmentById,
 } = require('../models/submitTask.model');
 router.post(
   '/:taskId/assignee/:userId',
@@ -46,12 +47,30 @@ router.get('/:id', (req, res, next) => {
   const { id } = req.params;
   getAssignmentById(parseInt(id))
     .then((assignment) => {
-      return res.status(200).json(assignment);
+      res.setHeader('Content-Type', assignment.mimeType);
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename='${assignment.fileName}'`
+      );
+      return res.status(200).send(Buffer.from(assignment.fileData));
     })
     .catch((error) => {
       return res
         .status(500)
         .json({ message: 'Error getting single assignment: ', error });
+    });
+});
+
+router.delete('/:id', (req, res, next) => {
+  const { id } = req.params;
+  deleteAssignmentById(parseInt(id))
+    .then((assignment) => {
+      return res.status(200).json(assignment);
+    })
+    .catch((error) => {
+      return res
+        .status(500)
+        .json({ message: 'Error deleting single assignment: ', error });
     });
 });
 
