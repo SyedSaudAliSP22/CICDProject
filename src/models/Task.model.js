@@ -291,15 +291,3 @@ module.exports.filterTasks = function filterTasks(data) {
       return tasks;
     });
 };
-
-//this is incomplete
-module.exports.updateOverDueTasks = function updateOverDueTasks(id, changedBy) {
-  return prisma.task.findUniqueOrThrow({ where: id }).then((task) => {
-    const oldData = { ...task };
-    return prisma.task
-      .update({ where: id, data: { statusId: 5 } })
-      .then((task) => {
-        console.log('Task Overdue: ', task);
-      });
-  });
-};

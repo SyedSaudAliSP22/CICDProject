@@ -50,10 +50,6 @@ function populateTasksTable() {
         row.querySelector('.task-status').textContent = task.status.text;
         if (task.dueAt) {
           row.querySelector('.submit-button').onclick = () => {
-            alert(
-              `Submit button has been clicked on task ${task.name}(id: ${task.id})`
-            );
-            alert(`Member id is ${localStorage.getItem('member_id')}`);
             let isAssigneed = false;
             task.persons.forEach((person) => {
               console.log('Person Details: ', person);
@@ -791,14 +787,14 @@ function submitTasksModal(taskId) {
       }
     )
       .then((response) => {
-        return response.json();
+        if (response.ok) {
+          modal.style.display = 'none';
+          window.location.reload();
+        }
       })
-      .then((data) => {})
       .catch((error) => {
         console.error(`Error sending file: ${error}`);
       });
-    modal.style.display = 'none';
-    window.location.reload();
   };
 }
 
