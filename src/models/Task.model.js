@@ -1,5 +1,5 @@
 const prisma = require('./prismaClient');
-const auditLogModel = require('./AuditLog.model');
+const auditLogModel = require('./auditLog.model');
 
 module.exports.createTask = function createTask(
   name,
