@@ -76,6 +76,5 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'continuousdebugging'
-          slot-name: 'Production'
           package: .
           
