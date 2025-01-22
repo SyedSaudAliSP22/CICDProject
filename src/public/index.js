@@ -400,7 +400,13 @@ function statusSelected() {
     selectStatusFilter.setAttribute('id', 'taskStatusFilter');
     formFilter.appendChild(selectStatusLabel);
     formFilter.appendChild(selectStatusFilter);
-    const statusList = ['Pending', 'In Progress', 'Completed', 'On Hold'];
+    const statusList = [
+      'Pending',
+      'In Progress',
+      'Completed',
+      'On Hold',
+      'OverDue',
+    ];
     for (let i = 0; i < statusList.length; i++) {
       let option = document.createElement('option');
       // value of each options is based on the array value
@@ -482,7 +488,6 @@ function assigneesSelected() {
       }
       //remove br element for assignee input
       const br = document.querySelector('#brTaskAssignee');
-      // console.log(br);
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
@@ -494,7 +499,6 @@ function assigneesSelected() {
   }
 }
 
-//created date selected is incomplete
 function createdDateSelected() {
   dateFlag = true;
   document.getElementById('myDropdown').classList.toggle('show');
@@ -766,13 +770,6 @@ function submitTasksModal(taskId) {
     const formData = new FormData();
     const file = document.getElementById('submitFile').files[0];
     formData.append('submitFile', file);
-    console.log('File: ', file);
-    console.log('Form Data: ', formData);
-    const formDataObject = {};
-    formData.forEach((value, key) => {
-      formDataObject[key] = value;
-    });
-    console.log(formDataObject);
     alert('File is submitted');
     fetch(
       `${apiUrl}/submit/${taskId}/assignee/${localStorage.getItem(
