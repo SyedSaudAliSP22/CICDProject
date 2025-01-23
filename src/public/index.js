@@ -418,6 +418,7 @@ function statusSelected() {
     const removeFilterBtn = document.createElement('button');
     removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
     removeFilterBtn.setAttribute('type', 'button');
+    removeFilterBtn.setAttribute('id', 'removeStatusFilter');
     const removeFilterIcon = document.createElement('i');
     removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
@@ -468,6 +469,7 @@ function assigneesSelected() {
     const removeFilterBtn = document.createElement('button');
     removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
     removeFilterBtn.setAttribute('type', 'button');
+    removeFilterBtn.setAttribute('id', 'removeAssigneeFilter');
     const removeFilterIcon = document.createElement('i');
     removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
@@ -533,6 +535,7 @@ function createdDateSelected() {
     const removeFilterBtn = document.createElement('button');
     removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
     removeFilterBtn.setAttribute('type', 'button');
+    removeFilterBtn.setAttribute('id', 'removeDateFilter');
     const removeFilterIcon = document.createElement('i');
     removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
