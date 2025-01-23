@@ -1,4 +1,4 @@
-export const apiUrl = "http://localhost:3000";
+export const apiUrl = window.location.origin;
 
 export const roles = {
     ADMIN: 1,
