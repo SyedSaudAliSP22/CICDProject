@@ -86,6 +86,8 @@ module.exports.undoAuditLog = function undoAuditLog(logId) {
         });
 };
 
+
+
 module.exports.redoAuditLog = function redoAuditLog(logId) {
     return prisma.auditLog.findUnique({ where: { id: logId } })
         .then((logEntry) => {
@@ -95,12 +97,11 @@ module.exports.redoAuditLog = function redoAuditLog(logId) {
 
             const { tableName, recordId, operation, newData, oldData } = logEntry;
 
-            console.log('Audit log entry for redo:', logEntry);
-
             if (operation === 'CREATE') {
                 if (tableName === 'Task') {
                     return prisma.task.create({
                         data: {
+                            id: recordId,
                             name: newData.name,
                             statusId: newData.statusId,
                             dateCreated: newData.dateCreated,

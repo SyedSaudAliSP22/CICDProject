@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('test', async ({ page }) => {
-  await page.goto('http://localhost:3001/login.html');
+  await page.goto('http://localhost:3000/login.html');
   await page.getByPlaceholder('Username').click();
   await page.getByPlaceholder('Username').fill('bob@example.com');
   await page.getByPlaceholder('Password').click();
