@@ -1,10 +1,11 @@
-const prisma = require("./prismaClient");
-const auditLogModel = require("./AuditLog.model");
+const prisma = require('./prismaClient');
+const auditLogModel = require('./AuditLog.model');
 
 module.exports.createTask = function createTask(
   name,
   statusId,
   assignedPersonId = [],
+  dueAt,
   changedBy
 ) {
   // Reference: https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/many-to-many-relations#explicit-many-to-many-relations
@@ -18,13 +19,14 @@ module.exports.createTask = function createTask(
             person: { connect: { id: personId } },
           })),
         },
+        dueAt,
       },
       include: {
         persons: true,
       },
     })
     .then((task) => {
-      console.log("Task created:", task);
+      console.log('Task created:', task);
 
       const newData = {
         ...task,
@@ -37,9 +39,9 @@ module.exports.createTask = function createTask(
       return auditLogModel
         .createAuditLog({
           transactionId: `task-${task.id}`,
-          tableName: "Task",
+          tableName: 'Task',
           recordId: task.id,
-          operation: "CREATE",
+          operation: 'CREATE',
           newData,
           changedBy,
         })
@@ -60,14 +62,14 @@ module.exports.createTaskAssignment = function createTaskAssignment(
       },
     })
     .then((taskAssignment) => {
-      console.log("Task assignment created:", taskAssignment);
+      console.log('Task assignment created:', taskAssignment);
 
       return auditLogModel
         .createAuditLog({
           transactionId: `task-${taskId}`,
-          tableName: "TaskAssignment",
+          tableName: 'TaskAssignment',
           recordId: taskAssignment.id,
-          operation: "CREATE_ASSIGNEE",
+          operation: 'CREATE_ASSIGNEE',
           oldData: null,
           newData: taskAssignment,
           changedBy,
@@ -100,17 +102,22 @@ module.exports.getAllTasks = function getAllTasks() {
       },
     })
     .then((tasks) => {
-      console.log("All tasks:", tasks);
+      console.log('All tasks:', tasks);
       return tasks;
     });
 };
 
 module.exports.getTaskById = function getTaskById(pid) {
-  return prisma.task.findUnique({
-    where: {
-      id: pid,
-    },
-  });
+  return prisma.task
+    .findUnique({
+      where: {
+        id: pid,
+      },
+    })
+    .then((task) => {
+      console.log('Single Task:', task);
+      return task;
+    });
 };
 
 module.exports.getTasksByStatus = function getTasksByStatus(statusId) {
@@ -133,36 +140,34 @@ module.exports.getTasksByStatus = function getTasksByStatus(statusId) {
 };
 
 module.exports.updateTask = function updateTask(id, data, changedBy) {
-  return prisma.task
-    .findUnique({ where: { id } })
-    .then((task) => {
-      if (!task) {
-        throw new Error(`Task with ID ${id} not found.`);
-      }
+  return prisma.task.findUnique({ where: { id } }).then((task) => {
+    if (!task) {
+      throw new Error(`Task with ID ${id} not found.`);
+    }
 
-      const oldData = { ...task };
+    const oldData = { ...task };
 
-      return prisma.task
-        .update({
-          where: { id },
-          data,
-        })
-        .then((updatedTask) => {
-          console.log("Task updated:", updatedTask);
+    return prisma.task
+      .update({
+        where: { id },
+        data,
+      })
+      .then((updatedTask) => {
+        console.log('Task updated:', updatedTask);
 
-          return auditLogModel
-            .createAuditLog({
-              transactionId: `task-${updatedTask.id}`,
-              tableName: "Task",
-              recordId: updatedTask.id,
-              operation: "UPDATE",
-              oldData,
-              newData: updatedTask,
-              changedBy,
-            })
-            .then(() => updatedTask);
-        });
-    });
+        return auditLogModel
+          .createAuditLog({
+            transactionId: `task-${updatedTask.id}`,
+            tableName: 'Task',
+            recordId: updatedTask.id,
+            operation: 'UPDATE',
+            oldData,
+            newData: updatedTask,
+            changedBy,
+          })
+          .then(() => updatedTask);
+      });
+  });
 };
 
 module.exports.deleteTask = function deleteTask(id, changedBy) {
@@ -192,14 +197,14 @@ module.exports.deleteTask = function deleteTask(id, changedBy) {
 
     await auditLogModel.createAuditLog({
       transactionId: `task-${task.id}`,
-      tableName: "Task",
+      tableName: 'Task',
       recordId: task.id,
-      operation: "DELETE",
+      operation: 'DELETE',
       oldData,
       changedBy,
     });
 
-    console.log("Task deleted:", task);
+    console.log('Task deleted:', task);
     return task;
   });
 };
@@ -217,13 +222,13 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(
       },
     })
     .then((assignment) => {
-      console.log("Assignment deleted:", assignment);
+      console.log('Assignment deleted:', assignment);
       return auditLogModel
         .createAuditLog({
           transactionId: `task-assignment-${taskId}-${personId}`,
-          tableName: "TaskAssignment",
+          tableName: 'TaskAssignment',
           recordId: taskId,
-          operation: "DELETE_ASSIGNMENT",
+          operation: 'DELETE_ASSIGNMENT',
           oldData: assignment,
           changedBy,
         })
@@ -231,9 +236,8 @@ module.exports.deleteTaskAssignment = function deleteTaskAssignment(
     });
 };
 
-//Ali's Code
 module.exports.filterTasks = function filterTasks(data) {
-  console.log("Data Collected in Model: ", data);
+  console.log('Data Collected in Model: ', data);
   //create where statement
   const filters = {};
   //filter by task status
@@ -248,7 +252,7 @@ module.exports.filterTasks = function filterTasks(data) {
         person: {
           name: {
             contains: data.assignee,
-            mode: "insensitive",
+            mode: 'insensitive',
           },
         },
       },
@@ -283,7 +287,7 @@ module.exports.filterTasks = function filterTasks(data) {
       },
     })
     .then((tasks) => {
-      console.log("Tasks After Filtering: ", tasks);
+      console.log('Tasks After Filtering: ', tasks);
       return tasks;
     });
 };

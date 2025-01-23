@@ -1,19 +1,19 @@
-const apiUrl = "."; // Adjust this URL if your API is hosted elsewhere
+const apiUrl = '.'; // Adjust this URL if your API is hosted elsewhere
 
 // Function to populate the status options
 function populateStatusOptions() {
   fetch(`${apiUrl}/statuses`)
     .then((response) => response.json())
     .then((statuses) => {
-      const taskStatus = document.getElementById("taskStatus");
+      const taskStatus = document.getElementById('taskStatus');
       statuses.forEach((status) => {
-        const option = document.createElement("option");
+        const option = document.createElement('option');
         option.value = status.id;
         option.textContent = status.text;
         taskStatus.appendChild(option);
       });
     })
-    .catch((error) => console.error("Error fetching statuses:", error));
+    .catch((error) => console.error('Error fetching statuses:', error));
 }
 
 // Function to populate the assignees options
@@ -21,15 +21,15 @@ function populateAssigneesOptions() {
   fetch(`${apiUrl}/persons`)
     .then((response) => response.json())
     .then((statuses) => {
-      const assignee = document.getElementById("assignees");
+      const assignee = document.getElementById('assignees');
       statuses.forEach((status) => {
-        const option = document.createElement("option");
+        const option = document.createElement('option');
         option.value = status.id;
         option.textContent = status.name;
         assignee.appendChild(option);
       });
     })
-    .catch((error) => console.error("Error fetching assignees:", error));
+    .catch((error) => console.error('Error fetching assignees:', error));
 }
 
 // Function to populate the tasks table
@@ -37,69 +37,93 @@ function populateTasksTable() {
   fetch(`${apiUrl}/tasks`)
     .then((response) => response.json())
     .then((tasks) => {
-      const tasksTableBody = document.getElementById("tasksTableBody");
-      const rowTemplate = document.getElementById("taskRowTemplate").content;
+      const tasksTableBody = document.getElementById('tasksTableBody');
+      const rowTemplate = document.getElementById('taskRowTemplate').content;
       const assigneeLiTemplate =
-        document.getElementById("assigneeLiTemplate").content;
-      tasksTableBody.innerHTML = ""; // Clear existing rows
+        document.getElementById('assigneeLiTemplate').content;
+      tasksTableBody.innerHTML = ''; // Clear existing rows
 
       tasks.forEach((task) => {
-        console.log("Populate Task Table Tasks: ", task);
         const row = document.importNode(rowTemplate, true);
-        row.querySelector(".task-id").textContent = task.id;
-        row.querySelector(".task-name").textContent = task.name;
-        row.querySelector(".task-status").textContent = task.status.text;
-        row.querySelector(".delete-button").onclick = function () {
+        row.querySelector('.task-id').textContent = task.id;
+        row.querySelector('.task-name').textContent = task.name;
+        row.querySelector('.task-status').textContent = task.status.text;
+        if (task.dueAt) {
+          row.querySelector('.submit-button').onclick = () => {
+            let isAssigneed = false;
+            task.persons.forEach((person) => {
+              console.log('Person Details: ', person);
+              if (person.personId == localStorage.getItem('member_id')) {
+                isAssigneed = true;
+                return;
+              }
+            });
+            if (isAssigneed) {
+              alert('You are assigneed to the task');
+              //use this to open modal and show task information
+              submitTasksModal(task.id);
+            } else {
+              alert('You are not assigneed to the task');
+            }
+          };
+        } else {
+          row.querySelector('.submit-button').onclick = () => {
+            alert('This task is not assigneed by an assigneer');
+          };
+        }
+        row.querySelector('.delete-button').onclick = function () {
           deleteTask(task.id);
         };
-        row.querySelector(".update-button").onclick = function () {
+        row.querySelector('.update-button').onclick = function () {
           openUpdateTaskModal(task.id);
         };
 
         switch (task.status.text) {
-          case "Completed":
-            row.querySelector(".task-status").style.background = "#04aa6d17";
+          case 'Completed':
+            row.querySelector('.task-status').style.background = '#04aa6d17';
             break;
 
-          case "On Hold":
-            row.querySelector(".task-status").style.background = "#ff00350d";
+          case 'On Hold':
+            row.querySelector('.task-status').style.background = '#ff00350d';
             break;
 
-          case "Pending":
-            row.querySelector(".task-status").style.background = "#ffc6000a";
+          case 'Pending':
+            row.querySelector('.task-status').style.background = '#ffc6000a';
             break;
 
           default:
             break;
         }
 
-        const assigneeUl = row.querySelector(".task-assignees");
+        const assigneeUl = row.querySelector('.task-assignees');
         task.persons.forEach((person) => {
           const assigneeLi = createAssigneeLi(assigneeLiTemplate, task, person);
           assigneeUl.appendChild(assigneeLi);
         });
 
         // Dependency Section
-        const dependencyList = row.querySelector(".task-dependencies"); // Get existing list
-        dependencyList.innerHTML = ""; // Clear existing list items
+        const dependencyList = row.querySelector('.task-dependencies'); // Get existing list
+        dependencyList.innerHTML = ''; // Clear existing list items
 
         if (task.dependencies.length > 0) {
           task.dependencies.forEach((dependency) => {
-            const dependencyItem = document.createElement("li");
+            const dependencyItem = document.createElement('li');
             dependencyItem.textContent = dependency.dependsOnTask.name; // Display name of the dependent task
 
             // Add update button for the dependency
             const updateButton = document.createElement('button');
             updateButton.textContent = 'Update';
             updateButton.classList.add('update-dependency-button');
-            updateButton.onclick = () => openUpdateDependencyModal(dependency.id, task.id); // Open modal for updating
+            updateButton.onclick = () =>
+              openUpdateDependencyModal(dependency.id, task.id); // Open modal for updating
             dependencyItem.appendChild(updateButton);
 
             // Add delete button for the dependency
             const deleteButton = document.createElement('button');
             deleteButton.textContent = 'Delete';
             deleteButton.classList.add('delete-dependency-button');
-            deleteButton.onclick = () => deleteDependency(task.id, dependency.dependsOnTask.id);
+            deleteButton.onclick = () =>
+              deleteDependency(task.id, dependency.dependsOnTask.id);
             dependencyItem.appendChild(deleteButton);
 
             dependencyList.appendChild(dependencyItem);
@@ -109,18 +133,18 @@ function populateTasksTable() {
         tasksTableBody.appendChild(row);
       });
     })
-    .catch((error) => console.error("Error fetching tasks:", error));
+    .catch((error) => console.error('Error fetching tasks:', error));
 }
 
 function createAssigneeLi(assigneeLiTemplate, task, assignment) {
   const assigneeLi = document.importNode(assigneeLiTemplate, true);
-  assigneeLi.querySelector(".assigneeName").textContent =
+  assigneeLi.querySelector('.assigneeName').textContent =
     assignment.person.name;
-  assigneeLi.querySelector(".unassignButton").onclick = function () {
+  assigneeLi.querySelector('.unassignButton').onclick = function () {
     fetch(`${apiUrl}/tasks/${task.id}/assignee/${assignment.person.id}`, {
-      method: "DELETE",
+      method: 'DELETE',
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
     }).then(populateTasksTable);
   };
@@ -130,27 +154,27 @@ function createAssigneeLi(assigneeLiTemplate, task, assignment) {
 // Function to add a new task
 function addTask(event) {
   event.preventDefault();
-  const taskName = document.getElementById("taskName").value;
-  const taskStatus = document.getElementById("taskStatus").value;
+  const taskName = document.getElementById('taskName').value;
+  const taskStatus = document.getElementById('taskStatus').value;
   const selectedAssigneesOptions = document.querySelectorAll(
-    "#assignees option:checked"
+    '#assignees option:checked'
   );
   const selectedAssigneeIds = Array.from(selectedAssigneesOptions).map(
     (option) => +option.value
   );
 
   const selectedDependenciesOptions = document.querySelectorAll(
-    "#dependencies option:checked"
+    '#dependencies option:checked'
   );
   const selectedDependencyIds = Array.from(selectedDependenciesOptions).map(
     (option) => +option.value
   );
 
   fetch(`${apiUrl}/tasks`, {
-    method: "POST",
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
     body: JSON.stringify({
       name: taskName,
@@ -163,8 +187,8 @@ function addTask(event) {
       // Send selected dependencies for the created task
       const dependencyPromises = selectedDependencyIds.map((dependsOnTaskId) =>
         fetch(`${apiUrl}/taskDependencies/${createdTask.id}/dependency`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dependsOnTaskId }),
         })
       );
@@ -174,41 +198,40 @@ function addTask(event) {
     })
     .then((task) => {
       if (!task || task.error) {
-        console.error("Error in response:", task?.error || "Unknown error");
+        console.error('Error in response:', task?.error || 'Unknown error');
         return;
       }
       populateTasksTable(); // Refresh the table
-      document.getElementById("taskForm").reset(); // Reset the form
+      document.getElementById('taskForm').reset(); // Reset the form
     })
-    .catch((error) => console.error("Error adding task:", error));
+    .catch((error) => console.error('Error adding task:', error));
 }
 
 // Function to delete a task
 function deleteTask(id) {
   fetch(`${apiUrl}/tasks/${id}`, {
-    method: "DELETE",
+    method: 'DELETE',
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    }
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
   })
     .then(() => {
       populateTasksTable(); // Refresh the table
     })
-    .catch((error) => console.error("Error deleting task:", error));
+    .catch((error) => console.error('Error deleting task:', error));
 }
-
 
 // function to update task
 function updateTask(id, name, statusId, assigneeId) {
   fetch(`${apiUrl}/tasks/${id}`, {
-    method: "PUT",
+    method: 'PUT',
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
     body: JSON.stringify({
       statusId: parseInt(statusId),
-      name: name
+      name: name,
     }),
   })
     .then((response) => {
@@ -220,33 +243,28 @@ function updateTask(id, name, statusId, assigneeId) {
       populateTasksTable(); // Refresh the table
     })
     .catch((error) => {
-      console.error("Error updating task:", error);
+      console.error('Error updating task:', error);
       alert(error.message); // Display the error message to the user
     });
 
-
   fetch(`${apiUrl}/tasks/${id}/assignee/${assigneeId}`, {
-    method: "POST",
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-    }),
+    body: JSON.stringify({}),
   })
     .then((response) => response.json())
     .then((task) => {
       if (!task || task.error) {
-        console.error("Error in response:", task?.error || "Unknown error");
+        console.error('Error in response:', task?.error || 'Unknown error');
         return;
       }
       populateTasksTable(); // Refresh the table
     })
-    .catch((error) => console.error("Error assigning task:", error));
-
-
+    .catch((error) => console.error('Error assigning task:', error));
 }
 
-//Ali's function
 //flag to know which filter was selected
 let statusFlag = false;
 let assigneeFlag = false;
@@ -258,39 +276,37 @@ const filters = {};
 
 // function to filter by status
 function fetchTasksByFilter(data) {
-  console.log(data);
   //encode the data so that it can be sent to the router function
   const queryData = encodeURIComponent(JSON.stringify(data));
   fetch(`${apiUrl}/tasks/filters/${queryData}`, {
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
   })
     .then((response) => {
       return response.json();
     })
     .then((body) => {
-      // console.log("Tasks has been fetched: ", body);
       const taskList = body.tasks;
-      const tasksTableBody = document.getElementById("tasksTableBody");
-      const rowTemplate = document.getElementById("taskRowTemplate").content;
+      const tasksTableBody = document.getElementById('tasksTableBody');
+      const rowTemplate = document.getElementById('taskRowTemplate').content;
       const assigneeLiTemplate =
-        document.getElementById("assigneeLiTemplate").content;
-      tasksTableBody.innerHTML = ""; // Clear existing rows
+        document.getElementById('assigneeLiTemplate').content;
+      tasksTableBody.innerHTML = ''; // Clear existing rows
       taskList.forEach((taskItem) => {
         const row = document.importNode(rowTemplate, true);
         //assign task properties
-        row.querySelector(".task-id").textContent = taskItem.id;
-        row.querySelector(".task-name").textContent = taskItem.name;
-        row.querySelector(".task-status").textContent = taskItem.status.text;
-        row.querySelector(".delete-button").onclick = () => {
+        row.querySelector('.task-id').textContent = taskItem.id;
+        row.querySelector('.task-name').textContent = taskItem.name;
+        row.querySelector('.task-status').textContent = taskItem.status.text;
+        row.querySelector('.delete-button').onclick = () => {
           deleteTask(taskItem.id);
         };
-        row.querySelector(".update-button").onclick = () => {
+        row.querySelector('.update-button').onclick = () => {
           displayUpdateTask(taskItem.id);
         };
         //Ul is unordered list
-        const assigneeUl = row.querySelector(".task-assignees");
+        const assigneeUl = row.querySelector('.task-assignees');
         const assigneeList = taskItem.persons;
         assigneeList.forEach((person) => {
           //li is listed item
@@ -301,11 +317,11 @@ function fetchTasksByFilter(data) {
           );
           assigneeUl.appendChild(assigneeLi);
         });
-        const dependencyList = row.querySelector(".task-dependencies");
-        dependencyList.innerHTML = ""; //clear existing items
+        const dependencyList = row.querySelector('.task-dependencies');
+        dependencyList.innerHTML = ''; //clear existing items
         if (taskItem.dependencies.length > 0) {
           taskItem.dependencies.forEach(function (dependency) {
-            const dependencyItem = document.createElement("li");
+            const dependencyItem = document.createElement('li');
             dependencyItem.textContent = dependency.dependsOnTask.name; // show name of dependency task
             dependencyItem.appendChild(dependencyList);
           });
@@ -314,30 +330,30 @@ function fetchTasksByFilter(data) {
       });
     })
     .catch((error) => {
-      console.error("Error fetching Tasks By Status: ", error);
+      console.error('Error fetching Tasks By Status: ', error);
     });
 }
 
 //create the filter button
 function createFilterButton(form) {
-  const button = document.createElement("button");
-  button.setAttribute("id", "btnFilter");
-  button.setAttribute("type", "button"); // Ensure it's not a form submit button
-  const buttonText = document.createTextNode("Filter");
+  const button = document.createElement('button');
+  button.setAttribute('id', 'btnFilter');
+  button.setAttribute('type', 'button'); // Ensure it's not a form submit button
+  const buttonText = document.createTextNode('Filter');
   button.appendChild(buttonText);
   form.append(button);
   //create new line for specific inputs
-  const brElement = document.createElement("br");
-  brElement.setAttribute("id", "btnBr");
+  const brElement = document.createElement('br');
+  brElement.setAttribute('id', 'btnBr');
   form.append(brElement);
 }
 
 //create eventlistener element based on filter options
 function listenerEvent() {
   if (!eventListenerExists) {
-    document.getElementById("btnFilter").addEventListener("click", () => {
+    document.getElementById('btnFilter').addEventListener('click', () => {
       if (statusFlag) {
-        const statusValue = document.getElementById("taskStatusFilter").value;
+        const statusValue = document.getElementById('taskStatusFilter').value;
         filters.status = statusValue;
       } else {
         //remove status value
@@ -345,15 +361,15 @@ function listenerEvent() {
       }
       if (assigneeFlag) {
         const assigneeValue =
-          document.getElementById("taskAssigneeFilter").value;
+          document.getElementById('taskAssigneeFilter').value;
         filters.assignee = assigneeValue;
       } else {
         //remove assignee value
         delete filters.assignee;
       }
       if (dateFlag) {
-        const minDateValue = document.getElementById("taskDateFilterMin").value;
-        const maxDateValue = document.getElementById("taskDateFilterMax").value;
+        const minDateValue = document.getElementById('taskDateFilterMin').value;
+        const maxDateValue = document.getElementById('taskDateFilterMax').value;
         filters.startDate = minDateValue;
         filters.endDate = maxDateValue;
       } else {
@@ -361,7 +377,6 @@ function listenerEvent() {
         delete filters.startDate;
         delete filters.endDate;
       }
-      // console.log("Filter Values are: ", filters);
       fetchTasksByFilter(filters);
     });
     eventListenerExists = true;
@@ -370,38 +385,43 @@ function listenerEvent() {
 
 function statusSelected() {
   statusFlag = true;
-  document.getElementById("myDropdown").classList.toggle("show");
-  const formFilter = document.getElementById("Filter");
-  if (!formFilter.querySelector("#btnFilter")) {
+  document.getElementById('myDropdown').classList.toggle('show');
+  const formFilter = document.getElementById('Filter');
+  if (!formFilter.querySelector('#btnFilter')) {
     createFilterButton(formFilter);
   }
   //check if taskStatusFilter element exists to prevent duplicates
-  if (!formFilter.querySelector("#taskStatusFilter")) {
-    const selectStatusLabel = document.createElement("label");
-    selectStatusLabel.setAttribute("for", "taskStatusFilter");
-    selectStatusLabel.textContent = "Task Status: ";
-    const selectStatusFilter = document.createElement("select");
+  if (!formFilter.querySelector('#taskStatusFilter')) {
+    const selectStatusLabel = document.createElement('label');
+    selectStatusLabel.setAttribute('for', 'taskStatusFilter');
+    selectStatusLabel.textContent = 'Task Status: ';
+    const selectStatusFilter = document.createElement('select');
     //id of this select statement is taskStatus
-    selectStatusFilter.setAttribute("id", "taskStatusFilter");
+    selectStatusFilter.setAttribute('id', 'taskStatusFilter');
     formFilter.appendChild(selectStatusLabel);
     formFilter.appendChild(selectStatusFilter);
-    const statusList = ["Pending", "In Progress", "Completed", "On Hold"];
+    const statusList = [
+      'Pending',
+      'In Progress',
+      'Completed',
+      'On Hold',
+      'OverDue',
+    ];
     for (let i = 0; i < statusList.length; i++) {
-      let option = document.createElement("option");
+      let option = document.createElement('option');
       // value of each options is based on the array value
-      option.setAttribute("value", i + 1);
+      option.setAttribute('value', i + 1);
       let output = document.createTextNode(statusList[i].toUpperCase());
       option.appendChild(output);
       selectStatusFilter.appendChild(option);
     }
-    const removeFilterBtn = document.createElement("button");
-    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
-    removeFilterBtn.setAttribute("type", "button");
-    const removeFilterIcon = document.createElement("i");
-    removeFilterIcon.classList.add("fas", "fa-ban");
+    const removeFilterBtn = document.createElement('button');
+    removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
+    removeFilterBtn.setAttribute('type', 'button');
+    const removeFilterIcon = document.createElement('i');
+    removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
-    removeFilterBtn.addEventListener("click", () => {
-      // alert("Remove Filter Button for Status is clicked");
+    removeFilterBtn.addEventListener('click', () => {
       //make status flag false
       statusFlag = false;
       formFilter.removeChild(selectStatusLabel);
@@ -409,21 +429,20 @@ function statusSelected() {
       formFilter.removeChild(removeFilterBtn);
       //check if other input exists
       if (!assigneeFlag && !dateFlag) {
-        const filterButton = document.getElementById("btnFilter");
+        const filterButton = document.getElementById('btnFilter');
         filterButton.remove();
         //remove br element for filter button
-        const brFilter = document.getElementById("btnBr");
+        const brFilter = document.getElementById('btnBr');
         brFilter.remove();
         eventListenerExists = false;
       }
       //remove br element for task input
-      const br = document.querySelector("#brTaskStatus");
-      // console.log(br);
+      const br = document.querySelector('#brTaskStatus');
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
-    const brElement = document.createElement("br");
-    brElement.setAttribute("id", "brTaskStatus");
+    const brElement = document.createElement('br');
+    brElement.setAttribute('id', 'brTaskStatus');
     formFilter.append(brElement);
     listenerEvent();
   }
@@ -431,29 +450,28 @@ function statusSelected() {
 
 function assigneesSelected() {
   assigneeFlag = true;
-  document.getElementById("myDropdown").classList.toggle("show");
-  const formFilter = document.getElementById("Filter");
-  if (!formFilter.querySelector("#btnFilter")) {
+  document.getElementById('myDropdown').classList.toggle('show');
+  const formFilter = document.getElementById('Filter');
+  if (!formFilter.querySelector('#btnFilter')) {
     createFilterButton(formFilter);
   }
-  if (!formFilter.querySelector("#taskAssigneeFilter")) {
-    const inputAssigneeLabel = document.createElement("label");
-    inputAssigneeLabel.textContent = "Assignee Name: ";
-    inputAssigneeLabel.setAttribute("for", "taskAssigneeFilter");
-    const inputAssigneeFilter = document.createElement("input");
-    inputAssigneeFilter.setAttribute("id", "taskAssigneeFilter");
-    inputAssigneeFilter.setAttribute("type", "text");
-    inputAssigneeFilter.setAttribute("placeholder", "Enter Assignee Name");
+  if (!formFilter.querySelector('#taskAssigneeFilter')) {
+    const inputAssigneeLabel = document.createElement('label');
+    inputAssigneeLabel.textContent = 'Assignee Name: ';
+    inputAssigneeLabel.setAttribute('for', 'taskAssigneeFilter');
+    const inputAssigneeFilter = document.createElement('input');
+    inputAssigneeFilter.setAttribute('id', 'taskAssigneeFilter');
+    inputAssigneeFilter.setAttribute('type', 'text');
+    inputAssigneeFilter.setAttribute('placeholder', 'Enter Assignee Name');
     formFilter.appendChild(inputAssigneeLabel);
     formFilter.appendChild(inputAssigneeFilter);
-    const removeFilterBtn = document.createElement("button");
-    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
-    removeFilterBtn.setAttribute("type", "button");
-    const removeFilterIcon = document.createElement("i");
-    removeFilterIcon.classList.add("fas", "fa-ban");
+    const removeFilterBtn = document.createElement('button');
+    removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
+    removeFilterBtn.setAttribute('type', 'button');
+    const removeFilterIcon = document.createElement('i');
+    removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
-    removeFilterBtn.addEventListener("click", () => {
-      // alert("Remove Filter Button for Assignee is clicked");
+    removeFilterBtn.addEventListener('click', () => {
       //make assignee flag false
       assigneeFlag = false;
       formFilter.removeChild(inputAssigneeLabel);
@@ -461,67 +479,64 @@ function assigneesSelected() {
       formFilter.removeChild(removeFilterBtn);
       //check if other input exists
       if (!statusFlag && !dateFlag) {
-        const filterButton = document.getElementById("btnFilter");
+        const filterButton = document.getElementById('btnFilter');
         filterButton.remove();
         //remove br element for filter button
-        const brFilter = document.getElementById("btnBr");
+        const brFilter = document.getElementById('btnBr');
         brFilter.remove();
         eventListenerExists = false;
       }
       //remove br element for assignee input
-      const br = document.querySelector("#brTaskAssignee");
-      // console.log(br);
+      const br = document.querySelector('#brTaskAssignee');
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
-    const brElement = document.createElement("br");
+    const brElement = document.createElement('br');
     //create new line for specific inputs
-    brElement.setAttribute("id", "brTaskAssignee");
+    brElement.setAttribute('id', 'brTaskAssignee');
     formFilter.append(brElement);
     listenerEvent();
   }
 }
 
-//created date selected is incomplete
 function createdDateSelected() {
   dateFlag = true;
-  document.getElementById("myDropdown").classList.toggle("show");
-  const formFilter = document.getElementById("Filter");
-  if (!formFilter.querySelector("#btnFilter")) {
+  document.getElementById('myDropdown').classList.toggle('show');
+  const formFilter = document.getElementById('Filter');
+  if (!formFilter.querySelector('#btnFilter')) {
     createFilterButton(formFilter);
   }
   if (
-    !formFilter.querySelector("#taskDateFilterMin") &&
-    !formFilter.querySelector("#taskDateFilterMax")
+    !formFilter.querySelector('#taskDateFilterMin') &&
+    !formFilter.querySelector('#taskDateFilterMax')
   ) {
-    const startDateLabel = document.createElement("label");
-    startDateLabel.textContent = "Mininum Task Created Date: ";
-    startDateLabel.setAttribute("for", "taskDateFilterMin");
-    const endDateLabel = document.createElement("label");
-    endDateLabel.textContent = "Maximum Task Created Date: ";
-    endDateLabel.setAttribute("for", "taskDateFilterMax");
-    const startDateFilter = document.createElement("input");
-    startDateFilter.setAttribute("id", "taskDateFilterMin");
-    startDateFilter.setAttribute("type", "date");
-    const endDateFilter = document.createElement("input");
-    endDateFilter.setAttribute("id", "taskDateFilterMax");
-    endDateFilter.setAttribute("type", "date");
+    const startDateLabel = document.createElement('label');
+    startDateLabel.textContent = 'Mininum Task Created Date: ';
+    startDateLabel.setAttribute('for', 'taskDateFilterMin');
+    const endDateLabel = document.createElement('label');
+    endDateLabel.textContent = 'Maximum Task Created Date: ';
+    endDateLabel.setAttribute('for', 'taskDateFilterMax');
+    const startDateFilter = document.createElement('input');
+    startDateFilter.setAttribute('id', 'taskDateFilterMin');
+    startDateFilter.setAttribute('type', 'date');
+    const endDateFilter = document.createElement('input');
+    endDateFilter.setAttribute('id', 'taskDateFilterMax');
+    endDateFilter.setAttribute('type', 'date');
     formFilter.appendChild(startDateLabel);
     formFilter.appendChild(startDateFilter);
     //add next input in new line
-    const brStartElement = document.createElement("br");
-    brStartElement.setAttribute("id", "brTaskDateStart");
+    const brStartElement = document.createElement('br');
+    brStartElement.setAttribute('id', 'brTaskDateStart');
     formFilter.append(brStartElement);
     formFilter.appendChild(endDateLabel);
     formFilter.appendChild(endDateFilter);
-    const removeFilterBtn = document.createElement("button");
-    removeFilterBtn.setAttribute("style", "font-size:14px;color:red");
-    removeFilterBtn.setAttribute("type", "button");
-    const removeFilterIcon = document.createElement("i");
-    removeFilterIcon.classList.add("fas", "fa-ban");
+    const removeFilterBtn = document.createElement('button');
+    removeFilterBtn.setAttribute('style', 'font-size:14px;color:red');
+    removeFilterBtn.setAttribute('type', 'button');
+    const removeFilterIcon = document.createElement('i');
+    removeFilterIcon.classList.add('fas', 'fa-ban');
     removeFilterBtn.appendChild(removeFilterIcon);
-    removeFilterBtn.addEventListener("click", () => {
-      // alert("Remove Filter Button for Date is clicked");
+    removeFilterBtn.addEventListener('click', () => {
       //make date flag false
       dateFlag = false;
       formFilter.removeChild(startDateLabel);
@@ -531,25 +546,23 @@ function createdDateSelected() {
       formFilter.removeChild(removeFilterBtn);
       //check if other input exists
       if (!statusFlag && !assigneeFlag) {
-        const filterButton = document.getElementById("btnFilter");
+        const filterButton = document.getElementById('btnFilter');
         filterButton.remove();
         //remove br element for filter button
-        const brFilter = document.getElementById("btnBr");
+        const brFilter = document.getElementById('btnBr');
         brFilter.remove();
         eventListenerExists = false;
       }
       //remove br element for date input
-      const brEnd = document.querySelector("#brTaskDateEnd");
-      // console.log(brEnd);
+      const brEnd = document.querySelector('#brTaskDateEnd');
       brEnd.remove();
-      const brStart = document.querySelector("#brTaskDateStart");
-      // console.log(brStart);
+      const brStart = document.querySelector('#brTaskDateStart');
       brStart.remove();
     });
     formFilter.appendChild(removeFilterBtn);
-    const brEndElement = document.createElement("br");
+    const brEndElement = document.createElement('br');
     //create new line for specific inputs
-    brEndElement.setAttribute("id", "brTaskDateEnd");
+    brEndElement.setAttribute('id', 'brTaskDateEnd');
     formFilter.append(brEndElement);
     listenerEvent();
   }
@@ -560,16 +573,16 @@ function populateDependenciesOptions() {
   fetch(`${apiUrl}/tasks`)
     .then((response) => response.json())
     .then((tasks) => {
-      const dependenciesSelect = document.getElementById("dependencies");
+      const dependenciesSelect = document.getElementById('dependencies');
       tasks.forEach((task) => {
-        const option = document.createElement("option");
+        const option = document.createElement('option');
         option.value = task.id;
         option.textContent = task.name;
         dependenciesSelect.appendChild(option);
       });
     })
     .catch((error) =>
-      console.error("Error fetching tasks for dependencies:", error)
+      console.error('Error fetching tasks for dependencies:', error)
     );
 }
 
@@ -597,11 +610,10 @@ function updateDependency(dependencyId, newDependsOnTaskId) {
       populateTasksTable(); // Refresh the table to reflect changes
     })
     .catch((error) => {
-      console.error('Error updating dependency:', error)
-      alert(error)
+      console.error('Error updating dependency:', error);
+      alert(error);
     });
 }
-
 
 // Open the update modal
 function openUpdateDependencyModal(dependencyId, currentTaskId) {
@@ -613,15 +625,18 @@ function openUpdateDependencyModal(dependencyId, currentTaskId) {
   select.innerHTML = ''; // Clear existing options
 
   fetch(`${apiUrl}/tasks`)
-    .then(response => response.json())
-    .then(tasks => {
+    .then((response) => response.json())
+    .then((tasks) => {
       // Get all dependencies of the current task
       const currentTask = tasks.find((t) => t.id === currentTaskId); // Find the current task
-      const existingDependencyIds = currentTask?.dependencies.map((dep) => dep.dependsOnTaskId) || []; // Get existing dependencies
+      const existingDependencyIds =
+        currentTask?.dependencies.map((dep) => dep.dependsOnTaskId) || []; // Get existing dependencies
 
       tasks
-        .filter((t) => !existingDependencyIds.includes(t.id) && t.id !== currentTaskId) // Exclude the current task & dependencies
-        .forEach(task => {
+        .filter(
+          (t) => !existingDependencyIds.includes(t.id) && t.id !== currentTaskId
+        ) // Exclude the current task & dependencies
+        .forEach((task) => {
           const option = document.createElement('option');
           option.value = task.id;
           option.textContent = task.name; // Display task name
@@ -646,18 +661,17 @@ function openUpdateDependencyModal(dependencyId, currentTaskId) {
   const form = document.getElementById('updateDependencyForm');
   form.onsubmit = (e) => {
     e.preventDefault();
-    const newDependsOnTaskId = document.getElementById('newDependsOnTaskId').value;
+    const newDependsOnTaskId =
+      document.getElementById('newDependsOnTaskId').value;
     updateDependency(dependencyId, newDependsOnTaskId);
     modal.style.display = 'none';
   };
 }
 
-
 // Open the update modal for tasks
 function openUpdateTaskModal(currentTaskId) {
   const modal = document.getElementById('updateTaskModal');
   modal.style.display = 'block';
-
 
   const nam = document.getElementById('newTaskName');
   nam.value = ''; // Clear existing options
@@ -671,36 +685,32 @@ function openUpdateTaskModal(currentTaskId) {
   assign.innerHTML = ''; // Clear existing options
 
   fetch(`${apiUrl}/tasks/${currentTaskId}`)
-    .then(response => response.json())
-    .then(task => {
-      console.log(task)
+    .then((response) => response.json())
+    .then((task) => {
+      console.log(task);
       nam.value = task.name;
     });
 
   fetch(`${apiUrl}/statuses`)
-    .then(response => response.json())
-    .then(statuses => {
-
-      statuses
-        .forEach(status => {
-          const option = document.createElement('option');
-          option.value = status.id;
-          option.textContent = status.text; // Display assignee name
-          stat.appendChild(option);
-        });
+    .then((response) => response.json())
+    .then((statuses) => {
+      statuses.forEach((status) => {
+        const option = document.createElement('option');
+        option.value = status.id;
+        option.textContent = status.text; // Display assignee name
+        stat.appendChild(option);
+      });
     });
 
   fetch(`${apiUrl}/persons`)
-    .then(response => response.json())
-    .then(assignees => {
-
-      assignees
-        .forEach(assignee => {
-          const option = document.createElement('option');
-          option.value = assignee.id;
-          option.textContent = assignee.name; // Display assignee name
-          assign.appendChild(option);
-        });
+    .then((response) => response.json())
+    .then((assignees) => {
+      assignees.forEach((assignee) => {
+        const option = document.createElement('option');
+        option.value = assignee.id;
+        option.textContent = assignee.name; // Display assignee name
+        assign.appendChild(option);
+      });
     });
 
   // Close modal when clicking on the close button
@@ -728,8 +738,64 @@ function openUpdateTaskModal(currentTaskId) {
   };
 }
 
+//run the submit assignment modal
+function submitTasksModal(taskId) {
+  const modal = document.getElementById('submitTaskModal');
+  modal.style.display = 'block';
 
-document.addEventListener("DOMContentLoaded", () => {
+  const dueDate = document.getElementById('dueDate');
+  fetch(`${apiUrl}/tasks/${taskId}`)
+    .then((response) => response.json())
+    .then((task) => {
+      dueDate.textContent =
+        'Due Date: ' + new Date(task.dueAt).toLocaleString();
+    });
+
+  // Close modal when clicking on the close button
+  document.querySelector('.close-submit').onclick = () => {
+    modal.style.display = 'none';
+  };
+
+  // Add event listener for clicks outside the modal to close it
+  window.onclick = (e) => {
+    if (e.target === modal) {
+      modal.style.display = 'none';
+    }
+  };
+
+  // Handle form submission
+  const form = document.getElementById('submitTaskForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    const file = document.getElementById('submitFile').files[0];
+    formData.append('submitFile', file);
+    alert('File is submitted');
+    fetch(
+      `${apiUrl}/submit/${taskId}/assignee/${localStorage.getItem(
+        'member_id'
+      )}`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: formData,
+      }
+    )
+      .then((response) => {
+        if (response.ok) {
+          modal.style.display = 'none';
+          window.location.reload();
+        }
+      })
+      .catch((error) => {
+        console.error(`Error sending file: ${error}`);
+      });
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
   // Populate the status options on page load
   populateStatusOptions();
 
@@ -740,7 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
   populateDependenciesOptions();
 
   // Event listener for form submission
-  document.getElementById("taskForm").addEventListener("submit", addTask);
+  document.getElementById('taskForm').addEventListener('submit', addTask);
 
   populateTasksTable();
 });

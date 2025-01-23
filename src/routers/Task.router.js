@@ -1,4 +1,4 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 const {
   createTask,
@@ -10,20 +10,27 @@ const {
   deleteTask,
   deleteTaskAssignment,
   filterTasks,
-} = require("../models/Task.model");
+} = require('../models/Task.model');
 const { verifyToken } = require('../middleware/jwtMiddleware');
-const { COMPLETED_STATUS_ID, checkDependenciesCompleted } = require('../models/TaskDependency.model');
+const {
+  COMPLETED_STATUS_ID,
+  checkDependenciesCompleted,
+} = require('../models/TaskDependency.model');
 
 // Create a new task
-router.post("/", verifyToken, (req, res, next) => {
-  const { name, statusId, assignedPersonId } = req.body;
+router.post('/', verifyToken, (req, res, next) => {
+  const { name, statusId, assignedPersonId, dueAt } = req.body;
   const changedBy = res.locals.member_id;
-  createTask(name, statusId, assignedPersonId, changedBy)
+  let finalDueAt = null;
+  if (dueAt) {
+    finalDueAt = new Date(dueAt).toISOString();
+  }
+  createTask(name, statusId, assignedPersonId, finalDueAt, changedBy)
     .then((task) => res.status(201).json(task))
     .catch(next);
 });
 
-router.post("/:taskId/assignee/:personId", (req, res, next) => {
+router.post('/:taskId/assignee/:personId', (req, res, next) => {
   const taskId = req.params.taskId;
   const personId = req.params.personId;
   const changedBy = res.locals.member_id;
@@ -33,14 +40,14 @@ router.post("/:taskId/assignee/:personId", (req, res, next) => {
 });
 
 // Retrieve all tasks
-router.get("/", (req, res, next) => {
+router.get('/', (req, res, next) => {
   getAllTasks()
     .then((tasks) => res.status(200).json(tasks))
     .catch(next);
 });
 
 // Retrieve task by id
-router.get("/:id", (req, res, next) => {
+router.get('/:id', (req, res, next) => {
   const id = req.params.id;
   getTaskById(parseInt(id))
     .then((task) => res.status(200).json(task))
@@ -48,7 +55,7 @@ router.get("/:id", (req, res, next) => {
 });
 
 // Retrieve tasks by status
-router.get("/status/:statusId", (req, res, next) => {
+router.get('/status/:statusId', (req, res, next) => {
   const { statusId } = req.params;
   getTasksByStatus(parseInt(statusId))
     .then((tasks) => res.status(200).json(tasks))
@@ -56,7 +63,7 @@ router.get("/status/:statusId", (req, res, next) => {
 });
 
 // Update a task
-router.put("/:id", verifyToken, (req, res, next) => {
+router.put('/:id', verifyToken, (req, res, next) => {
   const { id } = req.params;
   const data = req.body;
   const changedBy = res.locals.member_id;
@@ -68,7 +75,9 @@ router.put("/:id", verifyToken, (req, res, next) => {
       .then((dependenciesCompleted) => {
         if (!dependenciesCompleted) {
           // If dependencies are not completed, return an error response without updating the task
-          return res.status(400).json({ error: 'Cannot complete this task as dependencies are incomplete.' });
+          return res.status(400).json({
+            error: 'Cannot complete this task as dependencies are incomplete.',
+          });
         }
         // Proceed with updating the task if dependencies are completed
         return updateTask(parseInt(id), data, changedBy)
@@ -85,7 +94,7 @@ router.put("/:id", verifyToken, (req, res, next) => {
 });
 
 // Delete a task
-router.delete("/:id", verifyToken, (req, res, next) => {
+router.delete('/:id', verifyToken, (req, res, next) => {
   const { id } = req.params;
   const changedBy = res.locals.member_id;
   deleteTask(parseInt(id), changedBy)
@@ -93,7 +102,7 @@ router.delete("/:id", verifyToken, (req, res, next) => {
     .catch(next);
 });
 
-router.delete("/:taskId/assignee/:personId", verifyToken, (req, res, next) => {
+router.delete('/:taskId/assignee/:personId', verifyToken, (req, res, next) => {
   const { taskId, personId } = req.params;
   changedBy = res.locals.member_id;
   deleteTaskAssignment(+taskId, +personId, changedBy)
@@ -101,11 +110,8 @@ router.delete("/:taskId/assignee/:personId", verifyToken, (req, res, next) => {
     .catch(next);
 });
 
-//Ali's code
 //Advanced Filter
-router.get("/filters/:data", (req, res, next) => {
-  //Employ sorting functionality as well such as ascending descending task name order, task status
-  //(Remove comment above before CA1 submission)
+router.get('/filters/:data', (req, res, next) => {
   //parse the values in JSON to be sent to the model
   const data = JSON.parse(req.params.data);
   //change parameter value
