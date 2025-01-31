@@ -1,5 +1,5 @@
 const prisma = require('./prismaClient');
-const auditLogModel = require('./auditLog.model');
+const auditLogModel = require('./AuditLog.model');
 
 module.exports.createTask = function createTask(
   name,
@@ -289,17 +289,5 @@ module.exports.filterTasks = function filterTasks(data) {
     .then((tasks) => {
       console.log('Tasks After Filtering: ', tasks);
       return tasks;
-    });
-};
-
-//this is incomplete
-module.exports.updateOverDueTasks = function updateOverDueTasks(id, changedBy) {
-  return prisma.task.findUniqueOrThrow({ where: id }).then((task) => {
-    const oldData = { ...task };
-    return prisma.task
-      .update({ where: id, data: { statusId: 5 } })
-      .then((task) => {
-        console.log('Task Overdue: ', task);
-      });
-  });
+    });y
 };

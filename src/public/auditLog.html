@@ -1,14 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Audit Log</title>
-
-    <button onclick="window.location.href = 'index.html'">Project Management</button>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+    <link rel="stylesheet" href="index.css"/>
+    <style>
+        table {
+            font-size: 14px;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Audit Logs</h1>
+    <header class="custom-header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="temporaryRoleRequest.html" class="nav-link">Temporary Role Request</a>
+                <a href="auditLog.html" class="nav-link">Audit Log</a>
+                <a href="taskDependencyGraph.html" class="nav-link">View Dependency Graph</a>
+                <button id="logout-btn" class="logout-btn">Logout</button>
+            </nav>
+        </div>
+    </header>
+    <h1 id="pmh1">Audit Logs</h1>
     <table id="auditLogTable" border="1">
         <thead>
             <tr>
@@ -31,4 +49,5 @@
     </table>
     <script src="script.js"></script>
 </body>
+
 </html>

@@ -50,10 +50,6 @@ function populateTasksTable() {
         row.querySelector('.task-status').textContent = task.status.text;
         if (task.dueAt) {
           row.querySelector('.submit-button').onclick = () => {
-            alert(
-              `Submit button has been clicked on task ${task.name}(id: ${task.id})`
-            );
-            alert(`Member id is ${localStorage.getItem('member_id')}`);
             let isAssigneed = false;
             task.persons.forEach((person) => {
               console.log('Person Details: ', person);
@@ -404,7 +400,13 @@ function statusSelected() {
     selectStatusFilter.setAttribute('id', 'taskStatusFilter');
     formFilter.appendChild(selectStatusLabel);
     formFilter.appendChild(selectStatusFilter);
-    const statusList = ['Pending', 'In Progress', 'Completed', 'On Hold'];
+    const statusList = [
+      'Pending',
+      'In Progress',
+      'Completed',
+      'On Hold',
+      'OverDue',
+    ];
     for (let i = 0; i < statusList.length; i++) {
       let option = document.createElement('option');
       // value of each options is based on the array value
@@ -486,7 +488,6 @@ function assigneesSelected() {
       }
       //remove br element for assignee input
       const br = document.querySelector('#brTaskAssignee');
-      // console.log(br);
       br.remove();
     });
     formFilter.appendChild(removeFilterBtn);
@@ -498,7 +499,6 @@ function assigneesSelected() {
   }
 }
 
-//created date selected is incomplete
 function createdDateSelected() {
   dateFlag = true;
   document.getElementById('myDropdown').classList.toggle('show');
@@ -770,13 +770,6 @@ function submitTasksModal(taskId) {
     const formData = new FormData();
     const file = document.getElementById('submitFile').files[0];
     formData.append('submitFile', file);
-    console.log('File: ', file);
-    console.log('Form Data: ', formData);
-    const formDataObject = {};
-    formData.forEach((value, key) => {
-      formDataObject[key] = value;
-    });
-    console.log(formDataObject);
     alert('File is submitted');
     fetch(
       `${apiUrl}/submit/${taskId}/assignee/${localStorage.getItem(
@@ -791,14 +784,14 @@ function submitTasksModal(taskId) {
       }
     )
       .then((response) => {
-        return response.json();
+        if (response.ok) {
+          modal.style.display = 'none';
+          window.location.reload();
+        }
       })
-      .then((data) => {})
       .catch((error) => {
         console.error(`Error sending file: ${error}`);
       });
-    modal.style.display = 'none';
-    window.location.reload();
   };
 }
 
