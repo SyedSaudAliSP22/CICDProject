@@ -1,4 +1,4 @@
-const apiUrl = 'http://localhost:3000'; // Adjust this URL if your API is hosted elsewhere
+const apiUrl = window.location.origin; // Adjust this URL if your API is hosted elsewhere
 // Function to populate the assignees options
 function populateAssigneesOptions() {
   fetch(`${apiUrl}/persons`)

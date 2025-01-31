@@ -42,6 +42,12 @@ function populateSubmissions() {
         }
         button.textContent = 'Download File';
         button.onclick = () => {
+          if (
+            new Date(assignmentSubmission.task.dueAt) <
+            new Date(assignmentSubmission.submittedAt)
+          ) {
+            alert('Student Submission is OverDue');
+          }
           fetch(`${apiUrl}/submit/${assignmentSubmission.id}`)
             .then((response) => {
               return response.blob();
