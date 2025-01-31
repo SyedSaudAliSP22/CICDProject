@@ -9,7 +9,7 @@ const expectedOptions = [
 ];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('http://localhost:3000/login.html');
+  await page.goto('http://localhost:3001/login.html');
   await page.getByPlaceholder('Username').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
