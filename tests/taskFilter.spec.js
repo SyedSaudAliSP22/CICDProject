@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-// <<<<<<< aliTest
+const expectedOptions = [
+  { value: '1', text: 'PENDING' },
+  { value: '2', text: 'IN PROGRESS' },
+  { value: '3', text: 'COMPLETED' },
+  { value: '4', text: 'ON HOLD' },
+  { value: '5', text: 'OVERDUE' },
+];
+
 test.beforeEach(async ({ page }) => {
   await page.goto('http://localhost:3001/login.html');
-// =======
-// test('test', async ({ page }) => {
-//   await page.goto('http://localhost:3000/login.html');
-//   await page.getByPlaceholder('Username').click();
-// >>>>>>> main
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   console.log('Login successful');
@@ -28,13 +30,6 @@ test('Filter By Status', async ({ page }) => {
   const taskStatusFilter = page.locator('#taskStatusFilter');
   await expect(taskStatusFilter).toBeVisible();
   const options = taskStatusFilter.locator('option');
-  const expectedOptions = [
-    { value: '1', text: 'PENDING' },
-    { value: '2', text: 'IN PROGRESS' },
-    { value: '3', text: 'COMPLETED' },
-    { value: '4', text: 'ON HOLD' },
-    { value: '5', text: 'OVERDUE' },
-  ];
   for (let i = 0; i < expectedOptions.length; i++) {
     await expect(options.nth(i)).toHaveAttribute(
       'value',
@@ -135,13 +130,6 @@ test('Filter By Status And Assignee', async ({ page }) => {
   const taskAssigneeFilter = page.locator('#taskAssigneeFilter');
   await expect(taskAssigneeFilter).toBeVisible();
   const options = taskStatusFilter.locator('option');
-  const expectedOptions = [
-    { value: '1', text: 'PENDING' },
-    { value: '2', text: 'IN PROGRESS' },
-    { value: '3', text: 'COMPLETED' },
-    { value: '4', text: 'ON HOLD' },
-    { value: '5', text: 'OVERDUE' },
-  ];
   for (let i = 0; i < expectedOptions.length; i++) {
     await expect(options.nth(i)).toHaveAttribute(
       'value',
