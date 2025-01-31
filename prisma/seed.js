@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const prisma = require('../src/models/prismaClient');
+const { voteType } = require('@prisma/client');
 
 const statuses = [
   { text: 'Pending' },
@@ -124,7 +125,6 @@ const persons = [
 
 async function main() {
   // Seed Statuses
-
   const insertedStatuses = [];
   for (const status of statuses) {
     const inserted = await prisma.status.create({
@@ -191,6 +191,94 @@ async function main() {
       { personId: insertedPersons[3].id, taskId: insertedTasks[1].id },
     ],
   });
+
+  // Seed comments
+  const comments = [
+    {
+      taskId: 1,
+      message: 'test edit comment functionality',
+      personId: 2,
+      actualPersonId: 2
+    },
+    {
+      taskId: 1,
+      message: 'test delete comment functionality',
+      personId: 2,
+      actualPersonId: 2
+    },
+    {
+      taskId: 1,
+      message: 'test comment votes functionality',
+      personId: 2,
+      actualPersonId: 2
+    },
+    {
+      taskId: 1,
+      message: 'test change of thumhs up to thumbs down functionality',
+      personId: 2,
+      actualPersonId: 2
+    },
+    {
+      taskId: 1,
+      message: 'test change of thumbs up to thumbs down functionality as eve',
+      personId: 2,
+      actualPersonId: 2
+    },
+    {
+      taskId: 1,
+      message: 'test remove vote functionality',
+      personId: 2,
+      actualPersonId: 2
+    }
+  ]
+
+  const createdComments = []
+  for (const comment of comments) {
+    const createdComment = await prisma.comment.create({
+      data: comment
+    });
+    createdComments.push(createdComment);
+  }
+
+  const votes = [
+    {
+      commentId: createdComments[3].id,
+      personId: 2,
+      voteType: 'LIKE'
+    },
+    {
+      commentId: createdComments[3].id,
+      personId: 5,
+      voteType: 'LIKE'
+    },
+    {
+      commentId: createdComments[4].id,
+      personId: 5,
+      voteType: 'LIKE'
+    },
+    {
+      commentId: createdComments[4].id,
+      personId: 2,
+      voteType: 'DISLIKE'
+    },
+    {
+      commentId: createdComments[5].id,
+      personId: 2,
+      voteType: 'DISLIKE'
+    },
+    {
+      commentId: createdComments[5].id,
+      personId: 5,
+      voteType: 'DISLIKE'
+    }
+  ]
+
+  for (const vote of votes) {
+    await prisma.commentVote.create({
+      data: vote
+    })
+  }
+
 
   console.log('Seed data inserted successfully');
 }
