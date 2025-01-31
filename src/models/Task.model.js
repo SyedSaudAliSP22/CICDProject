@@ -285,6 +285,7 @@ module.exports.filterTasks = function filterTasks(data) {
           },
         },
       },
+      orderBy: { id: 'asc' },
     })
     .then((tasks) => {
       console.log('Tasks After Filtering: ', tasks);
