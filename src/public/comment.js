@@ -227,6 +227,31 @@ document.addEventListener('DOMContentLoaded', () => {
     commentText.textContent = comment.message;
     contentDiv.appendChild(commentText);
 
+    // This reply button container is to hold the reply button and view replies button for a comment with parentId as null 
+    const replyButtonsContainer = document.createElement('div');
+    replyButtonsContainer.classList.add('cmt-reply-btns-container');
+
+    // Add reply button
+    const replyButton = document.createElement('span');
+    replyButton.classList.add('reply-btn');
+    replyButton.textContent = 'Reply';
+    replyButton.onclick = (e) => {
+      e.preventDefault();
+      showReplyForm(comment.id); // call the showReplyForm function to display the reply form, along with the submit and cancel buttons
+    };
+    replyButtonsContainer.appendChild(replyButton);
+    // Add button container to content div, to ensure that the reply and view replies buttons are displayed below the comment message
+    contentDiv.appendChild(replyButtonsContainer);
+
+    // Add reply input container to content div
+    const replyInputContainer = document.createElement('div');
+    replyInputContainer.classList.add('reply-input-container');
+    replyInputContainer.id = `reply-input-${comment.id}`;
+    replyInputContainer.style.display = 'none';
+    contentDiv.appendChild(replyInputContainer);
+
+    commentDiv.appendChild(contentDiv);
+
     // Actions section
     const actionsDiv = document.createElement('div');
     actionsDiv.classList.add('comment-actions');
@@ -333,9 +358,149 @@ document.addEventListener('DOMContentLoaded', () => {
     // Assemble all sections
     commentDiv.appendChild(headerDiv);
     commentDiv.appendChild(contentDiv);
+
+    // Check if parent comment has replies. If yes, display the view replies button 
+    if (comment.replies && comment.replies.length > 0) {
+      // Add view replies button to the replyButtonsContainer
+      const viewRepliesBtn = document.createElement('span');
+      viewRepliesBtn.classList.add('reply-btn', 'view-replies');
+      viewRepliesBtn.textContent = `View Replies (${comment.replies.length})`; // Display the number of replies for a comment beside the view replies button
+      replyButtonsContainer.appendChild(viewRepliesBtn);
+
+      // Create a replies container and keep it hidden initially
+      const repliesContainer = document.createElement('div');
+      repliesContainer.classList.add('replies-container');
+      repliesContainer.style.display = 'none'; // hides the replies to a parent comment
+
+      // Add toggle functionality for view replies button
+      viewRepliesBtn.onclick = () => {
+        // if user clicks on the view replies button, show the replies container and change the button text to hide replies, from view replies
+        if (repliesContainer.style.display === 'none') {
+          repliesContainer.style.display = 'block';
+          viewRepliesBtn.textContent = `Hide Replies (${comment.replies.length})`;
+        } else {
+          // if user clicks on the hide replies button, hide the replies container and change the button text to view replies, from hide replies
+          repliesContainer.style.display = 'none';
+          viewRepliesBtn.textContent = `View Replies (${comment.replies.length})`;
+        }
+      };
+
+      // Loop through the replies for a parent comment and display them
+      for (const reply of comment.replies) {
+        const replyDiv = document.createElement('div');
+        replyDiv.classList.add('reply-comment');
+
+        // create a header for the reply, to store the name of the replier and the time, he/she replied
+        const replyHeader = document.createElement('div');
+        replyHeader.classList.add('comment-header');
+
+        // replier name
+        const replierName = document.createElement('span');
+        replierName.classList.add('commenter-name');
+        replierName.textContent = reply.person.name;
+
+        // reply timestamp
+        const replyTimestamp = document.createElement('span');
+        replyTimestamp.classList.add('comment-timestamp');
+        replyTimestamp.textContent = new Date(reply.createdAt).toLocaleString();
+
+        // reply content
+        const replyContent = document.createElement('div');
+        replyContent.classList.add('comment-content');
+        replyContent.textContent = reply.message;
+
+        // append replier name and timestamp to the reply header
+        replyHeader.append(replierName, replyTimestamp);
+        // append the reply header and content to the reply div
+        replyDiv.append(replyHeader, replyContent);
+        // add each reply to the replies container
+        repliesContainer.appendChild(replyDiv);
+      }
+
+      // Add the container with the replies to the comment div
+      commentDiv.appendChild(repliesContainer);
+    }
+
     commentDiv.appendChild(actionsDiv);
 
     commentsList.appendChild(commentDiv);
+  }
+
+  // Function to display the reply form with the text area for user to type the reply message in the reply input field
+  function showReplyForm(parentCommentId) {
+    // Get the container where the reply form will be displayed
+    const container = document.getElementById(`reply-input-${parentCommentId}`);
+    if (!container) return; // If the container is not found, return
+    // Display the reply form
+    container.style.display = 'block';
+    container.innerHTML = `
+    <div class="reply-form">
+      <textarea class="reply-input" placeholder="Add a reply..."></textarea>
+      <div class="reply-actions">
+        <span class="reply-btn submit-reply">Submit</span>
+        <span class="reply-btn cancel-reply">Cancel</span>
+      </div>
+    </div> 
+  `;
+    // Get the submit and cancel buttons and the reply input field
+    const submitBtn = container.querySelector('.submit-reply');
+    const cancelBtn = container.querySelector('.cancel-reply');
+    const replyInput = container.querySelector('.reply-input');
+
+    // when user clicks on submit button, validate the message and if its not empty, call the addReply function to add the reply to the parent comment
+    submitBtn.onclick = async () => {
+      const message = replyInput.value.trim();
+      if (!message) return; // If the message is empty, return
+
+      const personId = document.getElementById('anonymous').checked
+        ? 21
+        : localStorage.getItem('member_id');
+      // Call the addReply function to add the reply to the parent comment
+      await addReply(parentCommentId, message, personId);
+      // Hide the reply form after the reply is added
+      container.style.display = 'none';
+    };
+
+    // when user clicks on cancel button, hide the reply form
+    cancelBtn.onclick = () => {
+      container.style.display = 'none';
+    };
+  }
+
+  // Function to add a reply to a parent comment
+  async function addReply(parentCommentId, message, personId) {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Call the API to add the reply to the parent comment
+      const response = await fetch(
+        `${apiUrl}/comments/${parentCommentId}/reply`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            taskId: addCommentForm.dataset.taskId,
+            message: message,
+            personId: parseInt(personId),
+          }),
+        }
+      );
+
+      if (response.ok) {
+        await cmtsFetchType(parseInt(addCommentForm.dataset.taskId));
+      } else {
+        console.error('Failed to add reply');
+      }
+    } catch (error) {
+      console.error('Error adding reply:', error);
+    }
   }
 
   // Implement a logic to ensure that an user can only like or dislike each comments one time!

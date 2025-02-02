@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 // Test: Create a comment
 test('Create a comment', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
 
@@ -25,8 +25,8 @@ test('Create a comment', async ({ page }) => {
 
 // Test: Create an anonymous comment
 test('Create an anonymous comment', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });
@@ -49,8 +49,8 @@ test('Create an anonymous comment', async ({ page }) => {
 test('Retrieve Task ID and Click all comments Button for Seed 1', async ({
   page,
 }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
 
@@ -67,8 +67,8 @@ test('Retrieve Task ID and Click all comments Button for Seed 1', async ({
 
 // Test: Update a comment
 test('Update a comment', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
 
@@ -115,8 +115,8 @@ test('Update a comment', async ({ page }) => {
 
 // Test: Delete a comment
 test('Delete a comment', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
 

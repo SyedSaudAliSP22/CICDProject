@@ -140,6 +140,10 @@ model Comment {
   createdAt      DateTime      @default(now())
   votes          CommentVote[]
 
+  parentId       Int?
+  parent         Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies        Comment[]     @relation("CommentReplies")
+
   task            Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
   person          Person @relation(fields: [personId], references: [id], onDelete: Cascade)
   actualCommenter Person @relation("ActualCommentCreator", fields: [actualPersonId], references: [id], onDelete: Cascade)

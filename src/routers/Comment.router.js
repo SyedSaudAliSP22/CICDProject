@@ -3,6 +3,7 @@ const router = express.Router();
 const { verifyToken } = require('../middleware/jwtMiddleware');
 const {
   createComment,
+  createReply,
   getCommentsByTaskId,
   updateComment,
   deleteComment,
@@ -40,6 +41,39 @@ router.post('/', verifyToken, (req, res, next) => {
         .json({ error: 'An error occurred while creating the comment.' });
     });
 });
+
+// Create a reply comment
+router.post('/:commentId/reply', verifyToken, (req, res, next) => {
+  const { commentId } = req.params
+  const { taskId, message, personId } = req.body
+  const actualPersonId = parseInt(res.locals.member_id)
+
+  if (!actualPersonId) {
+    return res.status(401).json({ error: 'User authentication required.' })
+  }
+
+  if (!commentId || !taskId || !personId || !message) {
+    return res.status(400).json({
+      error: 'Invalid values provided: commentId, taskId, personId, or message'
+    })
+  }
+
+  createReply(parseInt(taskId), message, parseInt(personId), actualPersonId, parseInt(commentId))
+    .then(comment => {
+      res.status(201).json({
+        message: 'Reply added successfully',
+        comment: comment
+      })
+    })
+    .catch(err => {
+      console.error('Error adding reply:', err)
+      res.status(500).json({
+        error: 'An error occurred while adding the reply.'
+      })
+    })
+})
+
+
 
 // Retrieve comments by taskId
 router.get('/:taskId', (req, res, next) => {
