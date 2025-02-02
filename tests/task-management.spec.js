@@ -66,7 +66,7 @@ test.describe('Load Tasks', () => {
 });
 
 test.describe('Update Task', () => {
-  test('Should allow me to remove assignee', async ({ page }) => {
+  test('Should allow me to remove assignee and update status', async ({ page }) => {
     await addTask(page, 1);
 
     const rows = page.locator('#tasksTableBody').getByRole('row');
@@ -76,6 +76,13 @@ test.describe('Update Task', () => {
     await expect(newlyAddedRow.getByRole('button', { name: '❌' })).toHaveCount(
       1,
     );
+
+    await newlyAddedRow.getByRole('button', { name: 'Update' }).first().click();
+    await page.getByRole('select', { id: 'newStatuses' }).first().click();
+    await page.getByRole('option', { value: 3 }).first().click();
+    await page.getByRole('button', { type: 'submit' }).first().click();
+    
+    // await page.getByLabel('Status').selectOption({ label: 'Pending' });
   });
 
   // Feature suggestion: Should prevent removal if it is the last assignee
