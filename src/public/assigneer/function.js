@@ -1,4 +1,4 @@
-const apiUrl = 'http://localhost:3000'; // Adjust this URL if your API is hosted elsewhere
+const apiUrl = window.location.origin; // Adjust this URL if your API is hosted elsewhere
 
 //function to populate page with submissions made by users
 function populateSubmissions() {
@@ -22,7 +22,7 @@ function populateSubmissions() {
         const ms2 = document.createElement('div');
         ms2.classList.add('ms-2', 'c-details');
         const h6 = document.createElement('h6');
-        h6.textContent = `Student :${assignmentSubmission.person.name}`;
+        h6.textContent = `Student: ${assignmentSubmission.person.name}`;
         const assignmentSpan = document.createElement('span');
         assignmentSpan.textContent = `Assignment: ${assignmentSubmission.task.name}`;
         ms2.append(h6);

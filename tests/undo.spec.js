@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeAll(async () => {
-  const response = await fetch('http://localhost:3000/auditLog.html');
+  const response = await fetch('http://localhost:3001/auditLog.html');
   if (!response.ok) {
     throw new Error('Server is not running or page is not accessible.');
   }
 })
 
 test('Undo functionality for all tasks', async ({ page }) => {
-  await page.goto('http://localhost:3000/auditLog.html');
+  await page.goto('http://localhost:3001/auditLog.html');
 
   page.once('dialog', dialog => {
     console.log(`Dialog message: ${dialog.message()}`);

@@ -8,6 +8,7 @@
     "express": "^4.21.1",
     "http-errors": "^2.0.0",
     "jsonwebtoken": "^9.0.2",
+    "kill-port": "^2.0.1",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.7",
@@ -33,7 +34,7 @@
     "start": "dotenv -e .env.development -- node ./src/server.js",
     "dev": "dotenv -e .env.development -- nodemon ./src/server.js",
     "localdev_dev": "dotenv -e .env.localdev -- nodemon ./src/server.js",
-    "test": "dotenv -e .env.test -- playwright test --config=configs/playwright.config.js --workers=9",
+    "test": "dotenv -e .env.test -- playwright test --config=configs/playwright.config.js --workers=14",
     "lint": "eslint -c configs/eslint.config.mjs ./src/*",
     "test-trace": "npm test -- --reporter=html --trace on"
   }
