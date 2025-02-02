@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 test('Thumbs up for a comment', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });
@@ -36,8 +36,8 @@ test('Thumbs up for a comment', async ({ page }) => {
 });
 
 test('Thumbs up for a same comment as another user', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('eve@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('eve@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });
@@ -71,8 +71,8 @@ test('Thumbs up for a same comment as another user', async ({ page }) => {
 });
 
 test('Change thumbs up to thumbs down', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('bob@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });
@@ -116,8 +116,8 @@ test('Change thumbs up to thumbs down', async ({ page }) => {
 test('Change thumbs up to thumbs down for the same comment, logged in as eve', async ({
   page,
 }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').fill('eve@example.com');
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('eve@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });
@@ -159,10 +159,8 @@ test('Change thumbs up to thumbs down for the same comment, logged in as eve', a
 });
 
 test('test remove vote functionality', async ({ page }) => {
-  await page.goto('http://localhost:3002/login.html');
-  await page.getByPlaceholder('Username').click();
-  await page.getByPlaceholder('Username').fill('bob@example.com');
-  await page.getByPlaceholder('Password').click();
+  await page.goto('http://localhost:3001/login.html');
+  await page.getByPlaceholder('Email').fill('bob@example.com');
   await page.getByPlaceholder('Password').fill('password123');
   await page.getByRole('button', { name: 'Login' }).click();
   const taskRow = page.locator('#tasksTableBody tr', { hasText: 'Seed 1' });

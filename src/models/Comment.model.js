@@ -25,11 +25,45 @@ module.exports.createComment = function createComment(
     });
 };
 
+// Create a reply comment
+module.exports.createReply = async function createReply (
+  taskId,
+  message,
+  personId,
+  actualPersonId,
+  parentId
+) {
+  try {
+    const comment = await prisma.comment
+      .create({
+        data: {
+          taskId,
+          message,
+          personId,
+          actualPersonId,
+          parentId
+        },
+        include: {
+          person: true,
+          actualCommenter: true,
+          votes: true
+        }
+      });
+    console.log('Reply created:', comment);
+    return comment;
+  } catch (err) {
+    console.error('Error creating reply:', err);
+    throw err;
+  }
+}
+
+
 module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {
   return prisma.comment
     .findMany({
       where: {
         taskId,
+        parentId: null,
       },
       orderBy: {
         createdAt: 'desc',
@@ -37,6 +71,17 @@ module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {
       include: {
         person: true,
         actualCommenter: true,
+        votes: true,
+        replies: {
+          include: {
+            person: true,
+            actualCommenter: true,
+            votes: true
+          },
+          orderBy: {
+            createdAt: 'asc'
+          },
+        },
       },
     })
     .then((comments) => {
@@ -92,6 +137,7 @@ module.exports.sortByMostLikedCmtsIP12Hrs = function sortByMostLikedCmtsIP12Hrs(
   return prisma.comment.findMany({
     where: {
       taskId: taskId,
+      parentId: null,
       votes: {
         some: {
           voteType: 'LIKE',
@@ -112,6 +158,16 @@ module.exports.sortByMostLikedCmtsIP12Hrs = function sortByMostLikedCmtsIP12Hrs(
           },
         },
       },
+      replies: {
+        include: {
+          person: true,
+          actualCommenter: true,
+          votes: true
+        },
+        orderBy: {
+          createdAt: 'asc'
+        },
+      },
     },
     orderBy: [
       {
@@ -130,6 +186,7 @@ module.exports.sortLikedCmtsIDO = function sortLikedCmtsIDO(taskId) {
   return prisma.comment.findMany({
     where: {
       taskId: taskId,
+      parentId: null,
     },
     include: {
       person: true,
@@ -137,6 +194,16 @@ module.exports.sortLikedCmtsIDO = function sortLikedCmtsIDO(taskId) {
       votes: {
         where: {
           voteType: 'LIKE',
+        },
+      },
+      replies: {
+        include: {
+          person: true,
+          actualCommenter: true,
+          votes: true
+        },
+        orderBy: {
+          createdAt: 'asc'
         },
       },
     },
@@ -157,6 +224,7 @@ module.exports.sortDislikedCmtsIDO = function sortDislikedCmtsIDO(taskId) {
   return prisma.comment.findMany({
     where: {
       taskId: taskId,
+      parentId: null,
     },
     include: {
       person: true,
@@ -164,6 +232,16 @@ module.exports.sortDislikedCmtsIDO = function sortDislikedCmtsIDO(taskId) {
       votes: {
         where: {
           voteType: 'DISLIKE',
+        },
+      },
+      replies: {
+        include: {
+          person: true,
+          actualCommenter: true,
+          votes: true
+        },
+        orderBy: {
+          createdAt: 'asc'
         },
       },
     },
