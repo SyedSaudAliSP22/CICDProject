@@ -2,7 +2,7 @@ const apiUrl = window.location.origin; // Adjust this URL if your API is hosted 
 
 //function to populate page with submissions made by users
 function populateSubmissions() {
-  fetch(`${apiUrl}/submit`)
+  fetch(`${apiUrl}/submit/assignment`)
     .then((response) => {
       return response.json();
     })
@@ -11,6 +11,7 @@ function populateSubmissions() {
       const row = document.createElement('div');
       row.classList.add('row');
       assignmentSubmissions.forEach((assignmentSubmission) => {
+        const token = localStorage.getItem('token');
         const col = document.createElement('div');
         col.classList.add('col-md-4');
         const card = document.createElement('div');
@@ -25,6 +26,36 @@ function populateSubmissions() {
         h6.textContent = `Student: ${assignmentSubmission.person.name}`;
         const assignmentSpan = document.createElement('span');
         assignmentSpan.textContent = `Assignment: ${assignmentSubmission.task.name}`;
+        //have grading functionality
+        const badge = document.createElement('div');
+        badge.classList.add('badge');
+        const grade = document.createElement('span');
+        grade.textContent = 'Grade';
+        grade.onclick = () => {
+          while (true) {
+            const grade = prompt(
+              'On scale of 1 to 10, enter grade value regarding submission quality'
+            );
+            //if user input is valid
+            if (parseInt(grade) >= 1 && parseInt(grade) <= 10) {
+              fetch(`${apiUrl}/submit/grade/${assignmentSubmission.taskId}`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ grade: grade }),
+              });
+              break;
+            } //if user wants to exit
+            else if (!grade) {
+              break;
+            } else {
+              alert('input is invalid');
+            }
+          }
+        };
+        badge.append(grade);
         ms2.append(h6);
         ms2.append(assignmentSpan);
         flexRow.append(ms2);
@@ -42,7 +73,13 @@ function populateSubmissions() {
         }
         button.textContent = 'Download File';
         button.onclick = () => {
-          fetch(`${apiUrl}/submit/${assignmentSubmission.id}`)
+          if (
+            new Date(assignmentSubmission.task.dueAt) <
+            new Date(assignmentSubmission.submittedAt)
+          ) {
+            alert('Student Submission is OverDue');
+          }
+          fetch(`${apiUrl}/submit/assignment/${assignmentSubmission.id}`)
             .then((response) => {
               return response.blob();
             })
@@ -66,6 +103,7 @@ function populateSubmissions() {
         mt3.append(button);
         dFlex.append(flexRow);
         dFlex.append(mt3);
+        dFlex.append(badge);
         const mt5 = document.createElement('div');
         mt5.classList.add('mt-5');
         const text1 = document.createElement('span');
