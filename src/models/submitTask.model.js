@@ -94,3 +94,17 @@ module.exports.deleteAssignmentById = function deleteAssignmentById(id) {
       console.log('Error deleting single Assignment: ', error);
     });
 };
+
+module.exports.gradeAssignmentById = function gradeAssignmentById(id, grade) {
+  return prisma.task
+    .update({
+      where: { id },
+      data: { grade: grade },
+    })
+    .then((assignment) => {
+      console.log('Assignment Graded: ', assignment);
+    })
+    .catch((error) => {
+      console.log('Error grading Assignment: ', error);
+    });
+};
