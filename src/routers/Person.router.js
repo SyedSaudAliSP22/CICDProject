@@ -1,5 +1,5 @@
 const express = require('express');
-const { getAllPersons, retrieveByUsername } = require('../models/Person.model');
+const { getAllPersons, retrieveByUsername, getTaskCountsByAssignee } = require('../models/Person.model');
 const { comparePassword } = require('../middleware/bcryptMiddleware');
 const { generateToken, sendToken } = require('../middleware/jwtMiddleware');
 const router = express.Router();
@@ -35,5 +35,17 @@ router.post('/login', (req, res, next) => {
       return res.status(500).json({ message: error.message });
     });
 }, comparePassword, generateToken, sendToken);
+
+router.get("/task-counts", (req, res) => {
+  getTaskCountsByAssignee()
+    .then(taskCounts => {
+      console.log("API Response:", taskCounts); // Debugging
+      res.json(taskCounts);
+    })
+    .catch(error => {
+      console.error("Error fetching task counts:", error);
+      res.status(500).json({ error: "Internal server error" });
+    });
+});
 
 module.exports = router;
