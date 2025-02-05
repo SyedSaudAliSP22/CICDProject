@@ -18,6 +18,7 @@ function populateStatusOptions() {
 
 // Function to populate the assignees options
 function populateAssigneesOptions() {
+  // Adjusted fetch API to sort the most available person at the top of the select option
   fetch(`${apiUrl}/persons`)
     .then((response) => response.json())
     .then((statuses) => {
@@ -60,8 +61,15 @@ function populateTasksTable() {
             });
             if (isAssigneed) {
               alert('You are assigneed to the task');
-              //use this to open modal and show task information
-              submitTasksModal(task.id);
+              if (task.grade) {
+                //dont allow user to submit once it has been graded
+                alert(
+                  `Your grade is ${task.grade}. You can no longer submit files`
+                );
+              } else {
+                //use this to open modal and show task information
+                submitTasksModal(task.id);
+              }
             } else {
               alert('You are not assigneed to the task');
             }
