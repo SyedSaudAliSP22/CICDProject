@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:3001');
 });
 
-test.describe('Log Out Functionality', () => {
+test.describe('Task Dependencies', () => {
     test('Login to the system to test features', async ({ page }) => {
         await page.getByRole('button', { name: 'Logout' }).click();
 
@@ -138,5 +138,7 @@ test.describe('Delete Task dependency', () => {
 
         // Validate dependency removal
         await expect(taskWithDependencies).not.toContainText('Depends On');
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });

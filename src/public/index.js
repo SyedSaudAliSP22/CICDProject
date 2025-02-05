@@ -18,6 +18,7 @@ function populateStatusOptions() {
 
 // Function to populate the assignees options
 function populateAssigneesOptions() {
+  // Adjusted fetch API to sort the most available person at the top of the select option
   fetch(`${apiUrl}/persons`)
     .then((response) => response.json())
     .then((statuses) => {

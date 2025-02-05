@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Management</title>
+    <title>Task Management Graph</title>
     <style>
         body {
             display: flex;
@@ -60,7 +60,7 @@
 </head>
 
 <body>
-    <button onclick="window.location.href = 'index.html'">Go Back</button>
+    <button onclick="window.location.href = '../index.html'">Go Back</button>
 
     <div>
         <h1 id="tdgh1">Task Dependency Graph</h1>
@@ -80,10 +80,28 @@
         </p>
     </div>
 
+    <hr>
+
+    <!--new data visualization for CA2 -->
+    <div>
+        <h1 id="tdgh1">Task Assignment Statistics</h1>
+        <div id="taskAssignmentChart"></div>
+    </div>
+
+    <div>
+        <h2>Note:</h2>
+        <p>
+            This graph shows which person is the most available at the moment.
+            <br>
+            This can be used as a insight to assign tasks more efficiently.
+        </p>
+    </div>
+
     <!-- Scripts for Data Visualization using (D3.js) library -->
     <!-- If the library does not work, refer to taskDependencyGraph.js -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="taskDependencyGraph.js" type="module"></script>
+    <script src="taskAssignmentChart.js"></script>
 </body>
 
 </html>
