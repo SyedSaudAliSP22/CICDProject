@@ -62,10 +62,23 @@ function populateTasksTable() {
             if (isAssigneed) {
               alert('You are assigneed to the task');
               if (task.grade) {
-                //dont allow user to submit once it has been graded
-                alert(
-                  `Your grade is ${task.grade}. You can no longer submit files`
-                );
+                fetch(`${apiUrl}/submit/avgGrade`)
+                  .then((response) => {
+                    return response.json();
+                  })
+                  .then((res) => {
+                    const avgGrade = res._avg.grade;
+                    //dont allow user to submit once it has been graded
+                    if (task.grade >= avgGrade) {
+                      alert(
+                        `Your grade is ${task.grade}. Your grade is not lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
+                      );
+                    } else {
+                      alert(
+                        `Your grade is ${task.grade}. Your grade is lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
+                      );
+                    }
+                  });
               } else {
                 //use this to open modal and show task information
                 submitTasksModal(task.id);

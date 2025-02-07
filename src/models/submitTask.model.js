@@ -108,3 +108,15 @@ module.exports.gradeAssignmentById = function gradeAssignmentById(id, grade) {
       console.log('Error grading Assignment: ', error);
     });
 };
+
+module.exports.getAvgGrade = function getAvgGrade() {
+  return prisma.task
+    .aggregate({ _avg: { grade: true } })
+    .then((grade) => {
+      console.log('Average Grade: ', grade);
+      return grade;
+    })
+    .catch((error) => {
+      console.log('Error getting average grades: ', error);
+    });
+};
