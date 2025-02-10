@@ -46,10 +46,10 @@ module.exports.sendToken = function (req, res, next) {
 
 // The verifyToken function verifies the token provided in the request header.
 module.exports.verifyToken = function (req, res, next) {
-  const host = req.get('host'); // This is temporary so that our test cases don't break 😔.
-  if (host.includes('3001')) {
-    return next();
-  }
+  // const host = req.get('host'); // This is temporary so that our test cases don't break 😔.
+  // if (host.includes('3001')) {
+  //   return next();
+  // }
 
   const authHeader = req.headers.authorization;
 

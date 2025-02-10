@@ -209,7 +209,10 @@ function addTask(event) {
       const dependencyPromises = selectedDependencyIds.map((dependsOnTaskId) =>
         fetch(`${apiUrl}/taskDependencies/${createdTask.id}/dependency`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
           body: JSON.stringify({ dependsOnTaskId }),
         })
       );
@@ -614,7 +617,10 @@ function populateDependenciesOptions() {
 function deleteDependency(taskId, dependsOnTaskId) {
   fetch(`${apiUrl}/taskDependencies/${taskId}/dependency/${dependsOnTaskId}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
   })
     .then((response) => response.json())
     .then(() => {
@@ -626,7 +632,10 @@ function deleteDependency(taskId, dependsOnTaskId) {
 function updateDependency(dependencyId, newDependsOnTaskId) {
   fetch(`${apiUrl}/taskDependencies/${dependencyId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
     body: JSON.stringify({ newDependsOnTaskId }),
   })
     .then((response) => response.json())
