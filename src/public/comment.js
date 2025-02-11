@@ -5,6 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const commentsList = document.getElementById('commentsList');
   const addCommentForm = document.getElementById('addCommentForm');
   const sortCmtsBy = document.getElementById('sortCmtsBy');
+
+const linkModal = document.getElementById('linkInsertModal')
+const attachLinkBtn = document.getElementById('attachLinkBtn')
+const linkForm = document.getElementById('linkInsertForm')
+const linkCancelBtn = document.getElementById('linkCancelBtn')
+const attachmentLinkInput = document.getElementById('attachmentLink')
+
   const currentSort = {
     value: 'default',
   };
@@ -748,9 +755,56 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const attachFileBtn = document.getElementById('attachFileBtn');
+  const uploadFileInput = document.getElementById('uploadFile');
+  // const attachLinkBtn = document.getElementById('attachLinkBtn');
+  // const attachmentLinkInput = document.getElementById('attachmentLink');
+
+  attachFileBtn.addEventListener('click', () => {
+    uploadFileInput.click();
+  });
+
+  // Show modal when "Link" button is clicked
+attachLinkBtn.addEventListener('click', function () {
+  linkModal.style.display = 'block'
+})
+
+// Handle form submission
+linkForm.addEventListener('submit', function (e) {
+  e.preventDefault()
+  const displayText = document.getElementById('linkDisplayText').value
+  const url = document.getElementById('linkUrl').value
+
+  // Update the hidden attachment link input
+  attachmentLinkInput.value = url
+  attachmentLinkInput.style.display = 'block'
+
+  // Clear and close modal
+  linkForm.reset()
+  linkModal.style.display = 'none'
+})
+
+// Close modal when Cancel is clicked
+linkCancelBtn.addEventListener('click', function () {
+  linkForm.reset()
+  linkModal.style.display = 'none'
+})
+
+// Close modal when clicking outside
+window.addEventListener('click', function (e) {
+  if (e.target === linkModal) {
+    linkForm.reset()
+    linkModal.style.display = 'none'
+  }
+})
+
+  attachLinkBtn.addEventListener('click', () => {
+    attachmentLinkInput.style.display = attachmentLinkInput.style.display === 'none' ? 'block' : 'none';
+  });
+
   // Close the modal if clicked outside of it
   window.onclick = (event) => {
-    if (event.target == commentsModal) {
+    if (event.target == commentsModal || event.target == linkModal) {
       commentsModal.style.display = 'none';
     }
   };

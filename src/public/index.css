@@ -34,6 +34,73 @@ td {
   /* Black w/ opacity */
 }
 
+.link-modal-content {
+  position: relative;
+  background-color: #fff;
+  margin: 15% auto;
+  padding: 0;
+  width: 400px;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.link-modal-content h2 {
+  margin: 0;
+  padding: 16px;
+  font-size: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  font-weight: 500;
+}
+
+#linkInsertForm {
+  padding: 16px;
+}
+
+.link-input-group {
+  margin-bottom: 16px;
+}
+
+.link-input-group label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: #333;
+}
+
+.link-input-group input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #dadada;
+  border-radius: 3px;
+  font-size: 14px;
+}
+
+.link-input-group input:focus {
+  outline: none;
+  border-color: #0078d4;
+}
+
+.link-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.link-modal-buttons button {
+  padding: 6px 16px;
+  border: 1px solid #dadada;
+  border-radius: 3px;
+  background: #f3f3f3;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.link-modal-buttons button:hover {
+  background: #e5e5e5;
+}
+
 /* Modal Content */
 .modal-content {
   background-color: #fefefe;
@@ -80,6 +147,42 @@ td {
 }
 
 /* Comment Styles */
+.attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #f8f8f8;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.attach-btn:hover {
+  background-color: #eee;
+}
+
+.attach-btn i {
+  font-size: 16px;
+  color: #333;
+}
+
+#addCommentBtn {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #f8f8f8;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 16px;
+  color: #333;
+}
+
+#addCommentBtn:hover {
+  background-color: #eee;
+}
+
 .comment {
   border: 1px solid #ddd;
   border-radius: 8px;

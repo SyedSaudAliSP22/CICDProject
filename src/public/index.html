@@ -145,10 +145,40 @@
             <input
               type="text"
               id="commentMsg"
-              placeholder="Enter a message.."
+              placeholder="Enter a message..."
               required
             />
-            <button type="submit">Add Comment</button>
+          <button type="button" id="attachFileBtn" class="attach-btn" title="Attach a file to comment.">
+            <i class="bi bi-paperclip"></i> Attach file
+          </button>
+          <input type="file" id="uploadFile" accept="image/*, video/*" multiple style="display: none;" />
+          
+          <button type="button" id="attachLinkBtn" class="attach-btn" title="Attach a link to comment.">
+            <i class="bi bi-link"></i> Link
+          </button>
+          <!-- <input type="text" id="attachmentLink" placeholder="Enter a link.." style="display: none;" /> -->
+          <!-- Link Insert Modal -->
+          <div id="linkInsertModal" class="modal">
+            <div class="link-modal-content">
+              <h2>Insert link</h2>
+              <form id="linkInsertForm">
+                <div class="link-input-group">
+                  <label for="linkDisplayText">Display as</label>
+                  <input type="text" id="linkDisplayText" required>
+                </div>
+                <div class="link-input-group">
+                  <label for="linkUrl">Web address (URL)</label>
+                  <input type="url" id="linkUrl" placeholder="https://" required>
+                </div>
+                <div class="link-modal-buttons">
+                  <button type="button" id="linkCancelBtn">Cancel</button>
+                  <button type="submit" id="linkOkBtn">OK</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+            <button type="submit" id="addCommentBtn">Add Comment</button>
           </div>
         </form>
         <p><b>Sort by:</b></p>
