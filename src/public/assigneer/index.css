@@ -73,7 +73,6 @@
 }
 
 .card {
-  /* border: none; */
   border: 1px solid black;
   border-radius: 3px;
   background-color: #eee;
@@ -103,4 +102,16 @@
 
 .text2 {
   color: #000080;
+}
+
+.badge span {
+  background-color: #fffbec;
+  width: 60px;
+  height: 25px;
+  padding-bottom: 3px;
+  border-radius: 5px;
+  display: flex;
+  color: #a78517;
+  justify-content: center;
+  align-items: center;
 }

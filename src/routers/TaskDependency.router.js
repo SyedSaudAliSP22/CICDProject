@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { verifyToken } = require('../middleware/jwtMiddleware');
 const {
     addDependency,
     getDependencies,
@@ -9,7 +10,7 @@ const {
 } = require('../models/TaskDependency.model');
 
 // Add a dependency for a specific task
-router.post('/:taskId/dependency', (req, res, next) => {
+router.post('/:taskId/dependency', verifyToken, (req, res, next) => {
     const { taskId } = req.params;
     const { dependsOnTaskId } = req.body;
 
@@ -22,7 +23,7 @@ router.post('/:taskId/dependency', (req, res, next) => {
 });
 
 // Get all dependencies for a specific task
-router.get('/:taskId/dependencies', (req, res, next) => {
+router.get('/:taskId/dependencies', verifyToken, (req, res, next) => {
     const { taskId } = req.params;
 
     getDependencies(parseInt(taskId))
@@ -34,7 +35,7 @@ router.get('/:taskId/dependencies', (req, res, next) => {
 });
 
 // Update a dependency for a specific task
-router.put('/:dependencyId', (req, res, next) => {
+router.put('/:dependencyId', verifyToken, (req, res, next) => {
     const { dependencyId } = req.params;
     const { newDependsOnTaskId } = req.body;
 
@@ -47,7 +48,7 @@ router.put('/:dependencyId', (req, res, next) => {
 });
 
 // Delete a dependency for a specific task
-router.delete('/:taskId/dependency/:dependsOnTaskId', (req, res, next) => {
+router.delete('/:taskId/dependency/:dependsOnTaskId', verifyToken, (req, res, next) => {
     const { taskId, dependsOnTaskId } = req.params;
 
     deleteDependency(parseInt(taskId), parseInt(dependsOnTaskId))

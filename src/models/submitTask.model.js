@@ -94,3 +94,29 @@ module.exports.deleteAssignmentById = function deleteAssignmentById(id) {
       console.log('Error deleting single Assignment: ', error);
     });
 };
+
+module.exports.gradeAssignmentById = function gradeAssignmentById(id, grade) {
+  return prisma.task
+    .update({
+      where: { id },
+      data: { grade: grade },
+    })
+    .then((assignment) => {
+      console.log('Assignment Graded: ', assignment);
+    })
+    .catch((error) => {
+      console.log('Error grading Assignment: ', error);
+    });
+};
+
+module.exports.getAvgGrade = function getAvgGrade() {
+  return prisma.task
+    .aggregate({ _avg: { grade: true } })
+    .then((grade) => {
+      console.log('Average Grade: ', grade);
+      return grade;
+    })
+    .catch((error) => {
+      console.log('Error getting average grades: ', error);
+    });
+};

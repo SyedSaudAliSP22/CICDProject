@@ -9,7 +9,10 @@ const {
   getAllAssignments,
   getAssignmentById,
   deleteAssignmentById,
+  gradeAssignmentById,
+  getAvgGrade,
 } = require('../models/submitTask.model');
+
 router.post(
   '/:taskId/assignee/:userId',
   upload.single('submitFile'),
@@ -31,7 +34,7 @@ router.post(
   }
 );
 
-router.get('/', (req, res, next) => {
+router.get('/assignment/', (req, res, next) => {
   getAllAssignments()
     .then((assignments) => {
       return res.status(200).json(assignments);
@@ -43,7 +46,7 @@ router.get('/', (req, res, next) => {
     });
 });
 
-router.get('/:id', (req, res, next) => {
+router.get('/assignment/:id', (req, res, next) => {
   const { id } = req.params;
   getAssignmentById(parseInt(id))
     .then((assignment) => {
@@ -71,6 +74,32 @@ router.delete('/:id', (req, res, next) => {
       return res
         .status(500)
         .json({ message: 'Error deleting single assignment: ', error });
+    });
+});
+
+router.post('/grade/:id', (req, res, next) => {
+  const { id } = req.params;
+  const { grade } = req.body;
+  gradeAssignmentById(parseInt(id), parseInt(grade))
+    .then((assignment) => {
+      return res.status(200).json(assignment);
+    })
+    .catch((error) => {
+      return res
+        .status(500)
+        .json({ message: 'Error grading assignment: ', error });
+    });
+});
+
+router.get('/avgGrade/', (req, res, next) => {
+  getAvgGrade()
+    .then((grade) => {
+      return res.status(200).json(grade);
+    })
+    .catch((error) => {
+      return res
+        .status(500)
+        .json({ message: 'Error getting average grade: ', error });
     });
 });
 

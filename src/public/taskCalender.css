@@ -1,0 +1,54 @@
+html{
+    background: #d4c4da;
+}
+
+.calenderHead{
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    margin: 3vw 0;
+    border: 0.3vw dotted #66339970;
+}
+
+.calenderHead > h1{
+    padding: 0 20vw;
+}
+
+button{
+    background: #ffb4f5c3;
+    border-radius: 20vw;
+    font-size: 2vw;
+    padding: 0 2vw 2vw 2vw;
+}
+button:hover{
+    background: #c360b660;
+}
+
+.calenderHead > button{
+    height: 2.6vw;
+    margin-top: 2vw;
+    user-select: none;
+}
+
+table{
+    margin: 3vw auto;
+    width: 50vw;
+    height: 36vw;
+    font-size: 2vw;
+    text-align: center;
+    color: black;
+    background: linear-gradient(#d56cc7, #7e202087);
+    border-radius: 3vw;
+    box-shadow: 1vw 2vw 0.5vw #472b4c8c;
+}
+
+th, td{
+    padding: 0 3.3vw 0 0;
+    border:none;
+    text-align: right;
+}
+
+td:hover{
+    background-color: #ea7fdc18;
+    outline: 0.5vw dotted purple;
+}

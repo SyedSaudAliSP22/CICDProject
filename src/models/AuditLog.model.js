@@ -86,8 +86,6 @@ module.exports.undoAuditLog = function undoAuditLog(logId) {
         });
 };
 
-
-
 module.exports.redoAuditLog = function redoAuditLog(logId) {
     return prisma.auditLog.findUnique({ where: { id: logId } })
         .then((logEntry) => {

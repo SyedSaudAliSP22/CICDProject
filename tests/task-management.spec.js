@@ -1,7 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('http://localhost:3001');
+  await page.goto('http://localhost:3001/login.html');
+
+  // Fill in the login form
+  const emailInput = page.locator('#email');
+  await emailInput.fill('bob@example.com');
+
+  const passwordInput = page.locator('#password');
+  await passwordInput.fill('password123');
+
+  // Submit the login form
+  const loginButton = page.locator('button[type="submit"]');
+  await loginButton.click();
 });
 
 const NEW_TASKS = ['buy some cheese', 'feed the cat', 'delete me'];
@@ -66,7 +77,7 @@ test.describe('Load Tasks', () => {
 });
 
 test.describe('Update Task', () => {
-  test('Should allow me to remove assignee', async ({ page }) => {
+  test('Should allow me to remove assignee and update status', async ({ page }) => {
     await addTask(page, 1);
 
     const rows = page.locator('#tasksTableBody').getByRole('row');

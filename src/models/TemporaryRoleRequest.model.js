@@ -99,3 +99,27 @@ module.exports.updateRoleRequest = async function updateRoleRequest(id, status, 
         throw new Error(error);
     };
 };
+
+module.exports.getActiveTemporaryRole = async function getActiveTemporaryRole(userId) {
+    try {
+        const currentDate = new Date();
+        const activeRoleRequest = await prisma.temporaryRoleRequest.findFirst({
+            where: {
+                personId: userId,
+                status: 'APPROVED',
+                endDate: {
+                    gte: currentDate
+                }
+            },
+            select: {
+                roleId:true,
+                startDate: true,
+                endDate: true,
+            }
+        });
+
+        return activeRoleRequest;
+    } catch (error) {
+        throw new Error(error);
+    }
+};

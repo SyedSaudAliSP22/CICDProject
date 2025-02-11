@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Project Management</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="filterBtn.css" />
+    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="taskCalender.css" />
+</head>
+<body>
+    <header class="custom-header">
+      <div class="container">
+        <nav class="nav">
+          <a href="index.html" class="nav-link"
+            >Home</a
+          >
+          <a href="temporaryRoleRequest.html" class="nav-link"
+            >Temporary Role Request</a
+          >
+          <a href="auditLog.html" class="nav-link"
+            >Audit Log</a
+          >
+          <a href="taskDependencyGraph.html" class="nav-link"
+            >View Dependency Graph</a
+          >
+          <a href="taskCalender.html" class="nav-link"
+            >Task Calender</a
+          >
+          <button id="logout-btn" class="logout-btn">Logout</button>
+        </nav>
+      </div>
+    </header>
+    <div class="calenderHead">
+        <button onclick="changeMonth(-1)">&#8592;</button><h1 id="dateNoow"></h1><button onclick="changeMonth(1)">&#8594;</button>
+    </div>
+    <style>
+        table{
+            table-layout: fixed;
+        }
+    </style>
+    <table border="1" width="2500" height="690">
+        <tr>
+            <th>Sun</th>
+            <th>Mon</th>
+            <th>Tue</th>
+            <th>Wed</th>
+            <th>Thur</th>
+            <th>Fri</th>
+            <th>Sat</th>
+        </tr>
+    </table>
+
+    <script src="taskCalender.js"></script>
+</body>
+</html>
