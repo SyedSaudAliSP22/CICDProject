@@ -36,8 +36,8 @@ const persons = [
     name: 'Carol',
     password: 'password123',
     role: 2,
-  }, // Task 2
-  { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2
+  }, // Task 2, 3
+  { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2, 3
   { email: 'eve@example.com', name: 'Eve', password: 'password123', role: 2 },
   {
     email: 'frank@example.com',
@@ -176,6 +176,11 @@ async function main() {
   for (const task of [
     { name: 'Seed 1', statusId: insertedStatuses[0].id },
     { name: 'Seed 2', statusId: insertedStatuses[1].id },
+    {
+      name: 'Seed 3',
+      statusId: insertedStatuses[0].id,
+      dueAt: '2030-12-21T14:33:00.000Z',
+    },
   ]) {
     const inserted = await prisma.task.create({
       data: task,
@@ -189,6 +194,8 @@ async function main() {
       { personId: insertedPersons[1].id, taskId: insertedTasks[0].id },
       { personId: insertedPersons[2].id, taskId: insertedTasks[1].id },
       { personId: insertedPersons[3].id, taskId: insertedTasks[1].id },
+      { personId: insertedPersons[1].id, taskId: insertedTasks[2].id },
+      { personId: insertedPersons[14].id, taskId: insertedTasks[2].id },
     ],
   });
 
@@ -198,44 +205,44 @@ async function main() {
       taskId: 1,
       message: 'test edit comment functionality',
       personId: 2,
-      actualPersonId: 2
+      actualPersonId: 2,
     },
     {
       taskId: 1,
       message: 'test delete comment functionality',
       personId: 2,
-      actualPersonId: 2
+      actualPersonId: 2,
     },
     {
       taskId: 1,
       message: 'test comment votes functionality',
       personId: 2,
-      actualPersonId: 2
+      actualPersonId: 2,
     },
     {
       taskId: 1,
       message: 'test change of thumhs up to thumbs down functionality',
       personId: 2,
-      actualPersonId: 2
+      actualPersonId: 2,
     },
     {
       taskId: 1,
       message: 'test change of thumbs up to thumbs down functionality as eve',
       personId: 2,
-      actualPersonId: 2
+      actualPersonId: 2,
     },
     {
       taskId: 1,
       message: 'test remove vote functionality',
       personId: 2,
-      actualPersonId: 2
-    }
-  ]
+      actualPersonId: 2,
+    },
+  ];
 
-  const createdComments = []
+  const createdComments = [];
   for (const comment of comments) {
     const createdComment = await prisma.comment.create({
-      data: comment
+      data: comment,
     });
     createdComments.push(createdComment);
   }
@@ -244,41 +251,40 @@ async function main() {
     {
       commentId: createdComments[3].id,
       personId: 2,
-      voteType: 'LIKE'
+      voteType: 'LIKE',
     },
     {
       commentId: createdComments[3].id,
       personId: 5,
-      voteType: 'LIKE'
+      voteType: 'LIKE',
     },
     {
       commentId: createdComments[4].id,
       personId: 5,
-      voteType: 'LIKE'
+      voteType: 'LIKE',
     },
     {
       commentId: createdComments[4].id,
       personId: 2,
-      voteType: 'DISLIKE'
+      voteType: 'DISLIKE',
     },
     {
       commentId: createdComments[5].id,
       personId: 2,
-      voteType: 'DISLIKE'
+      voteType: 'DISLIKE',
     },
     {
       commentId: createdComments[5].id,
       personId: 5,
-      voteType: 'DISLIKE'
-    }
-  ]
+      voteType: 'DISLIKE',
+    },
+  ];
 
   for (const vote of votes) {
     await prisma.commentVote.create({
-      data: vote
-    })
+      data: vote,
+    });
   }
-
 
   console.log('Seed data inserted successfully');
 }
