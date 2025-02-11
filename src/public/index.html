@@ -196,9 +196,9 @@
     import { checkLogin, logout } from './functions.js';
 
     // NOTE: Code below not included first, else test case will break
-    // document.addEventListener('DOMContentLoaded', () => {
-    //   checkLogin();
-    // });
+    document.addEventListener('DOMContentLoaded', () => {
+      checkLogin();
+    });
 
     const logoutButton = document.getElementById('logout-btn');
     logoutButton.addEventListener('click', logout);

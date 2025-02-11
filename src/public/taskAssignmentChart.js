@@ -60,7 +60,7 @@ function renderTaskAssignmentChart(taskData) {
     // Y-Axis
     svg.append("g")
         .attr("transform", `translate(${margin.left},0)`)
-        .call(d3.axisLeft(y));
+        .call(d3.axisLeft(y).ticks(d3.max(taskData, d => d.taskCount), 1));
 
     // Title
     svg.append("text")
