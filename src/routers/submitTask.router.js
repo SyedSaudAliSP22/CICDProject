@@ -11,6 +11,7 @@ const {
   deleteAssignmentById,
   gradeAssignmentById,
   getAvgGrade,
+  getAssignmentGradeById,
 } = require('../models/submitTask.model');
 
 router.post(
@@ -22,7 +23,7 @@ router.post(
     console.log('Task ID: ', taskId);
     console.log('User ID: ', userId);
     console.log('File Content: ', file);
-    createAssignment(file, taskId, userId)
+    createAssignment(file, parseInt(taskId), parseInt(userId))
       .then((assignment) => {
         return res.status(201).json(assignment);
       })
@@ -91,8 +92,9 @@ router.post('/grade/:id', (req, res, next) => {
     });
 });
 
-router.get('/avgGrade/', (req, res, next) => {
-  getAvgGrade()
+router.get('/avgGrade/:taskId', (req, res, next) => {
+  const { taskId } = req.params;
+  getAvgGrade(parseInt(taskId))
     .then((grade) => {
       return res.status(200).json(grade);
     })
@@ -103,4 +105,16 @@ router.get('/avgGrade/', (req, res, next) => {
     });
 });
 
+router.get('/gradeUser/:userId/gradeTask/:taskId', (req, res, next) => {
+  const { userId, taskId } = req.params;
+  getAssignmentGradeById(parseInt(taskId), parseInt(userId))
+    .then((assignment) => {
+      return res.status(200).json(assignment);
+    })
+    .catch((error) => {
+      return res
+        .status(500)
+        .json({ message: 'Error getting grade by task and user id: ', error });
+    });
+});
 module.exports = router;

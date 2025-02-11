@@ -94,7 +94,7 @@ const persons = [
     name: 'Walter',
     password: 'password123',
     role: 2,
-  },
+  }, //Task 3
   {
     email: 'xavier@example.com',
     name: 'Xavier',
@@ -196,6 +196,7 @@ async function main() {
       { personId: insertedPersons[3].id, taskId: insertedTasks[1].id },
       { personId: insertedPersons[1].id, taskId: insertedTasks[2].id },
       { personId: insertedPersons[14].id, taskId: insertedTasks[2].id },
+      { personId: insertedPersons[15].id, taskId: insertedTasks[2].id },
     ],
   });
 
