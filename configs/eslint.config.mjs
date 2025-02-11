@@ -16,6 +16,10 @@ export default [
       'prefer-template': 'error',
       'sort-imports': 'error',
       'no-loop-func': 'warn',
+      'semi': ['error', 'always'],
+      'no-duplicate-imports': 'error',
+      'no-unused-vars': ['error', { 'vars': 'all', 'args': 'after-used' }],
+      'no-useless-assignment': 'error'
     },
   },
 ];
