@@ -29,14 +29,14 @@ const persons = [
     name: 'Alice',
     password: 'password123',
     role: 1,
-  }, // Task 1
+  }, // Task 1, 3
   { email: 'bob@example.com', name: 'Bob', password: 'password123', role: 2 }, // Task 1
   {
     email: 'carol@example.com',
     name: 'Carol',
     password: 'password123',
     role: 2,
-  }, // Task 2, 3
+  }, // Task 2
   { email: 'dave@example.com', name: 'Dave', password: 'password123', role: 2 }, // Task 2, 3
   { email: 'eve@example.com', name: 'Eve', password: 'password123', role: 2 },
   {
@@ -88,7 +88,7 @@ const persons = [
     name: 'Victor',
     password: 'password123',
     role: 2,
-  },
+  }, // Task 3
   {
     email: 'walter@example.com',
     name: 'Walter',
