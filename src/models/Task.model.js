@@ -68,7 +68,7 @@ module.exports.createTaskAssignment = function createTaskAssignment(
         .createAuditLog({
           transactionId: `task-${taskId}`,
           tableName: 'TaskAssignment',
-          recordId: taskAssignment.id,
+          recordId: taskId,
           operation: 'CREATE_ASSIGNEE',
           oldData: null,
           newData: taskAssignment,

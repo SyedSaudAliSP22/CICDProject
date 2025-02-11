@@ -18,6 +18,7 @@ function populateStatusOptions() {
 
 // Function to populate the assignees options
 function populateAssigneesOptions() {
+  // Adjusted fetch API to sort the most available person at the top of the select option
   fetch(`${apiUrl}/persons`)
     .then((response) => response.json())
     .then((statuses) => {
@@ -61,10 +62,23 @@ function populateTasksTable() {
             if (isAssigneed) {
               alert('You are assigneed to the task');
               if (task.grade) {
-                //dont allow user to submit once it has been graded
-                alert(
-                  `Your grade is ${task.grade}. You can no longer submit files`
-                );
+                fetch(`${apiUrl}/submit/avgGrade`)
+                  .then((response) => {
+                    return response.json();
+                  })
+                  .then((res) => {
+                    const avgGrade = res._avg.grade;
+                    //dont allow user to submit once it has been graded
+                    if (task.grade >= avgGrade) {
+                      alert(
+                        `Your grade is ${task.grade}. Your grade is not lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
+                      );
+                    } else {
+                      alert(
+                        `Your grade is ${task.grade}. Your grade is lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
+                      );
+                    }
+                  });
               } else {
                 //use this to open modal and show task information
                 submitTasksModal(task.id);
@@ -195,7 +209,10 @@ function addTask(event) {
       const dependencyPromises = selectedDependencyIds.map((dependsOnTaskId) =>
         fetch(`${apiUrl}/taskDependencies/${createdTask.id}/dependency`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
           body: JSON.stringify({ dependsOnTaskId }),
         })
       );
@@ -600,7 +617,10 @@ function populateDependenciesOptions() {
 function deleteDependency(taskId, dependsOnTaskId) {
   fetch(`${apiUrl}/taskDependencies/${taskId}/dependency/${dependsOnTaskId}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
   })
     .then((response) => response.json())
     .then(() => {
@@ -612,7 +632,10 @@ function deleteDependency(taskId, dependsOnTaskId) {
 function updateDependency(dependencyId, newDependsOnTaskId) {
   fetch(`${apiUrl}/taskDependencies/${dependencyId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
     body: JSON.stringify({ newDependsOnTaskId }),
   })
     .then((response) => response.json())

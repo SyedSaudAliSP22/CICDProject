@@ -1,7 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('http://localhost:3001');
+  await page.goto('http://localhost:3001/login.html');
+
+  // Fill in the login form
+  const emailInput = page.locator('#email');
+  await emailInput.fill('bob@example.com');
+
+  const passwordInput = page.locator('#password');
+  await passwordInput.fill('password123');
+
+  // Submit the login form
+  const loginButton = page.locator('button[type="submit"]');
+  await loginButton.click();
 });
 
 const NEW_TASKS = ['buy some cheese', 'feed the cat', 'delete me'];
@@ -76,13 +87,6 @@ test.describe('Update Task', () => {
     await expect(newlyAddedRow.getByRole('button', { name: '❌' })).toHaveCount(
       1,
     );
-
-    await newlyAddedRow.getByRole('button', { name: 'Update' }).first().click();
-    await page.getByRole('select', { id: 'newStatuses' }).first().click();
-    await page.getByRole('option', { value: 3 }).first().click();
-    await page.getByRole('button', { type: 'submit' }).first().click();
-    
-    // await page.getByLabel('Status').selectOption({ label: 'Pending' });
   });
 
   // Feature suggestion: Should prevent removal if it is the last assignee

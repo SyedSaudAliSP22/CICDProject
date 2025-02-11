@@ -10,6 +10,7 @@ const {
   getAssignmentById,
   deleteAssignmentById,
   gradeAssignmentById,
+  getAvgGrade,
 } = require('../models/submitTask.model');
 
 router.post(
@@ -87,6 +88,18 @@ router.post('/grade/:id', (req, res, next) => {
       return res
         .status(500)
         .json({ message: 'Error grading assignment: ', error });
+    });
+});
+
+router.get('/avgGrade/', (req, res, next) => {
+  getAvgGrade()
+    .then((grade) => {
+      return res.status(200).json(grade);
+    })
+    .catch((error) => {
+      return res
+        .status(500)
+        .json({ message: 'Error getting average grade: ', error });
     });
 });
 

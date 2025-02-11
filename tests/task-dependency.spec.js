@@ -1,27 +1,20 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:3001');
+    await page.goto('http://localhost:3001/login.html');
+
+    // Fill in the login form
+    const emailInput = page.locator('#email');
+    await emailInput.fill('bob@example.com');
+
+    const passwordInput = page.locator('#password');
+    await passwordInput.fill('password123');
+
+    // Submit the login form
+    const loginButton = page.locator('button[type="submit"]');
+    await loginButton.click();
 });
 
-test.describe('Log Out Functionality', () => {
-    test('Login to the system to test features', async ({ page }) => {
-        await page.getByRole('button', { name: 'Logout' }).click();
-
-        // Fill in the login form
-        const emailInput = page.locator('#email');
-        await emailInput.fill('alice@example.com');
-
-        const passwordInput = page.locator('#password');
-        await passwordInput.fill('password123');
-
-        // Submit the login form
-        const loginButton = page.locator('button[type="submit"]');
-        await loginButton.click();
-
-        await page.goto('http://localhost:3001');
-    });
-});
 
 test.describe('New Task Dependencies', () => {
     test('Should allow me to add dependencies when creating a new task', async ({ page }) => {
@@ -138,5 +131,7 @@ test.describe('Delete Task dependency', () => {
 
         // Validate dependency removal
         await expect(taskWithDependencies).not.toContainText('Depends On');
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
