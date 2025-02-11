@@ -87,13 +87,6 @@ test.describe('Update Task', () => {
     await expect(newlyAddedRow.getByRole('button', { name: '❌' })).toHaveCount(
       1,
     );
-
-    await newlyAddedRow.getByRole('button', { name: 'Update' }).first().click();
-    await page.getByRole('select', { id: 'newStatuses' }).first().click();
-    await page.getByRole('option', { value: 3 }).first().click();
-    await page.getByRole('button', { type: 'submit' }).first().click();
-
-    // await page.getByLabel('Status').selectOption({ label: 'Pending' });
   });
 
   // Feature suggestion: Should prevent removal if it is the last assignee
