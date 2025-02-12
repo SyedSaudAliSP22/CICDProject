@@ -4,7 +4,7 @@ const d = new Date();
 
 let m = d.getMonth();
 let y = d.getFullYear();
-// let m = 11, y = 2012;
+// m = 11, y = 2222;
 
 let firstDay = new Date(y, m, 1).getDay(), // getting first day of month
 lastDate = new Date(y, m+1, 0).getDate() // getting last date of month
@@ -69,6 +69,7 @@ function changeMonth(value){
         for (let k = 0; k < tasksArray.length; k++) {
             if (tasksArray[k].Year === y && tasksArray[k].Month === m && tasksArray[k].Day === j) {
                 document.getElementById("td-" + i).innerHTML = "&#9733;"+j+"&#9733;"; 
+                document.getElementById("td-" + i).style.padding = "0 2.1vw 0 0";
                 document.getElementById("td-" + i).setAttribute( "onClick", `javascript:showDeets(${tasksArray[k].Id})`); 
             }
         }
@@ -100,8 +101,8 @@ function getTaskDates() {
             for (let k = 0; k < tasksArray.length; k++) {
                 if (tasksArray[k].Year === y && tasksArray[k].Month === m && tasksArray[k].Day === j) {
                     document.getElementById("td-" + i).innerHTML = "&#9733;"+j+"&#9733;"; 
+                    document.getElementById("td-" + i).style.padding = "0 2.1vw 0 0";
                     document.getElementById("td-" + i).setAttribute( "onClick", `javascript:showDeets(${tasksArray[k].Id})`);
-                    console.log(`Comparing: j=${j}, tasksArray[k].Day=${tasksArray[k].Day}`);
                 }
             }
         }
@@ -112,13 +113,24 @@ function getTaskDates() {
 
 
 function showDeets(taskId){
+    document.getElementById("taskInfo").innerHTML = `
+        <h1>Task Information</h1>
+        <p>Tasks due this date: </p>
+    `;
     if(taskId == -1){
         console.log("no tasks due on this date");
+        document.getElementById("taskInfo").innerHTML += `<p>no tasks due on this date</p>`;
     }else{
         fetch(`${apiUrl}/tasks/${taskId}`)
           .then((response) => response.json())
           .then((task) => {
-            console.log(task.name)
+            document.getElementById("taskInfo").innerHTML += `
+                <p>------------------------------------</p>
+                <p>${task.name}</p>
+                <p>Created on: ${task.dateCreated.split("T")[0]}</p>
+                <p>Due on: ${task.dueAt.split("T")[0]}</p>
+                <button>Send me an email reminder</button>
+            `;
           })
           .catch((error) => console.error('Error fetching tasks:', error));
     }
