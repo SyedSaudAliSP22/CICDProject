@@ -18,7 +18,7 @@ router.post('/:taskId/dependency', verifyToken, (req, res, next) => {
         .then((dependency) => res.status(201).json(dependency))
         .catch((error) => {
             console.error('Error creating dependency:', error);
-            res.status(500).json({ error: 'Internal server error.' });
+            res.status(400).json({ error: error.message });
         });
 });
 
@@ -43,7 +43,7 @@ router.put('/:dependencyId', verifyToken, (req, res, next) => {
         .then((updatedDependency) => res.status(200).json(updatedDependency))
         .catch((error) => {
             console.error('Error updating dependency:', error);
-            res.status(500).json({ error: 'Internal server error.' });
+            res.status(400).json({ error: error.message });
         });
 });
 
