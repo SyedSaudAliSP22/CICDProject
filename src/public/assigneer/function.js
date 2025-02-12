@@ -38,7 +38,7 @@ function populateSubmissions() {
             );
             //if user input is valid
             if (parseInt(grade) >= 1 && parseInt(grade) <= 10) {
-              fetch(`${apiUrl}/submit/grade/${assignmentSubmission.taskId}`, {
+              fetch(`${apiUrl}/submit/grade/${assignmentSubmission.id}`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -46,6 +46,7 @@ function populateSubmissions() {
                 },
                 body: JSON.stringify({ grade: grade }),
               });
+              alert('Grade Submitted');
               break;
             } //if user wants to exit
             else if (!grade) {
