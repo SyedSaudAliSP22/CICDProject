@@ -61,28 +61,45 @@ function populateTasksTable() {
             });
             if (isAssigneed) {
               alert('You are assigneed to the task');
-              if (task.grade) {
-                fetch(`${apiUrl}/submit/avgGrade`)
-                  .then((response) => {
-                    return response.json();
-                  })
-                  .then((res) => {
-                    const avgGrade = res._avg.grade;
-                    //dont allow user to submit once it has been graded
-                    if (task.grade >= avgGrade) {
-                      alert(
-                        `Your grade is ${task.grade}. Your grade is not lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
-                      );
-                    } else {
-                      alert(
-                        `Your grade is ${task.grade}. Your grade is lower than the average grade of ${avgGrade} for all graded assignemts. You can no longer submit files.`
-                      );
-                    }
-                  });
-              } else {
-                //use this to open modal and show task information
-                submitTasksModal(task.id);
-              }
+              //fetch grades
+              fetch(
+                `${apiUrl}/submit/gradeUser/${localStorage.getItem(
+                  'member_id'
+                )}/gradeTask/${task.id}`
+              )
+                .then((response) => {
+                  return response.json();
+                })
+                .then((grade) => {
+                  if (grade && grade.grade) {
+                    fetch(`${apiUrl}/submit/avgGrade/${task.id}`)
+                      .then((response) => {
+                        return response.json();
+                      })
+                      .then((avgGrade) => {
+                        if (grade.grade >= avgGrade._avg.grade) {
+                          alert(
+                            `Your grade is ${
+                              grade.grade
+                            }. Your grade is not lower than the average grade of ${parseFloat(
+                              avgGrade._avg.grade.toFixed(3)
+                            )} for this specific assignment. You can no longer submit files.`
+                          );
+                        } else {
+                          alert(
+                            `Your grade is ${
+                              grade.grade
+                            }. Your grade is lower than the average grade of ${parseFloat(
+                              avgGrade._avg.grade.toFixed(3)
+                            )} for this specific assignment. You can no longer submit files.`
+                          );
+                        }
+                      });
+                  } else {
+                    //use this to open modal and show task information
+                    submitTasksModal(task.id);
+                  }
+                });
             } else {
               alert('You are not assigneed to the task');
             }

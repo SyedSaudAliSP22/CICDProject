@@ -32,9 +32,6 @@ model Task {
   dueAt      DateTime?
   //new field for tasks that submit file
   Assignment Assignment[]
-
-  //new field to save grade 
-  grade Int?
 }
 
 model Status {
@@ -143,9 +140,9 @@ model Comment {
   createdAt      DateTime      @default(now())
   votes          CommentVote[]
 
-  parentId       Int?
-  parent         Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies        Comment[]     @relation("CommentReplies")
+  parentId Int?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
 
   task            Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
   person          Person @relation(fields: [personId], references: [id], onDelete: Cascade)
@@ -187,6 +184,7 @@ model Assignment {
   fileData    Bytes
   taskId      Int
   userId      Int
+  grade       Int?
   //add relation to task
   task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
   //add relation to person
