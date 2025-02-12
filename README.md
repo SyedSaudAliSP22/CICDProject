@@ -22,13 +22,12 @@ Starter project for ST0526 CICD
 
 # Instructions
 
-Open the page, `http://localhost:3000`
+Open the page, `https://ay2425s2-project-class-2b03-group-oz0p.onrender.com/login.html`
 
 1. click the logout button
 2. login using:
-   - email: alice@example.com
+   - email: bob@example.com
    - password: password123
-3. go back to page, `http://localhost:3000`
 
 This is to ensure that:
    - Audit log is able to log the user's ID for each activity
