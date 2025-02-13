@@ -79,14 +79,16 @@ function populateTasksTable() {
                       .then((avgGrade) => {
                         if (grade.grade >= avgGrade._avg.grade) {
                           alert(
-                            `Your grade is ${grade.grade
+                            `Your grade is ${
+                              grade.grade
                             }. Your grade is not lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
                           );
                         } else {
                           alert(
-                            `Your grade is ${grade.grade
+                            `Your grade is ${
+                              grade.grade
                             }. Your grade is lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
@@ -309,15 +311,14 @@ function updateTask(id, name, statusId, assigneeId, addDependsOnTaskId) {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({ dependsOnTaskId: addDependsOnTaskId }),
-        })
-          .then((response) => {
-            if (!response.ok) {
-              return response.json().then((data) => {
-                throw new Error(data.error || 'Failed to add dependency');
-              });
-            }
-            return response.json();
-          });
+        }).then((response) => {
+          if (!response.ok) {
+            return response.json().then((data) => {
+              throw new Error(data.error || 'Failed to add dependency');
+            });
+          }
+          return response.json();
+        });
       }
     })
     .then(() => {
@@ -328,7 +329,6 @@ function updateTask(id, name, statusId, assigneeId, addDependsOnTaskId) {
       alert(error.message); // Show the first error encountered
     });
 }
-
 
 //flag to know which filter was selected
 let statusFlag = false;
@@ -448,7 +448,7 @@ function listenerEvent() {
   }
 }
 
-function statusSelected() {
+window.statusSelected = function statusSelected() {
   statusFlag = true;
   document.getElementById('myDropdown').classList.toggle('show');
   const formFilter = document.getElementById('Filter');
@@ -473,10 +473,10 @@ function statusSelected() {
       'OverDue',
     ];
     for (let i = 0; i < statusList.length; i++) {
-      let option = document.createElement('option');
+      const option = document.createElement('option');
       // value of each options is based on the array value
       option.setAttribute('value', i + 1);
-      let output = document.createTextNode(statusList[i].toUpperCase());
+      const output = document.createTextNode(statusList[i].toUpperCase());
       option.appendChild(output);
       selectStatusFilter.appendChild(option);
     }
@@ -512,9 +512,9 @@ function statusSelected() {
     formFilter.append(brElement);
     listenerEvent();
   }
-}
+};
 
-function assigneesSelected() {
+window.assigneesSelected = function assigneesSelected() {
   assigneeFlag = true;
   document.getElementById('myDropdown').classList.toggle('show');
   const formFilter = document.getElementById('Filter');
@@ -564,9 +564,9 @@ function assigneesSelected() {
     formFilter.append(brElement);
     listenerEvent();
   }
-}
+};
 
-function createdDateSelected() {
+window.createdDateSelected = function createdDateSelected() {
   dateFlag = true;
   document.getElementById('myDropdown').classList.toggle('show');
   const formFilter = document.getElementById('Filter');
@@ -634,7 +634,7 @@ function createdDateSelected() {
     formFilter.append(brEndElement);
     listenerEvent();
   }
-}
+};
 
 // Populate the dependencies dropdown with all tasks
 function populateDependenciesOptions() {
@@ -800,14 +800,16 @@ function openUpdateTaskModal(currentTaskId) {
         currentTask?.dependencies.map((dep) => dep.dependsOnTaskId) || [];
 
       // Add an empty first option
-      const emptyOption = document.createElement("option");
-      emptyOption.value = "";
-      emptyOption.textContent = "-- Select a Dependency --";
+      const emptyOption = document.createElement('option');
+      emptyOption.value = '';
+      emptyOption.textContent = '-- Select a Dependency --';
       depDropdown.appendChild(emptyOption);
 
       // Filter out the current task and its existing dependencies
       tasks
-        .filter((t) => !existingDependencyIds.includes(t.id) && t.id !== currentTaskId)
+        .filter(
+          (t) => !existingDependencyIds.includes(t.id) && t.id !== currentTaskId
+        )
         .forEach((task) => {
           // Populate the other options
           const option = document.createElement('option');
@@ -837,9 +839,16 @@ function openUpdateTaskModal(currentTaskId) {
     const newName = document.getElementById('newTaskName').value;
     const newStatuses = document.getElementById('newStatuses').value;
     const newAssignees = document.getElementById('newAssignees').value;
-    const addDependsOnTaskId = document.getElementById('addDependsOnTaskId').value;
+    const addDependsOnTaskId =
+      document.getElementById('addDependsOnTaskId').value;
 
-    updateTask(currentTaskId, newName, newStatuses, newAssignees, addDependsOnTaskId);
+    updateTask(
+      currentTaskId,
+      newName,
+      newStatuses,
+      newAssignees,
+      addDependsOnTaskId
+    );
     modal.style.display = 'none';
   };
 }
