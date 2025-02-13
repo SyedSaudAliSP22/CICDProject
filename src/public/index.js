@@ -854,7 +854,7 @@ function submitTasksModal(taskId) {
     .then((response) => response.json())
     .then((task) => {
       dueDate.textContent =
-        'Due Date: ' + new Date(task.dueAt).toLocaleString();
+        `Due Date: ${new Date(task.dueAt).toLocaleString()}`;
     });
 
   // Close modal when clicking on the close button

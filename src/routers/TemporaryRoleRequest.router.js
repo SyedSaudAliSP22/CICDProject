@@ -30,6 +30,7 @@ router.get('/', verifyIsAdmin, (req, res) => {
 });
 
 router.post('/', (req, res) => {
+    // eslint-disable-next-line camelcase
     const { member_id, username, role } = res.locals;
     const { requestedRole, reason } = req.body;
 
@@ -77,6 +78,7 @@ router.post('/', (req, res) => {
 router.put('/:id/review', verifyIsAdmin, (req, res) => {
     const { id } = req.params;
     const { username, email, status, adminResponse } = req.body;
+    // eslint-disable-next-line camelcase
     const { member_id } = res.locals;
 
     let emailContent = `

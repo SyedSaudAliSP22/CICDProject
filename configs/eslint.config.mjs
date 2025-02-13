@@ -3,7 +3,7 @@ import pluginJs from '@eslint/js';
 
 export default [
   { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs' } },
-  { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  { languageOptions: { globals: { ...globals.browser, ...globals.node, d3: 'readonly' } } },
   pluginJs.configs.recommended,
   {
     rules: {
