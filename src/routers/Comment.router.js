@@ -13,7 +13,7 @@ const {
 } = require('../models/Comment.model');
 
 // Create a new comment
-router.post('/', verifyToken, (req, res, next) => {
+router.post('/', verifyToken, (req, res) => {
   const { taskId, personId, message } = req.body;
   const actualPersonId = parseInt(res.locals.member_id);
 
@@ -43,19 +43,19 @@ router.post('/', verifyToken, (req, res, next) => {
 });
 
 // Create a reply comment
-router.post('/:commentId/reply', verifyToken, (req, res, next) => {
-  const { commentId } = req.params
-  const { taskId, message, personId } = req.body
-  const actualPersonId = parseInt(res.locals.member_id)
+router.post('/:commentId/reply', verifyToken, (req, res) => {
+  const { commentId } = req.params;
+  const { taskId, message, personId } = req.body;
+  const actualPersonId = parseInt(res.locals.member_id);
 
   if (!actualPersonId) {
-    return res.status(401).json({ error: 'User authentication required.' })
+    return res.status(401).json({ error: 'User authentication required.' });
   }
 
   if (!commentId || !taskId || !personId || !message) {
     return res.status(400).json({
       error: 'Invalid values provided: commentId, taskId, personId, or message'
-    })
+    });
   }
 
   createReply(parseInt(taskId), message, parseInt(personId), actualPersonId, parseInt(commentId))
@@ -63,20 +63,20 @@ router.post('/:commentId/reply', verifyToken, (req, res, next) => {
       res.status(201).json({
         message: 'Reply added successfully',
         comment: comment
-      })
+      });
     })
     .catch(err => {
-      console.error('Error adding reply:', err)
+      console.error('Error adding reply:', err);
       res.status(500).json({
         error: 'An error occurred while adding the reply.'
-      })
-    })
-})
+      });
+    });
+});
 
 
 
 // Retrieve comments by taskId
-router.get('/:taskId', (req, res, next) => {
+router.get('/:taskId', (req, res) => {
   const { taskId } = req.params;
 
   if (!taskId) {
@@ -105,7 +105,7 @@ router.get('/:taskId', (req, res, next) => {
 });
 
 // Update a comment
-router.put('/:id', verifyToken, (req, res, next) => {
+router.put('/:id', verifyToken, (req, res) => {
   const { id } = req.params;
   const { message } = req.body;
 
@@ -131,11 +131,11 @@ router.put('/:id', verifyToken, (req, res, next) => {
 });
 
 // Delete a comment
-router.delete('/:id', verifyToken, (req, res, next) => {
+router.delete('/:id', verifyToken, (req, res) => {
   const { id } = req.params;
 
   deleteComment(parseInt(id))
-    .then((deleted) => {
+    .then(() => {
       res.status(204).send();
     })
     .catch((err) => {
