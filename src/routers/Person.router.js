@@ -20,7 +20,7 @@ router.post('/login', (req, res, next) => {
   }
 
   retrieveByUsername(email)
-    .then(function (person) {
+    .then((person) => {
       if (!person) {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
@@ -42,7 +42,7 @@ router.post('/login', (req, res, next) => {
       }
       next();
     })
-    .catch(function (error) {
+    .catch((error) => {
       return res.status(500).json({ message: error.message });
     });
 }, comparePassword, generateToken, sendToken);

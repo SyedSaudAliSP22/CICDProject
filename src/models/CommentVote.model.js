@@ -5,6 +5,7 @@ const prisma = require('./prismaClient');
 module.exports.addVote = function addVote(commentId, personId, voteType) {
   return prisma.commentVote.upsert({
     where: {
+      // eslint-disable-next-line camelcase
       commentId_personId: {
         commentId: commentId,
         personId: personId,
@@ -34,6 +35,7 @@ module.exports.getVotesForComment = function getVotesForComment(commentId, perso
     // Get user's vote if user has voted for each comment so that the respective icon can be filled when the comments are displayed to the user
     prisma.commentVote.findUnique({
       where: {
+        // eslint-disable-next-line camelcase
         commentId_personId: {
           commentId,
           personId,
@@ -47,6 +49,7 @@ module.exports.getVotesForComment = function getVotesForComment(commentId, perso
 module.exports.removeVote = function removeVote(commentId, personId) {
   return prisma.commentVote.delete({
     where: {
+      // eslint-disable-next-line camelcase
       commentId_personId: {
         commentId,
         personId,

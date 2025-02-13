@@ -104,19 +104,19 @@ router.delete('/:id', verifyToken, (req, res, next) => {
 
 router.delete('/:taskId/assignee/:personId', verifyToken, (req, res, next) => {
   const { taskId, personId } = req.params;
-  changedBy = res.locals.member_id;
+  const changedBy = res.locals.member_id;
   deleteTaskAssignment(+taskId, +personId, changedBy)
     .then((taskAssignment) => res.status(200).json(taskAssignment))
     .catch(next);
 });
 
 //Advanced Filter
-router.get('/filters/:data', (req, res, next) => {
+router.get('/filters/:data', (req, res) => {
   //parse the values in JSON to be sent to the model
   const data = JSON.parse(req.params.data);
   //change parameter value
   return filterTasks(data)
-    .then(function (tasks) {
+    .then((tasks) => {
       return res.json({ tasks });
     })
     .catch((error) => {

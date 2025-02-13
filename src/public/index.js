@@ -79,16 +79,14 @@ function populateTasksTable() {
                       .then((avgGrade) => {
                         if (grade.grade >= avgGrade._avg.grade) {
                           alert(
-                            `Your grade is ${
-                              grade.grade
+                            `Your grade is ${grade.grade
                             }. Your grade is not lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
                           );
                         } else {
                           alert(
-                            `Your grade is ${
-                              grade.grade
+                            `Your grade is ${grade.grade
                             }. Your grade is lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
@@ -387,7 +385,7 @@ function fetchTasksByFilter(data) {
         const dependencyList = row.querySelector('.task-dependencies');
         dependencyList.innerHTML = ''; //clear existing items
         if (taskItem.dependencies.length > 0) {
-          taskItem.dependencies.forEach(function (dependency) {
+          taskItem.dependencies.forEach((dependency) => {
             const dependencyItem = document.createElement('li');
             dependencyItem.textContent = dependency.dependsOnTask.name; // show name of dependency task
             dependencyItem.appendChild(dependencyList);
