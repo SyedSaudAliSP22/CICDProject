@@ -134,6 +134,20 @@ model CommentVote {
   @@unique([commentId, personId])
 }
 
+model CommentAttachment {
+  id          Int      @id @default(autoincrement())
+  commentId   Int
+  fileUrl     String
+  fileType    String   
+  fileName    String
+  fileHash    String   
+  
+  comment Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+  @@index([fileHash]) 
+}
+
 model Comment {
   id             Int           @id @default(autoincrement())
   taskId         Int
@@ -141,6 +155,7 @@ model Comment {
   actualPersonId Int // Will store the actual personId of the comment creator
   message        String
   createdAt      DateTime      @default(now())
+  commentAttachment CommentAttachment[]
   votes          CommentVote[]
 
   parentId       Int?

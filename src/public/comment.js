@@ -73,14 +73,18 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
     const isAnonymous = document.getElementById('anonymous').checked;
     const message = document.getElementById('commentMsg').value;
     const personId = isAnonymous ? 21 : localStorage.getItem('member_id');
+    const fileInput = document.getElementById('fileUploads')
+    const attachFileBtn = document.getElementById('attachFileBtn')
+    const files = [...fileInput.files]
 
     const confirmMessage = isAnonymous
       ? 'You are about to post this comment anonymously. This cannot be changed later unless you delete the comment. Do you want to proceed?'
       : 'You are about to post this comment with your username. This cannot be changed later unless you delete the comment. Do you want to proceed?';
 
     if (confirm(confirmMessage)) {
-      await addComment(taskId, personId, message);
+      await addComment(taskId, personId, message, files);
       document.getElementById('commentMsg').value = '';
+      fileInput.value = '';
     }
   };
 
@@ -230,6 +234,59 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
     // Content section
     const contentDiv = document.createElement('div');
     contentDiv.classList.add('comment-content');
+    
+    if (comment.commentAttachment && comment.commentAttachment.length > 0) {
+    const attachmentPreviewBtn = document.createElement('button');
+    attachmentPreviewBtn.classList.add('view-attachments-btn');
+    attachmentPreviewBtn.innerHTML = `<i class="bi bi-images"></i> View Attachments (${comment.commentAttachment.length})`;
+    
+    const attachmentsDiv = document.createElement('div');
+    attachmentsDiv.classList.add('attachments-container');
+    attachmentsDiv.style.display = 'none';
+
+    comment.commentAttachment.forEach(attachment => {
+      const thumbnail = document.createElement('div');
+      thumbnail.classList.add('attachment-thumbnail');
+      
+      if (attachment.fileType.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = attachment.fileUrl;
+        img.alt = attachment.fileName;
+        thumbnail.appendChild(img);
+        
+        const fileName = document.createElement('span');
+        fileName.classList.add('file-name');
+        fileName.textContent = attachment.fileName;
+        thumbnail.appendChild(fileName);
+        
+        thumbnail.onclick = () => showLargeImage(attachment.fileUrl, attachment.fileName);
+      } else if (attachment.fileType.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.src = attachment.fileUrl;
+        video.controls = true;
+        thumbnail.appendChild(video);
+        
+        const fileName = document.createElement('span');
+        fileName.classList.add('file-name');
+        fileName.textContent = attachment.fileName;
+        thumbnail.appendChild(fileName);
+      }
+
+      attachmentsDiv.appendChild(thumbnail);
+    });
+
+    attachmentPreviewBtn.onclick = () => {
+      const isHidden = attachmentsDiv.style.display === 'none';
+      attachmentsDiv.style.display = isHidden ? 'flex' : 'none';
+      attachmentPreviewBtn.innerHTML = isHidden ? 
+        `<i class="bi bi-images"></i> Hide Attachments (${comment.commentAttachment.length})` : 
+        `<i class="bi bi-images"></i> View Attachments (${comment.commentAttachment.length})`;
+    };
+
+    contentDiv.appendChild(attachmentPreviewBtn);
+    contentDiv.appendChild(attachmentsDiv);
+  }
+
     const commentText = document.createElement('p');
     commentText.textContent = comment.message;
     contentDiv.appendChild(commentText);
@@ -432,6 +489,29 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
 
     commentsList.appendChild(commentDiv);
   }
+  
+  function showLargeImage(url, fileName) {
+  const overlay = document.createElement('div');
+  overlay.classList.add('image-overlay');
+  
+  overlay.innerHTML = `
+    <div class="large-image-container">
+      <div class="image-header">
+        <span class="image-filename">${fileName}</span>
+        <span class="close-overlay">&times;</span>
+      </div>
+      <img src="${url}" alt="${fileName}">
+    </div>
+  `;
+  
+  overlay.onclick = (e) => {
+    if (e.target === overlay || e.target.classList.contains('close-overlay')) {
+      overlay.remove();
+    }
+  };
+  
+  document.body.appendChild(overlay);
+}
 
   // Function to display the reply form with the text area for user to type the reply message in the reply input field
   function showReplyForm(parentCommentId) {
@@ -587,8 +667,8 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
     }
   });
 
-  // Function to add a comment
-  async function addComment(taskId, personId, message) {
+    // Function to add a comment
+  async function addComment(taskId, personId, message, files) {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -597,18 +677,70 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
         return;
       }
 
+      const invalidFiles = files.filter(file => {
+      if (file.type === 'video/mp4') {
+        return file.size > 100 * 1024 * 1024; // 100MB for videos
+      }
+      return file.size > 10 * 1024 * 1024; // 10MB for images
+    });
+
+    if (invalidFiles.length > 0) {
+      alert('File size exceeded! Images and videos must be under 10MB and 100MB respectively.');
+      return;
+    }
+
+      const formData = new FormData();
+      formData.append('taskId', taskId);
+      formData.append('personId', personId);
+      formData.append('message', message);
+      formData.append('reuseExistingFiles', 'false');
+      files.forEach(file => {
+        formData.append('files', file);
+      });
+
       const response = await fetch(`${apiUrl}/comments`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          taskId: parseInt(taskId),
-          personId: parseInt(personId),
-          message: message,
-        }),
+        body: formData,
       });
+
+      if (response.status === 413) {
+      alert('File size exceeded! Images and videos must be under 10MB and 100MB respectively.');
+      return;
+      }
+
+      if (response.status === 409) {
+        const data = await response.json();
+         const reuse = confirm(
+           `The following files have already been uploaded:\n${data.duplicates.map(d => d.fileName).join('\n')}\n\nDo you want to reuse the existing files?`
+        );
+         if (reuse) {
+          const newFormData = new FormData();
+          newFormData.append('taskId', taskId);
+          newFormData.append('personId', personId);
+          newFormData.append('message', message);
+          newFormData.append('reuseExistingFiles', 'true');
+          files.forEach(file => {
+            newFormData.append('files', file);
+          });
+          
+          const reuseResponse = await fetch(`${apiUrl}/comments`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: newFormData,
+          });
+          
+          if (reuseResponse.ok) {
+            const comment = await reuseResponse.json();
+            await cmtsFetchType(parseInt(taskId));
+          }
+        }
+        return;
+      }
 
       if (response.ok) {
         const comment = await response.json();
@@ -622,6 +754,7 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
       }
     } catch (error) {
       console.error('Error adding comment:', error);
+      alert(error.message || 'An error occured trying to add a new comment:');
     }
   }
 
@@ -756,51 +889,60 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
   }
 
   const attachFileBtn = document.getElementById('attachFileBtn');
-  const uploadFileInput = document.getElementById('uploadFile');
+  const fileUploadsInput = document.getElementById('fileUploads');
   // const attachLinkBtn = document.getElementById('attachLinkBtn');
   // const attachmentLinkInput = document.getElementById('attachmentLink');
 
   attachFileBtn.addEventListener('click', () => {
-    uploadFileInput.click();
+    fileUploadsInput.click();
+  });
+  fileUploadsInput.addEventListener('change', (event) => {
+    const files = event.target.files;
+    if (files.length > 0) {
+      const fileNames = Array.from(files).map(file => file.name).join(', ');
+      attachFileBtn.title = `Attached files:\n${fileNames}`; // Set tooltip with file names on new lines
+    } else {
+      attachFileBtn.title = 'Attach a file to comment.'; // Reset to default tooltip
+    }
   });
 
-  // Show modal when "Link" button is clicked
-attachLinkBtn.addEventListener('click', function () {
-  linkModal.style.display = 'block'
-})
+//   // Show modal when "Link" button is clicked
+// attachLinkBtn.addEventListener('click', function () {
+//   linkModal.style.display = 'block'
+// })
 
-// Handle form submission
-linkForm.addEventListener('submit', function (e) {
-  e.preventDefault()
-  const displayText = document.getElementById('linkDisplayText').value
-  const url = document.getElementById('linkUrl').value
+// // Handle form submission
+// linkForm.addEventListener('submit', function (e) {
+//   e.preventDefault()
+//   const displayText = document.getElementById('linkDisplayText').value
+//   const url = document.getElementById('linkUrl').value
 
-  // Update the hidden attachment link input
-  attachmentLinkInput.value = url
-  attachmentLinkInput.style.display = 'block'
+//   // Update the hidden attachment link input
+//   attachmentLinkInput.value = url
+//   attachmentLinkInput.style.display = 'block'
 
-  // Clear and close modal
-  linkForm.reset()
-  linkModal.style.display = 'none'
-})
+//   // Clear and close modal
+//   linkForm.reset()
+//   linkModal.style.display = 'none'
+// })
 
-// Close modal when Cancel is clicked
-linkCancelBtn.addEventListener('click', function () {
-  linkForm.reset()
-  linkModal.style.display = 'none'
-})
+// // Close modal when Cancel is clicked
+// linkCancelBtn.addEventListener('click', function () {
+//   linkForm.reset()
+//   linkModal.style.display = 'none'
+// })
 
-// Close modal when clicking outside
-window.addEventListener('click', function (e) {
-  if (e.target === linkModal) {
-    linkForm.reset()
-    linkModal.style.display = 'none'
-  }
-})
+// // Close modal when clicking outside
+// window.addEventListener('click', function (e) {
+//   if (e.target === linkModal) {
+//     linkForm.reset()
+//     linkModal.style.display = 'none'
+//   }
+// })
 
-  attachLinkBtn.addEventListener('click', () => {
-    attachmentLinkInput.style.display = attachmentLinkInput.style.display === 'none' ? 'block' : 'none';
-  });
+//   attachLinkBtn.addEventListener('click', () => {
+//     attachmentLinkInput.style.display = attachmentLinkInput.style.display === 'none' ? 'block' : 'none';
+//   });
 
   // Close the modal if clicked outside of it
   window.onclick = (event) => {
