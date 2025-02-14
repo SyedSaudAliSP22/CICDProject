@@ -1,103 +1,108 @@
 <!DOCTYPE html>
 <html>
+  <head>
+    <title>Project Management</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="filterBtn.css" />
+    <link rel="stylesheet" href="index.css" />
+  </head>
 
-<head>
-  <title>Project Management</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="filterBtn.css" />
-  <link rel="stylesheet" href="index.css" />
-</head>
+  <body>
+    <h1 id="pmh1">Project Management</h1>
 
-<body>
-  <h1 id="pmh1">Project Management</h1>
+    <!-- Form to add new task -->
+    <form id="taskForm">
+      <p>
+        <label for="taskName">Task Name:</label>
+        <input type="text" id="taskName" name="taskName" required />
+      </p>
+      <p>
+        <label for="taskStatus">Status:</label>
+        <select id="taskStatus" name="taskStatus" required></select>
+      </p>
+      <p>
+        <label for="assignees">Assign To:</label>
+        <select id="assignees" name="assignees" multiple required></select>
+      </p>
+      <p>
+        <label for="dependencies">Dependencies:</label>
+        <select id="dependencies" name="dependencies" multiple></select>
+      </p>
+      <button type="submit" class="prettify">Add Task</button>
+    </form>
 
-  <!-- Form to add new task -->
-  <form id="taskForm">
-    <p>
-      <label for="taskName">Task Name:</label>
-      <input type="text" id="taskName" name="taskName" required />
-    </p>
-    <p>
-      <label for="taskStatus">Status:</label>
-      <select id="taskStatus" name="taskStatus" required></select>
-    </p>
-    <p>
-      <label for="assignees">Assign To:</label>
-      <select id="assignees" name="assignees" multiple required></select>
-    </p>
-    <p>
-      <label for="dependencies">Dependencies:</label>
-      <select id="dependencies" name="dependencies" multiple></select>
-    </p>
-    <button type="submit" class="prettify">Add Task</button>
-  </form>
-
-  <h2>All Tasks</h2>
-  <!-- Ali's Feature: Filtering Menu -->
-  <div class="dropdown">
-    <button onclick="dropIt('myDropdown')" class="dropBtn">
-      Filter Tasks
-    </button>
-    <div id="myDropdown" class="dropdown-content">
-      <a onclick="statusSelected()" id="statusOption">Status</a>
-      <a onclick="assigneesSelected()" id="assigneeOption">Assignees</a>
-      <a onclick="createdDateSelected()" id="dateOption">Created Date</a>
+    <h2>All Tasks</h2>
+    <!-- Ali's Feature: Filtering Menu -->
+    <div class="dropdown">
+      <button onclick="dropIt('myDropdown')" class="dropBtn">
+        Filter Tasks
+      </button>
+      <div id="myDropdown" class="dropdown-content">
+        <a onclick="statusSelected()" id="statusOption">Status</a>
+        <a onclick="assigneesSelected()" id="assigneeOption">Assignees</a>
+        <a onclick="createdDateSelected()" id="dateOption">Created Date</a>
+      </div>
     </div>
-  </div>
 
-  <form id="Filter">
-    <!-- Filter Fields will be displayed here -->
-  </form>
+    <form id="Filter">
+      <!-- Filter Fields will be displayed here -->
+    </form>
 
-  <!-- Table to view all tasks -->
-  <table>
-    <thead>
+    <!-- Table to view all tasks -->
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Assignees</th>
+          <th>Dependencies</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tasksTableBody">
+        <!-- Rows will be populated by JavaScript -->
+      </tbody>
+    </table>
+
+    <!-- Template for task row -->
+    <template id="taskRowTemplate">
       <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Status</th>
-        <th>Assignees</th>
-        <th>Dependencies</th>
-        <th>Actions</th>
+        <td class="task-id"></td>
+        <td class="task-name"></td>
+        <td class="task-status"></td>
+        <td>
+          <ul class="task-assignees"></ul>
+        </td>
+        <td>
+          <ul class="task-dependencies"></ul>
+        </td>
+        <td>
+          <button class="delete-button">Delete</button>
+          <button class="update-button">Update</button>
+          <button id="viewCmtsBtn" class="view-comments-button prettify">
+            View Comments
+          </button>
+          <button id="submit-button" class="submit-button prettify">
+            Submit
+          </button>
+        </td>
       </tr>
-    </thead>
-    <tbody id="tasksTableBody">
-      <!-- Rows will be populated by JavaScript -->
-    </tbody>
-  </table>
+    </template>
 
-  <!-- Template for task row -->
-  <template id="taskRowTemplate">
-    <tr>
-      <td class="task-id"></td>
-      <td class="task-name"></td>
-      <td class="task-status"></td>
-      <td>
-        <ul class="task-assignees"></ul>
-      </td>
-      <td>
-        <ul class="task-dependencies"></ul>
-      </td>
-      <td>
-        <button class="delete-button">Delete</button>
-        <button class="update-button">Update</button>
-        <button id="viewCmtsBtn" class="view-comments-button prettify">
-          View Comments
-        </button>
-        <button id="submit-button" class="submit-button prettify">
-          Submit
-        </button>
-      </td>
-    </tr>
-  </template>
-
-  <template id="assigneeLiTemplate">
-    <li>
-      <span class="assigneeName"></span>
-      <button class="unassignButton">❌</button>
-    </li>
-  </template>
+    <template id="assigneeLiTemplate">
+      <li>
+        <span class="assigneeName"></span>
+        <button class="unassignButton">❌</button>
+      </li>
+    </template>
 
     <!-- Modal for viewing and managing comments -->
     <div id="commentsModal" class="modal">
@@ -127,17 +132,28 @@
               placeholder="Enter a message..."
               required
             />
-          <button type="button" id="attachFileBtn" class="attach-btn" title="Attach a file to comment.">
-            <i class="bi bi-paperclip"></i> Attach file
-          </button>
-          <input type="file" id="fileUploads" accept="image/*, video/*" multiple style="display: none;" />
-          
-          <!-- <button type="button" id="attachLinkBtn" class="attach-btn" title="Attach a link to comment.">
+            <button
+              type="button"
+              id="attachFileBtn"
+              class="attach-btn"
+              title="Attach a file to comment."
+            >
+              <i class="bi bi-paperclip"></i> Attach file
+            </button>
+            <input
+              type="file"
+              id="fileUploads"
+              accept="image/*, video/*"
+              multiple
+              style="display: none"
+            />
+
+            <!-- <button type="button" id="attachLinkBtn" class="attach-btn" title="Attach a link to comment.">
             <i class="bi bi-link"></i> Link
           </button> -->
-          <!-- <input type="text" id="attachmentLink" placeholder="Enter a link.." style="display: none;" /> -->
-          <!-- Link Insert Modal -->
-          <!-- <div id="linkInsertModal" class="modal">
+            <!-- <input type="text" id="attachmentLink" placeholder="Enter a link.." style="display: none;" /> -->
+            <!-- Link Insert Modal -->
+            <!-- <div id="linkInsertModal" class="modal">
             <div class="link-modal-content">
               <h2>Insert link</h2>
               <form id="linkInsertForm">
@@ -174,78 +190,88 @@
       </div>
     </div>
 
-  <!-- Modal for displaying Tasks to update dependency -->
-  <div id="updateDependencyModal" class="modal">
-    <div class="modal-content">
-      <span class="close-dependency">&times;</span>
-      <h2>Update Dependency</h2>
-      <form id="updateDependencyForm">
-        <label for="newDependsOnTaskId">New Dependency:</label>
-        <select id="newDependsOnTaskId" required>
-          <!-- Tasks will be displayed here -->
-        </select>
-        <button type="submit">Update</button>
-      </form>
+    <!-- Modal for displaying Tasks to update dependency -->
+    <div id="updateDependencyModal" class="modal">
+      <div class="modal-content">
+        <span class="close-dependency">&times;</span>
+        <h2>Update Dependency</h2>
+        <form id="updateDependencyForm">
+          <label for="newDependsOnTaskId">New Dependency:</label>
+          <select id="newDependsOnTaskId" required>
+            <!-- Tasks will be displayed here -->
+          </select>
+          <button type="submit">Update</button>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <!-- Modal for displaying update task -->
-  <div id="updateTaskModal" class="modal">
-    <div class="modal-content">
-      <span class="close-task">&times;</span>
-      <h2>Update Task</h2>
-      <form id="updateTaskForm">
-        <label for="newTaskName">Name:</label><br />
-        <input type="text" id="newTaskName" name="newTaskName" value="" /><br />
+    <!-- Modal for displaying update task -->
+    <div id="updateTaskModal" class="modal">
+      <div class="modal-content">
+        <span class="close-task">&times;</span>
+        <h2>Update Task</h2>
+        <form id="updateTaskForm">
+          <label for="newTaskName">Name:</label><br />
+          <input
+            type="text"
+            id="newTaskName"
+            name="newTaskName"
+            value=""
+          /><br />
 
-        <label for="newStatuses">New State:</label>
-        <select id="newStatuses" required>
-          <!-- Status will be displayed here -->
-        </select>
+          <label for="newStatuses">New State:</label>
+          <select id="newStatuses" required>
+            <!-- Status will be displayed here -->
+          </select>
 
-        <label for="newAssignees">Add Assignees:</label>
-        <select id="newAssignees" required>
-          <!-- Assignees will be displayed here -->
-        </select>
+          <label for="newAssignees">Add Assignees:</label>
+          <select id="newAssignees" required>
+            <!-- Assignees will be displayed here -->
+          </select>
 
-        <label for="addDependsOnTaskId">Add Dependency:</label>
-        <select id="addDependsOnTaskId">
-          <!-- Tasks for new Dependency will be displayed here -->
-        </select>
-        <button type="submit">Update</button>
-      </form>
+          <label for="addDependsOnTaskId">Add Dependency:</label>
+          <select id="addDependsOnTaskId">
+            <!-- Tasks for new Dependency will be displayed here -->
+          </select>
+          <button type="submit">Update</button>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <!-- Modal for submitting tasks -->
-  <div id="submitTaskModal" class="modal">
-    <div class="modal-content">
-      <span class="close-submit">&times;</span>
-      <h2>Submit Assigned Task</h2>
-      <p id="dueDate"></p>
-      <form id="submitTaskForm" enctype="multipart/form-data">
-        <label for="submitFile">Submit File: </label>
-        <input type="file" id="submitFile" name="submitFile" accept=".pdf" required />
-        <button type="submit">Submit</button>
-      </form>
+    <!-- Modal for submitting tasks -->
+    <div id="submitTaskModal" class="modal">
+      <div class="modal-content">
+        <span class="close-submit">&times;</span>
+        <h2>Submit Assigned Task</h2>
+        <p id="dueDate"></p>
+        <form id="submitTaskForm" enctype="multipart/form-data">
+          <label for="submitFile">Submit File: </label>
+          <input
+            type="file"
+            id="submitFile"
+            name="submitFile"
+            accept=".pdf"
+            required
+          />
+          <button type="submit">Submit</button>
+        </form>
+      </div>
     </div>
-  </div>
-  <script type="module">
-    import { loadHeader, checkLogin } from './functions.js';
+    <script type="module">
+      import { loadHeader, checkLogin } from './functions.js';
 
-    // NOTE: Code below not included first, else test case will break
-    document.addEventListener('DOMContentLoaded', () => {
-      loadHeader();
-      checkLogin();
-    });
-  </script>
-  <script>
-    function dropIt(e) {
-      document.getElementById(e).classList.toggle('show');
-    }
-  </script>
-  <script src="./index.js" type="text/javascript"></script>
-  <script src="./comment.js" type="text/javascript"></script>
-</body>
-
+      // NOTE: Code below not included first, else test case will break
+      document.addEventListener('DOMContentLoaded', () => {
+        loadHeader();
+        checkLogin();
+      });
+    </script>
+    <script>
+      window.dropIt = function dropIt(e) {
+        document.getElementById(e).classList.toggle('show');
+      };
+    </script>
+    <script src="./index.js" type="text/javascript"></script>
+    <script src="./comment.js" type="text/javascript"></script>
+  </body>
 </html>

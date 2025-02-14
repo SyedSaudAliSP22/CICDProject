@@ -54,7 +54,9 @@ function populateTasksTable() {
             let isAssigneed = false;
             task.persons.forEach((person) => {
               console.log('Person Details: ', person);
-              if (person.personId == localStorage.getItem('member_id')) {
+              if (
+                person.personId === parseInt(localStorage.getItem('member_id'))
+              ) {
                 isAssigneed = true;
                 return;
               }
