@@ -33,6 +33,7 @@ router.get('/', verifyIsAdmin, (req, res) => {
 const maxRequestPerMonth = 3;
 const requestTimeframeDays = 30;
 
+// eslint-disable-next-line no-unused-vars
 router.post('/', async (req, res, next) => {
     // eslint-disable-next-line camelcase
     const { member_id, username, role } = res.locals;
@@ -125,6 +126,7 @@ router.put('/:id/review', verifyIsAdmin, (req, res) => {
         <p>This is a system generated email, please do not reply.</p>
     `;
 
+    // eslint-disable-next-line camelcase
     updateRoleRequest(id, status, adminResponse, member_id)
         .then(() => {
             return transporter.sendMail({

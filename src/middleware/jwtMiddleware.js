@@ -35,7 +35,8 @@ module.exports.generateToken = function (req, res, next) {
 };
 
 // The sendToken function sends the token to the client.
-module.exports.sendToken = function (req, res) {
+// eslint-disable-next-line no-unused-vars
+module.exports.sendToken = function (req, res, next) {
   res.status(200).json({
     token: res.locals.token,
     username: res.locals.username,

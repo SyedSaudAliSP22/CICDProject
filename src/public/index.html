@@ -253,9 +253,9 @@
       </div>
     </div>
     <script type="module">
+      // eslint-disable-next-line sort-imports
       import { loadHeader, checkLogin } from './functions.js';
 
-      // NOTE: Code below not included first, else test case will break
       document.addEventListener('DOMContentLoaded', () => {
         loadHeader();
         checkLogin();

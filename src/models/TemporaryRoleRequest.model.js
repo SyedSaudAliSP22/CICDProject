@@ -249,6 +249,7 @@ module.exports.getRoleAnalytics = async function getRoleAnalytics(timeframe = 30
         });
 
         // Calculate the average time difference manually (if needed)
+        // eslint-disable-next-line prefer-const
         for (let item of analyticsWithRoleNames) {
             const roleRequests = await prisma.temporaryRoleRequest.findMany({
                 where: {
@@ -328,9 +329,13 @@ module.exports.getSuccessionPaths = async function getSuccessionPaths() {
 
         return paths.map(path => ({
             ...path,
+            // eslint-disable-next-line camelcase
             transition_count: Number(path.transition_count),
+            // eslint-disable-next-line camelcase
             person_names: path.person_names,
+            // eslint-disable-next-line camelcase
             start_dates: path.start_dates.map(date => new Date(date).toISOString()),
+            // eslint-disable-next-line camelcase
             end_dates: path.end_dates.map(date => new Date(date).toISOString()),
             durations: path.durations.map(d => Number(d))
         }));

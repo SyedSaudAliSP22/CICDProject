@@ -45,7 +45,9 @@ export function handleLogin(event) {
     },
     body: JSON.stringify({ email: email, password: password }),
   })
+    // eslint-disable-next-line no-unused-vars
     .then(function (response) {
+      // eslint-disable-next-line no-unused-vars
       if (response.status === 200) {
         response.json().then(function (data) {
           console.log(data.role);
@@ -71,12 +73,14 @@ export function handleLogin(event) {
         });
       } else {
         // If fail, show the error message
+        // eslint-disable-next-line no-unused-vars
         response.json().then(function (data) {
           alert(data.message);
           console.log(data.message);
         });
       }
     })
+    // eslint-disable-next-line no-unused-vars
     .catch(function (error) {
       console.log(error);
     });
@@ -530,6 +534,7 @@ export async function fetchAnalytics() {
 
 export function renderRoleUsageChart(analytics) {
   const ctx = document.getElementById('roleUsageChart').getContext('2d');
+  // eslint-disable-next-line no-undef
   new Chart(ctx, {
     type: 'bar',
     data: {
