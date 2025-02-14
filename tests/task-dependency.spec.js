@@ -40,6 +40,9 @@ test.describe('New Task Dependencies', () => {
         const rows = page.locator('#tasksTableBody').getByRole('row');
         const newTask = rows.filter({ hasText: 'Task with Dependencies' });
         await expect(newTask).toContainText('Seed 1');
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
@@ -50,6 +53,9 @@ test.describe('Check Task dependency', () => {
 
         const newTask = rows.filter({ hasText: 'Task with Dependencies' });
         await expect(newTask).toContainText('Seed 1'); // 'Task with Dependencies' depends on Seed 1
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
@@ -81,6 +87,9 @@ test.describe('Update Task dependency', () => {
 
         // Validate that the updated dependencies are displayed in the task row
         await expect(taskToUpdate).toContainText('Seed 2');
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 
 });
@@ -119,6 +128,9 @@ test.describe('State Management Task dependency', () => {
 
         // Accept the alert dialog
         await alertDialog.accept();
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
@@ -131,6 +143,7 @@ test.describe('Delete Task dependency', () => {
 
         // Validate dependency removal
         await expect(taskWithDependencies).not.toContainText('Depends On');
+
         // logout
         await page.getByRole('button', { name: 'Logout' }).click();
     });
