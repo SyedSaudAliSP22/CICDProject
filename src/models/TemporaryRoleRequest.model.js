@@ -52,6 +52,34 @@ module.exports.retrieveRoleRequest = async function retrieveRoleRequest(status, 
     };
 };
 
+module.exports.checkExistingRoleRequest = async function checkExistingRoleRequest(memberId, requestedRole) {
+    try {
+        const existingRequest = await prisma.temporaryRoleRequest.findFirst({
+            where: {
+                personId: memberId,
+                roleId: parseInt(requestedRole),
+                OR: [
+                    {
+                        status: 'PENDING',
+                        endDate: null  // For pending requests
+                    },
+                    {
+                        status: 'APPROVED',
+                        endDate: {
+                            gte: new Date()  // For approved requests that haven't expired
+                        }
+                    }
+                ]
+            }
+        });
+        console.log('Query result:', existingRequest);
+        return existingRequest;
+    } catch (error) {
+        console.error('Database error:', error);
+        throw error;
+    }
+};
+
 module.exports.createRoleRequest = async function createRoleRequest(userId, requestedRole, reason) {
     try {
         await prisma.temporaryRoleRequest.create({
@@ -126,16 +154,15 @@ module.exports.getActiveTemporaryRole = async function getActiveTemporaryRole(us
 
 module.exports.getActiveTemporaryUsersCount = async function getActiveTemporaryUsersCount(roleId) {
     try {
-        const currentDate = new Date();
-        const count = await prisma.temporaryRoleRequest.count({
-            where: {
-                roleId: parseInt(roleId),
-                status: 'APPROVED',
-                endDate: {
-                    gte: currentDate
-                }
-            }
-        });
+        const result = await prisma.$queryRaw`
+            SELECT COUNT(DISTINCT "personId") AS count
+            FROM "TemporaryRoleRequest"
+            WHERE "roleId" = ${parseInt(roleId)}
+            AND "status" = 'APPROVED'
+            AND "endDate" >= NOW()
+        `;
+
+        const count = Number(result[0].count);
         return count;
     } catch (error) {
         throw new Error(error);
@@ -222,6 +249,7 @@ module.exports.getRoleAnalytics = async function getRoleAnalytics(timeframe = 30
         });
 
         // Calculate the average time difference manually (if needed)
+        // eslint-disable-next-line prefer-const
         for (let item of analyticsWithRoleNames) {
             const roleRequests = await prisma.temporaryRoleRequest.findMany({
                 where: {
@@ -301,9 +329,13 @@ module.exports.getSuccessionPaths = async function getSuccessionPaths() {
 
         return paths.map(path => ({
             ...path,
+            // eslint-disable-next-line camelcase
             transition_count: Number(path.transition_count),
+            // eslint-disable-next-line camelcase
             person_names: path.person_names,
+            // eslint-disable-next-line camelcase
             start_dates: path.start_dates.map(date => new Date(date).toISOString()),
+            // eslint-disable-next-line camelcase
             end_dates: path.end_dates.map(date => new Date(date).toISOString()),
             durations: path.durations.map(d => Number(d))
         }));

@@ -3,19 +3,20 @@ import pluginJs from '@eslint/js';
 import pluginHtml from 'eslint-plugin-html';
 
 export default [
-  { 
-    files: ['**/*.js', '**/*.html'], 
-    plugins: { 
-      html: pluginHtml 
-    }, 
-    languageOptions: { 
+  {
+    files: ['**/*.js', '**/*.html'],
+    plugins: {
+      html: pluginHtml
+    },
+    languageOptions: {
       sourceType: 'module',
       ecmaVersion: 2022,
-      globals: { 
-        ...globals.browser, 
-        ...globals.node 
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        d3: 'readonly'
       }
-    } 
+    }
   },
   pluginJs.configs.recommended,
   {

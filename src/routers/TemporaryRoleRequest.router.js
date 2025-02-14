@@ -1,6 +1,6 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
-const { retrieveRoleRequest, createRoleRequest, updateRoleRequest, getActiveTemporaryUsersCount, getUserRequestCount, getRoleMaxUsers } = require('../models/TemporaryRoleRequest.model');
+const { retrieveRoleRequest, checkExistingRoleRequest, createRoleRequest, updateRoleRequest, getActiveTemporaryUsersCount, getUserRequestCount, getRoleMaxUsers } = require('../models/TemporaryRoleRequest.model');
 const { getRoleById } = require('../models/Role.model');
 const { verifyToken, verifyIsAdmin } = require('../middleware/jwtMiddleware');
 const router = express.Router();
@@ -33,15 +33,26 @@ router.get('/', verifyIsAdmin, (req, res) => {
 const maxRequestPerMonth = 3;
 const requestTimeframeDays = 30;
 
+// eslint-disable-next-line no-unused-vars
 router.post('/', async (req, res, next) => {
+    // eslint-disable-next-line camelcase
     const { member_id, username, role } = res.locals;
     const { requestedRole, reason } = req.body;
 
     try {
+        // Check if user has an existing pending or approved request for the same role
+        const existingRequest = await checkExistingRoleRequest(member_id, requestedRole);
+
+        if (existingRequest) {
+            return res.status(400).json({
+                error: 'You already have a pending or approved request for this role.'
+            });
+        }
+
         // Check if user has exceeded monthly request limit
         const userRequestCount = await getUserRequestCount(member_id, requestTimeframeDays);
         if (userRequestCount >= maxRequestPerMonth) {
-            return res.status(429).json({ 
+            return res.status(429).json({
                 error: `You can only make ${maxRequestPerMonth} role requests per ${requestTimeframeDays} days. Please try again later.`
             });
         }
@@ -58,15 +69,15 @@ router.post('/', async (req, res, next) => {
         // Check if role has reached its maximum temporary users
         const activeUsersCount = await getActiveTemporaryUsersCount(requestedRole);
         const maxUsers = await getRoleMaxUsers(requestedRole);
-        
+
         if (activeUsersCount >= maxUsers) {
-            return res.status(429).json({ 
+            return res.status(429).json({
                 error: `This role has reached its maximum number of temporary users (${maxUsers}). Please try again later.`
             });
         }
 
         await createRoleRequest(member_id, requestedRole, reason);
-        
+
         // Send email notification
         const adminEmail = 'alice@example.com';
         await transporter.sendMail({
@@ -96,6 +107,7 @@ router.post('/', async (req, res, next) => {
 router.put('/:id/review', verifyIsAdmin, (req, res) => {
     const { id } = req.params;
     const { username, email, status, adminResponse } = req.body;
+    // eslint-disable-next-line camelcase
     const { member_id } = res.locals;
 
     let emailContent = `
@@ -114,6 +126,7 @@ router.put('/:id/review', verifyIsAdmin, (req, res) => {
         <p>This is a system generated email, please do not reply.</p>
     `;
 
+    // eslint-disable-next-line camelcase
     updateRoleRequest(id, status, adminResponse, member_id)
         .then(() => {
             return transporter.sendMail({

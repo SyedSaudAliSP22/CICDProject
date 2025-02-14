@@ -28,7 +28,8 @@ router.post('/login', (req, res, next) => {
       res.locals.hash = person.password;
       res.locals.username = person.name;
       res.locals.email = person.email;
-      res.locals.person_id = person.id; // eslint-disable-next-line camelcase 
+      // eslint-disable-next-line camelcase
+      res.locals.person_id = person.id;
       res.locals.role = person.role;
 
       // Check for an active temporary role
