@@ -99,34 +99,80 @@
     </li>
   </template>
 
-  <!-- Modal for viewing and managing comments -->
-  <div id="commentsModal" class="modal">
-    <div class="modal-content">
-      <span class="close">&times;</span>
-      <h2>Comments</h2>
-      <form id="addCommentForm">
-        <div class="comment-form">
-          <input type="radio" id="username" name="commentType" value="username" checked />
-          <label for="username">Use my username</label>
-          <input type="radio" id="anonymous" name="commentType" value="anonymous" />
-          <label for="anonymous">Anonymous</label>
-          <input type="text" id="commentMsg" placeholder="Enter a message.." required />
-          <button type="submit">Add Comment</button>
+    <!-- Modal for viewing and managing comments -->
+    <div id="commentsModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Comments</h2>
+        <form id="addCommentForm">
+          <div class="comment-form">
+            <input
+              type="radio"
+              id="username"
+              name="commentType"
+              value="username"
+              checked
+            />
+            <label for="username">Use my username</label>
+            <input
+              type="radio"
+              id="anonymous"
+              name="commentType"
+              value="anonymous"
+            />
+            <label for="anonymous">Anonymous</label>
+            <input
+              type="text"
+              id="commentMsg"
+              placeholder="Enter a message..."
+              required
+            />
+          <button type="button" id="attachFileBtn" class="attach-btn" title="Attach a file to comment.">
+            <i class="bi bi-paperclip"></i> Attach file
+          </button>
+          <input type="file" id="fileUploads" accept="image/*, video/*" multiple style="display: none;" />
+          
+          <!-- <button type="button" id="attachLinkBtn" class="attach-btn" title="Attach a link to comment.">
+            <i class="bi bi-link"></i> Link
+          </button> -->
+          <!-- <input type="text" id="attachmentLink" placeholder="Enter a link.." style="display: none;" /> -->
+          <!-- Link Insert Modal -->
+          <!-- <div id="linkInsertModal" class="modal">
+            <div class="link-modal-content">
+              <h2>Insert link</h2>
+              <form id="linkInsertForm">
+                <div class="link-input-group">
+                  <label for="linkDisplayText">Display as</label>
+                  <input type="text" id="linkDisplayText" required>
+                </div>
+                <div class="link-input-group">
+                  <label for="linkUrl">Web address (URL)</label>
+                  <input type="url" id="linkUrl" placeholder="https://" required>
+                </div>
+                <div class="link-modal-buttons">
+                  <button type="button" id="linkCancelBtn">Cancel</button>
+                  <button type="submit" id="linkOkBtn">OK</button>
+                </div>
+              </form>
+            </div>
+          </div> -->
+
+            <button type="submit" id="addCommentBtn">Add Comment</button>
+          </div>
+        </form>
+        <p><b>Sort by:</b></p>
+        <!-- Display the sort dropdown with all the sort options -->
+        <select id="sortCmtsBy">
+          <option value="default">Default</option>
+          <option value="mostLikedIP12Hrs">Most Liked (Past 12h)</option>
+          <option value="likedCmtsIDO">No of Likes (Desc)</option>
+          <option value="dislikedCmtsIDO">No of Dislikes (Desc)</option>
+        </select>
+        <div id="commentsList">
+          <!-- Comments will be displayed here -->
         </div>
-      </form>
-      <p><b>Sort by:</b></p>
-      <!-- Display the sort dropdown with all the sort options -->
-      <select id="sortCmtsBy">
-        <option value="default">Default</option>
-        <option value="mostLikedIP12Hrs">Most Liked (Past 12h)</option>
-        <option value="likedCmtsIDO">No of Likes (Desc)</option>
-        <option value="dislikedCmtsIDO">No of Dislikes (Desc)</option>
-      </select>
-      <div id="commentsList">
-        <!-- Comments will be displayed here -->
       </div>
     </div>
-  </div>
 
   <!-- Modal for displaying Tasks to update dependency -->
   <div id="updateDependencyModal" class="modal">

@@ -97,11 +97,30 @@
         </p>
     </div>
 
+    <hr>
+
+    <div>
+        <h1 id="tdgh1">Audit Log Graph</h1>
+        <svg id="auditLogGraph"></svg>
+    </div>
+    
+    <div>
+        <h2>Note:</h2>
+        <p>
+            This graph displays the frequency of various operations (Create, Update, Delete, etc.) over time.
+            <br>
+            The x-axis represents the dates when these operations occurred, while the y-axis indicates the total number of operations performed on each date.
+            <br>
+            By visualizing this data, you can track trends in activity, such as peaks of operational changes or periods with fewer actions.
+        </p>
+    </div>    
+
     <!-- Scripts for Data Visualization using (D3.js) library -->
     <!-- If the library does not work, refer to taskDependencyGraph.js -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="taskDependencyGraph.js" type="module"></script>
     <script src="taskAssignmentChart.js"></script>
+    <script src="auditLogGraph.js"></script>
 </body>
 
 </html>

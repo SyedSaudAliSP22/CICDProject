@@ -64,4 +64,13 @@ router.post('/redo/:id', (req, res) => {
         });
 });
 
+router.get('/graph', (req, res) => {
+    auditLogModel.getAuditLogGraph()
+        .then(graphData => res.json(graphData))
+        .catch(error => {
+            console.error('Error generating audit log graph:', error);
+            res.status(500).json({ error: 'Failed to generate audit log graph' });
+        });
+});
+
 module.exports = router;
