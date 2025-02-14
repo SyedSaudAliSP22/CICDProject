@@ -120,16 +120,66 @@ function showDeets(taskId) {
         document.getElementById("taskInfo").innerHTML += `<p>no tasks due on this date</p>`;
     } else {
         fetch(`${apiUrl}/tasks/${taskId}`)
+
+          .then((response) => response.json())
+          .then((task) => {
+            localStorage.setItem("selectedTask", task.name)
+            localStorage.setItem("selectedTaskDeadline", task.dueAt.split("T")[0])
+            document.getElementById("taskInfo").innerHTML += `
+
             .then((response) => response.json())
             .then((task) => {
                 document.getElementById("taskInfo").innerHTML += `
+
                 <p>------------------------------------</p>
                 <p>${task.name}</p>
                 <p>Created on: ${task.dateCreated.split("T")[0]}</p>
                 <p>Due on: ${task.dueAt.split("T")[0]}</p>
-                <button>Send me an email reminder</button>
+                <button onclick="sendTextMessage()">Remind me on WhatsApp</button>
             `;
             })
             .catch((error) => console.error('Error fetching tasks:', error));
     }
+}
+
+
+function datediff(first, second) {        
+    return Math.round((second - first) / (1000 * 60 * 60 * 24));
+}
+function parseDate(str) {
+    let mdy = str+"".split('-');
+    return new Date(mdy.split('-')[0], mdy.split('-')[1], mdy.split('-')[2]);
+}
+
+
+
+async function sendTextMessage() {
+
+    const today = new Date();
+    const dueDate = localStorage.getItem('selectedTaskDeadline');
+    const formattedDate = today.toISOString().split('T')[0];
+
+    if(datediff(parseDate(formattedDate), parseDate(dueDate)) > 3){   
+        setTimeout(sendTextMessage, datediff(parseDate(today), parseDate(dueDate))-3 * 24 * 60 * 60 * 1000); // Delay till 3 days before the deadline
+    }
+    else{
+        const token = "EAARKsZCZCGUmsBO3siUcwZBSaqAavoZBe9kqjV2SnVCJxIPpHCEYq9AK6N2ii3T2YTcP7o2v4YAQzLZBZAnWb1qIQG9rg6HZCqKZCjEwNG8pZB1GHZCN95jScV1bX1iR4er5XJvyi54yQ7iMnkuMtMsrG87fcZATdDFTANTz6sns9ZCggNksZCB1EylqZCibIrVtlxW0wJegZDZD"
+        const response = await axios({
+            url: 'https://graph.facebook.com/v22.0/573751322486275/messages',
+            method: 'post',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            data: JSON.stringify({
+                messaging_product: 'whatsapp',
+                to: 6596993237,
+                type: 'text',
+                text: {
+                    body: `Hey ${localStorage.getItem('username')} 👋, this is a gentle reminder that ${localStorage.getItem("selectedTask")} is due in 3 days or less.`
+                }
+            })
+        })
+    }
+
 }
