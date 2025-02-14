@@ -1,9 +1,22 @@
 import globals from 'globals';
 import pluginJs from '@eslint/js';
+import pluginHtml from 'eslint-plugin-html';
 
 export default [
-  { files: ['**/*.js'], languageOptions: { sourceType: 'commonjs' } },
-  { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  { 
+    files: ['**/*.js', '**/*.html'], 
+    plugins: { 
+      html: pluginHtml 
+    }, 
+    languageOptions: { 
+      sourceType: 'module',
+      ecmaVersion: 2022,
+      globals: { 
+        ...globals.browser, 
+        ...globals.node 
+      }
+    } 
+  },
   pluginJs.configs.recommended,
   {
     rules: {
@@ -19,7 +32,10 @@ export default [
       'semi': ['error', 'always'],
       'no-duplicate-imports': 'error',
       'no-unused-vars': ['error', { 'vars': 'all', 'args': 'after-used' }],
-      'no-useless-assignment': 'error'
+      'no-var': 'error',
+      'eqeqeq': ['error', 'always'],
+      'no-console': 'warn',
+      'no-unreachable': 'error'
     },
   },
 ];

@@ -101,7 +101,7 @@ function undoAuditLog(logId) {
       } else {
         return response.json().then((error) => {
           console.error('Error undoing action:', error);
-          alert('Failed to undo action: ' + error.message);
+          alert('Failed to undo action: ', error.message);
         });
       }
     })
@@ -123,7 +123,7 @@ function redoAuditLog(logId) {
       } else {
         return response.json().then((error) => {
           console.error('Error redoing action:', error);
-          alert('Failed to redo action: ' + error.message);
+          alert('Failed to redo action: ', error.message);
         });
       }
     })

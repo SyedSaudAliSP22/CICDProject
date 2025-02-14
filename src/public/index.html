@@ -10,19 +10,6 @@
 </head>
 
 <body>
-  <header class="custom-header">
-    <div class="container">
-      <nav class="nav">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="temporaryRoleRequest.html" class="nav-link">Temporary Role Request</a>
-        <a href="auditLog.html" class="nav-link">Audit Log</a>
-        <a href="dataVisualization.html" class="nav-link">View Graphs</a>
-        <a href="taskCalender.html" class="nav-link">Task Calender</a>
-        <button id="logout-btn" class="logout-btn">Logout</button>
-      </nav>
-    </div>
-  </header>
-
   <h1 id="pmh1">Project Management</h1>
 
   <!-- Form to add new task -->
@@ -220,6 +207,11 @@
         <select id="newAssignees" required>
           <!-- Assignees will be displayed here -->
         </select>
+
+        <label for="addDependsOnTaskId">Add Dependency:</label>
+        <select id="addDependsOnTaskId">
+          <!-- Tasks for new Dependency will be displayed here -->
+        </select>
         <button type="submit">Update</button>
       </form>
     </div>
@@ -239,15 +231,13 @@
     </div>
   </div>
   <script type="module">
-    import { checkLogin, logout } from './functions.js';
+    import { loadHeader, checkLogin } from './functions.js';
 
     // NOTE: Code below not included first, else test case will break
     document.addEventListener('DOMContentLoaded', () => {
+      loadHeader();
       checkLogin();
     });
-
-    const logoutButton = document.getElementById('logout-btn');
-    logoutButton.addEventListener('click', logout);
   </script>
   <script>
     function dropIt(e) {

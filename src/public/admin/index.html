@@ -4,58 +4,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Role Management</title>
+    <title>Role Analytics Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body>
     <header class="bg-dark text-white py-3">
         <div class="container">
             <nav class="d-flex justify-content-between align-items-center">
-                <a href="index.html" class="text-white text-decoration-none fs-4">Role Management</a>
+                <a href="index.html" class="text-white text-decoration-none fs-4">Dashboard</a>
+                <a href="./roleManagement.html" class="text-white text-decoration-none fs-4">Role Management</a>
                 <a href="./TemporaryRoleRequest/temporaryRoleRequest.html"
-                    class="text-white text-decoration-none fs-4">Temporary Role Request Management</a>
+                    class="text-white text-decoration-none fs-4">Temporary Role
+                    Request Management</a>
                 <button id="logout-btn" class="btn btn-outline-danger">Logout</button>
             </nav>
         </div>
     </header>
 
-    <div class="container py-5">
-        <form id="role-management-form" class="p-4 bg-light shadow rounded col-md-6 mx-auto">
-            <h1 class="text-center mb-4">Role Management</h1>
-
-            <div class="mb-3">
-                <label for="action-select" class="form-label">Select Action:</label>
-                <select id="action-select" name="action-select" class="form-select" required>
-                    <option value="" selected disabled>Please select an action</option>
-                    <option value="create">Create New Role</option>
-                    <option value="update">Update Existing Role</option>
-                </select>
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Role Usage Metrics -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Role Usage Metrics</h5>
+                        <canvas id="roleUsageChart"></canvas>
+                    </div>
+                </div>
             </div>
 
-            <div id="create-role-section" class="mb-3" style="display: none;">
-                <label for="new-role-name" class="form-label">New Role Name:</label>
-                <input type="text" id="new-role-name" name="new-role-name" class="form-control" />
+            <!-- Role Progression Paths -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Common Role Progressions</h5>
+                        <div id="progressionPaths"></div>
+                    </div>
+                </div>
             </div>
-
-            <div id="update-role-section" class="mb-3" style="display: none;">
-                <label for="existing-role-select" class="form-label">Select Existing Role:</label>
-                <select id="existing-role-select" name="existing-role-select" class="form-select">
-                    <!-- Existing roles will be populated here -->
-                </select>
-            </div>
-
-            <div id="permissions-section" class="mb-3" style="display: none;">
-                <label for="permissions-select" class="form-label">Permissions:</label>
-                <select multiple id="permissions-select" name="permissions-select" class="form-select">
-                    <!-- Permissions will be dynamically populated -->
-                </select>
-            </div>
-
-            <div class="text-center">
-                <button type="submit" class="btn btn-outline-primary rounded-pill">Save Role</button>
-            </div>
-        </form>
+        </div>
     </div>
 
     <footer class="bg-dark text-center text-white py-3">
@@ -64,33 +54,16 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module">
-        import { checkLogin, checkIsAdmin, logout, fetchRoles, fetchPermissions, handleActionSelection, handleRoleSelection, handleRoleFormSubmit } from '../functions.js';
+        import { checkLogin, checkIsAdmin, fetchAnalytics, renderRoleUsageChart, renderProgressionPaths, logout } from '../functions.js';
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             checkLogin();
             checkIsAdmin();
 
-            const token = localStorage.getItem('token');
-            const actionSelect = document.getElementById('action-select');
-            const createRoleSection = document.getElementById('create-role-section');
-            const updateRoleSection = document.getElementById('update-role-section');
-            const existingRoleSelect = document.getElementById('existing-role-select');
-            const newRoleNameInput = document.getElementById('new-role-name');
-            const permissionsSection = document.getElementById('permissions-section');
-            const permissionsSelect = document.getElementById('permissions-select');
-            const roleManagementForm = document.getElementById('role-management-form');
-
-            // Hide sections initially
-            createRoleSection.style.display = 'none';
-            updateRoleSection.style.display = 'none';
-
-            fetchRoles(token, existingRoleSelect);
-            fetchPermissions(token, permissionsSelect);
-            handleActionSelection(actionSelect, createRoleSection, existingRoleSelect, newRoleNameInput, updateRoleSection, permissionsSection, permissionsSelect);
-            handleRoleSelection(token, existingRoleSelect, permissionsSelect);
-            roleManagementForm.addEventListener('submit', (e) => handleRoleFormSubmit(e, actionSelect, existingRoleSelect, newRoleNameInput, permissionsSelect, token));
+            const data = await fetchAnalytics();
+            renderRoleUsageChart(data.analytics);
+            renderProgressionPaths(data.successionPaths);
         });
 
         const logoutButton = document.getElementById('logout-btn');

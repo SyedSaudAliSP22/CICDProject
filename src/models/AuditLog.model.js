@@ -52,17 +52,24 @@ module.exports.undoAuditLog = function undoAuditLog(logId) {
                 });
             } else if (operation === 'DELETE') {
                 const { assignments, ...taskData } = oldData;
+            
                 return prisma.task
-                    .create({
-                        data: {
-                            ...taskData,
-                            persons: {
-                                create: assignments.map((assignment) => ({
-                                    personId: assignment.personId,
-                                    assignedAt: assignment.assignedAt,
-                                })),
+                    .findUnique({ where: { id: taskData.id } }) 
+                    .then((existingTask) => {
+                        if (existingTask) {
+                            throw new Error("Task already exists, cannot redo create.");
+                        }
+                        return prisma.task.create({
+                            data: {
+                                ...taskData,
+                                persons: {
+                                    create: assignments.map((assignment) => ({
+                                        personId: assignment.personId,
+                                        assignedAt: assignment.assignedAt,
+                                    })),
+                                },
                             },
-                        },
+                        });
                     })
                     .then((task) => task);
             } else if (operation === 'UPDATE') {

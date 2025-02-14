@@ -126,7 +126,7 @@ function renderDependencyGraph(graphData) {
             .attr("x2", (d) => d.target.x)
             .attr("y2", (d) => d.target.y);
 
-        node.attr("cx", (d) => d.x).attr("cy", (d) => d.y)
+        node.attr("cx", (d) => d.x).attr("cy", (d) => d.y);
         label.attr("x", (d) => d.x + 15).attr("y", (d) => d.y + 8);
     });
 }

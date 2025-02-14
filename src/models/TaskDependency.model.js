@@ -1,7 +1,34 @@
 const prisma = require('./prismaClient');
 
-// Create a new dependency
-module.exports.addDependency = function addDependency(taskId, dependsOnTaskId) {
+// Helper function to check for cyclic dependency
+async function hasCycle(taskId, dependsOnTaskId, visited = new Set()) {
+    if (taskId === dependsOnTaskId) return true; // Direct cycle
+
+    // Get all dependencies of the dependsOnTaskId
+    const dependencies = await prisma.taskDependency.findMany({
+        where: { taskId: dependsOnTaskId },
+        select: { dependsOnTaskId: true },
+    });
+
+    for (const dep of dependencies) {
+        if (visited.has(dep.dependsOnTaskId)) continue; // Avoid infinite loop
+        visited.add(dep.dependsOnTaskId);
+
+        // Recursively check if any ancestor leads back to taskId
+        if (await hasCycle(taskId, dep.dependsOnTaskId, visited)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Create a new dependency with cycle check
+module.exports.addDependency = async function addDependency(taskId, dependsOnTaskId) {
+    if (await hasCycle(taskId, dependsOnTaskId)) {
+        throw new Error('Cyclic dependency detected. Cannot add this dependency.');
+    }
+
     return prisma.taskDependency
         .create({
             data: {
@@ -30,8 +57,20 @@ module.exports.getDependencies = function getDependencies(taskId) {
         });
 };
 
-// Update a dependency
-module.exports.updateDependency = function updateDependency(dependencyId, newDependsOnTaskId) {
+// Update a dependency with cycle check
+module.exports.updateDependency = async function updateDependency(dependencyId, newDependsOnTaskId) {
+    const dependency = await prisma.taskDependency.findUnique({
+        where: { id: dependencyId },
+    });
+
+    if (!dependency) {
+        throw new Error('Dependency not found.');
+    }
+
+    if (await hasCycle(dependency.taskId, newDependsOnTaskId)) {
+        throw new Error('Cyclic dependency detected. Cannot update this dependency.');
+    }
+
     return prisma.taskDependency
         .update({
             where: { id: dependencyId },
@@ -48,6 +87,7 @@ module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTas
     return prisma.taskDependency
         .delete({
             where: {
+                // eslint-disable-next-line camelcase
                 taskId_dependsOnTaskId: {
                     taskId,
                     dependsOnTaskId,
@@ -81,9 +121,9 @@ module.exports.checkDependenciesCompleted = function checkDependenciesCompleted(
         })
         // If any dependent task is not completed, return false
         .then((checkDependenciesCompleted) => {
-            return checkDependenciesCompleted.every(dep => dep.dependsOnTask.statusId === COMPLETED_STATUS_ID)
-        })
-}
+            return checkDependenciesCompleted.every(dep => dep.dependsOnTask.statusId === COMPLETED_STATUS_ID);
+        });
+};
 
 
 module.exports.COMPLETED_STATUS_ID = COMPLETED_STATUS_ID;
