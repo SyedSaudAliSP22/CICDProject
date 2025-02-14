@@ -15,19 +15,6 @@
 </head>
 
 <body>
-    <header class="custom-header">
-        <div class="container">
-            <nav class="nav">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="temporaryRoleRequest.html" class="nav-link">Temporary Role Request</a>
-                <a href="auditLog.html" class="nav-link">Audit Log</a>
-                <a href="dataVisualization.html" class="nav-link">View Graphs</a>
-                <a href="taskCalender.html" class="nav-link">Task Calender</a>
-                <button id="logout-btn" class="logout-btn">Logout</button>
-            </nav>
-        </div>
-    </header>
-    
     <h1 id="pmh1">Audit Logs</h1>
     <table id="auditLogTable" border="1">
         <thead>
@@ -50,10 +37,9 @@
         </tbody>
     </table>
     <script type="module">
-        import { checkLogin, logout } from './functions.js';
-
-        const logoutButton = document.getElementById('logout-btn');
-        logoutButton.addEventListener('click', logout);
+        import { loadHeader, checkLogin, logout } from './functions.js';
+        
+        document.addEventListener("DOMContentLoaded", loadHeader);
     </script>
     <script src="script.js"></script>
 </body>
