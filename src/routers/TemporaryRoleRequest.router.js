@@ -16,7 +16,7 @@ const transporter = nodemailer.createTransport({
 
 router.use(verifyToken);
 
-router.get('/', verifyIsAdmin, (req, res, next) => {
+router.get('/', verifyIsAdmin, (req, res) => {
     const { status, requestorName, requestedRoleId } = req.query;
 
     retrieveRoleRequest(status, requestorName, requestedRoleId)
@@ -26,7 +26,7 @@ router.get('/', verifyIsAdmin, (req, res, next) => {
         .catch((error) => {
             console.error(error);
             res.status(500).json({ error: error.message });
-        })
+        });
 });
 
 // Constants for request limits
@@ -93,7 +93,7 @@ router.post('/', async (req, res, next) => {
     }
 });
 
-router.put('/:id/review', verifyIsAdmin, (req, res, next) => {
+router.put('/:id/review', verifyIsAdmin, (req, res) => {
     const { id } = req.params;
     const { username, email, status, adminResponse } = req.body;
     const { member_id } = res.locals;

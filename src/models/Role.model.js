@@ -1,4 +1,3 @@
-const { error } = require('console');
 const prisma = require('./prismaClient');
 
 module.exports.getAllRoles = async function getAllRoles() {
@@ -16,8 +15,8 @@ module.exports.getRoleById = async function getRoleById(roleId) {
         })
         .catch((error) => {
             throw new Error(error);
-        })
-}
+        });
+};
 
 module.exports.createNewRole = async function createNewRole(roleName, permissions) {
     try {
@@ -61,7 +60,7 @@ module.exports.updateRoleByRoleId = async function updateRoleByRoleId(roleId, ne
                 where: {
                     id: parseInt(roleId),
                 },
-            })
+            });
 
             if (!role) {
                 throw new Error('Role not found!');

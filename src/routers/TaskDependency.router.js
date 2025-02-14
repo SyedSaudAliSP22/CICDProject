@@ -10,7 +10,7 @@ const {
 } = require('../models/TaskDependency.model');
 
 // Add a dependency for a specific task
-router.post('/:taskId/dependency', verifyToken, (req, res, next) => {
+router.post('/:taskId/dependency', verifyToken, (req, res) => {
     const { taskId } = req.params;
     const { dependsOnTaskId } = req.body;
 
@@ -18,12 +18,12 @@ router.post('/:taskId/dependency', verifyToken, (req, res, next) => {
         .then((dependency) => res.status(201).json(dependency))
         .catch((error) => {
             console.error('Error creating dependency:', error);
-            res.status(500).json({ error: 'Internal server error.' });
+            res.status(400).json({ error: error.message });
         });
 });
 
 // Get all dependencies for a specific task
-router.get('/:taskId/dependencies', verifyToken, (req, res, next) => {
+router.get('/:taskId/dependencies', verifyToken, (req, res) => {
     const { taskId } = req.params;
 
     getDependencies(parseInt(taskId))
@@ -35,7 +35,7 @@ router.get('/:taskId/dependencies', verifyToken, (req, res, next) => {
 });
 
 // Update a dependency for a specific task
-router.put('/:dependencyId', verifyToken, (req, res, next) => {
+router.put('/:dependencyId', verifyToken, (req, res) => {
     const { dependencyId } = req.params;
     const { newDependsOnTaskId } = req.body;
 
@@ -43,12 +43,12 @@ router.put('/:dependencyId', verifyToken, (req, res, next) => {
         .then((updatedDependency) => res.status(200).json(updatedDependency))
         .catch((error) => {
             console.error('Error updating dependency:', error);
-            res.status(500).json({ error: 'Internal server error.' });
+            res.status(400).json({ error: error.message });
         });
 });
 
 // Delete a dependency for a specific task
-router.delete('/:taskId/dependency/:dependsOnTaskId', verifyToken, (req, res, next) => {
+router.delete('/:taskId/dependency/:dependsOnTaskId', verifyToken, (req, res) => {
     const { taskId, dependsOnTaskId } = req.params;
 
     deleteDependency(parseInt(taskId), parseInt(dependsOnTaskId))

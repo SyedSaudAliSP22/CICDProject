@@ -18,22 +18,25 @@
     <div class="calenderHead">
         <button onclick="changeMonth(-1)">&#8592;</button><h1 id="dateNoow"></h1><button onclick="changeMonth(1)">&#8594;</button>
     </div>
-    <style>
-        table{
-            table-layout: fixed;
-        }
-    </style>
-    <table border="1" width="2500" height="690">
-        <tr>
-            <th>Sun</th>
-            <th>Mon</th>
-            <th>Tue</th>
-            <th>Wed</th>
-            <th>Thur</th>
-            <th>Fri</th>
-            <th>Sat</th>
-        </tr>
-    </table>
+
+    <div id="taskCalender">
+      <table border="1" width="2500" height="690">
+          <tr>
+              <th>Sun</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thur</th>
+              <th>Fri</th>
+              <th>Sat</th>
+          </tr>
+      </table>
+
+      <div id="taskInfo">
+        <h1>Task Information</h1>
+        <p>Tasks due this date: </p>
+      </div>
+    </div>
 
     <script type="module">
       import { loadHeader, checkLogin } from './functions.js';

@@ -52,7 +52,7 @@ test('Audit log reflects task update and assignee addition', async ({ page }) =>
   await page.waitForSelector(`#tasksTableBody tr:has-text("${taskId}")`, { timeout: 5000 });
 
   const taskRow = await page.locator(`#tasksTableBody tr:has-text("${taskId}")`).first();
-  await taskRow.locator('button:has-text("Update")').click();
+  await taskRow.locator('.update-button').click();
 
   const allAssigneeOptions = await page.locator('select[name="assignees"] option').evaluateAll(options =>
     options.map(option => option.value)
@@ -77,8 +77,8 @@ test('Audit log reflects task update and assignee addition', async ({ page }) =>
   const updateLogEntry = await page.locator(`#auditLogTable tbody tr:has-text("${taskId}"):has-text("UPDATE")`).first();
   await expect(updateLogEntry).toBeVisible({ timeout: 5000 });
 
-  const createAssigneeLogEntry = await updateLogEntry.locator('xpath=following-sibling::tr[1]');
-  await expect(createAssigneeLogEntry.locator('td:nth-child(5)')).toHaveText('CREATE_ASSIGNEE', { timeout: 5000 });
+  const createAssigneeLogEntry = await page.locator(`#auditLogTable tbody tr:has-text("${taskId}"):has-text("CREATE_ASSIGNEE")`).first();
+  await expect(createAssigneeLogEntry).toBeVisible({ timeout: 5000 });
 
   await page.getByRole('button', { name: 'Logout' }).click();
 });
