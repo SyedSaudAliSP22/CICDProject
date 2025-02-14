@@ -3,6 +3,7 @@
     "@prisma/adapter-pg": "^5.20.0",
     "@prisma/client": "^6.0.0",
     "bcrypt": "^5.1.1",
+    "chart.js": "^4.4.7",
     "dotenv": "^16.4.5",
     "dotenv-cli": "^7.4.2",
     "express": "^4.21.1",
@@ -19,6 +20,7 @@
     "@playwright/test": "^1.47.2",
     "@types/node": "^22.7.2",
     "eslint": "^9.11.1",
+    "eslint-plugin-html": "^8.1.2",
     "globals": "^15.9.0",
     "prisma": "^6.0.0"
   },
@@ -35,7 +37,7 @@
     "dev": "dotenv -e .env.development -- nodemon ./src/server.js",
     "localdev_dev": "dotenv -e .env.localdev -- nodemon ./src/server.js",
     "test": "dotenv -e .env.test -- playwright test --config=configs/playwright.config.js",
-    "lint": "eslint -c configs/eslint.config.mjs ./src/*",
+    "lint": "eslint -c configs/eslint.config.mjs \"./src/**/*.{js,html}\"",
     "test-trace": "npm test -- --reporter=html --trace on"
   }
 }

@@ -15,27 +15,6 @@
     <link rel="stylesheet" href="taskCalender.css" />
 </head>
 <body>
-    <header class="custom-header">
-      <div class="container">
-        <nav class="nav">
-          <a href="index.html" class="nav-link"
-            >Home</a
-          >
-          <a href="temporaryRoleRequest.html" class="nav-link"
-            >Temporary Role Request</a
-          >
-          <a href="auditLog.html" class="nav-link"
-            >Audit Log</a
-          >
-          <a href="dataVisualization.html" class="nav-link"
-            >View Graphs</a
-          >
-          <a href="taskCalender.html" class="nav-link"
-            >Task Calender</a
-          >
-        </nav>
-      </div>
-    </header>
     <div class="calenderHead">
         <button onclick="changeMonth(-1)">&#8592;</button><h1 id="dateNoow"></h1><button onclick="changeMonth(1)">&#8594;</button>
     </div>
@@ -59,6 +38,11 @@
       </div>
     </div>
 
+    <script type="module">
+      import { loadHeader, checkLogin } from './functions.js';
+      
+      document.addEventListener("DOMContentLoaded", loadHeader);
+    </script>
     <script src="taskCalender.js"></script>
 </body>
 </html>

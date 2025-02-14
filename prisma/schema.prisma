@@ -41,8 +41,9 @@ model Status {
 }
 
 model Role {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id                Int    @id @default(autoincrement())
+  name              String @unique
+  maxTemporaryUsers Int    @default(5)
 
   persons              Person[]
   RolePermission       RolePermission[]
