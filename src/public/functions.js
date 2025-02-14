@@ -31,6 +31,8 @@ export function handleLogin(event) {
           localStorage.setItem('email', data.email);
           localStorage.setItem('member_id', data.person_id);
           localStorage.setItem('role', data.role);
+          localStorage.setItem('phone_no', data.phone_number);
+          localStorage.setItem('data', JSON.stringify(data));
 
           if (data.role === roles.ADMIN) {
             // Redirect to admin page
