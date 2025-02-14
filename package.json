@@ -4,13 +4,18 @@
     "@prisma/client": "^6.0.0",
     "axios": "^1.7.9",
     "bcrypt": "^5.1.1",
+    "d3": "^7.9.0",
+    "cloudinary": "^1.41.3",
+    "crypto": "^1.0.1",
+    "chart.js": "^4.4.7",
     "dotenv": "^16.4.5",
     "dotenv-cli": "^7.4.2",
-    "express": "^4.21.1",
+    "express": "^4.21.2",
     "http-errors": "^2.0.0",
     "jsonwebtoken": "^9.0.2",
     "kill-port": "^2.0.1",
     "multer": "^1.4.5-lts.1",
+    "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.7",
     "pg": "^8.13.0"
@@ -20,6 +25,7 @@
     "@playwright/test": "^1.47.2",
     "@types/node": "^22.7.2",
     "eslint": "^9.11.1",
+    "eslint-plugin-html": "^8.1.2",
     "globals": "^15.9.0",
     "prisma": "^6.0.0"
   },
@@ -32,11 +38,12 @@
     "migration:localdev": "dotenv -e .env.localdev -- npx prisma migrate dev",
     "migration:reset": "dotenv -e .env.development -- npx prisma migrate reset",
     "migration:resetlocaldev": "dotenv -e .env.localdev -- npx prisma migrate reset",
+    "check-cloudinary": "dotenv -e .env.development -- node ./src/checkCloudinary.js",
     "start": "dotenv -e .env.development -- node ./src/server.js",
     "dev": "dotenv -e .env.development -- nodemon ./src/server.js",
     "localdev_dev": "dotenv -e .env.localdev -- nodemon ./src/server.js",
     "test": "dotenv -e .env.test -- playwright test --config=configs/playwright.config.js",
-    "lint": "eslint -c configs/eslint.config.mjs ./src/*",
+    "lint": "eslint -c configs/eslint.config.mjs \"./src/**/*.{js,html}\"",
     "test-trace": "npm test -- --reporter=html --trace on"
   }
 }

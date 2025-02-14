@@ -1,0 +1,17 @@
+const cloudinary = require('cloudinary').v2
+
+// Configure Cloudinary using the environment variables declared in .env file
+cloudinary.config({
+  cloud_name: process.env.CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+})
+
+// Check Cloudinary usage
+cloudinary.api.usage(function (error, result) {
+  if (error) {
+    console.error('Error fetching Cloudinary usage:', error)
+  } else {
+    console.log('Cloudinary Usage Limits:', result)
+  }
+})
