@@ -7,11 +7,11 @@ let y = d.getFullYear();
 // m = 11, y = 2222;
 
 let firstDay = new Date(y, m, 1).getDay(), // getting first day of month
-lastDate = new Date(y, m+1, 0).getDate() // getting last date of month
+lastDate = new Date(y, m+1, 0).getDate(); // getting last date of month
 
-let tasksArray = [];
+const tasksArray = [];
 
-let months = [
+const months = [
     "January", "Febuary", "March", "April", 
     "May", "June", "July", "August", 
     "September", "October", "November", "December"
@@ -46,7 +46,7 @@ function changeMonth(value){
 
 
     firstDay = new Date(y, m, 1).getDay(), // getting first day of month
-    lastDate = new Date(y, m+1, 0).getDate() // getting last date of month
+    lastDate = new Date(y, m+1, 0).getDate(); // getting last date of month
 
 
     if(m > 11)
@@ -86,7 +86,7 @@ function getTaskDates() {
       .then((tasks) => {
 
         tasks.forEach((task) => {
-            let date = new Date(task.dueAt);
+            const date = new Date(task.dueAt);
             tasksArray.push({
                 Year: date.getFullYear(), 
                 Month: date.getMonth(),
@@ -117,15 +117,15 @@ function showDeets(taskId){
         <h1>Task Information</h1>
         <p>Tasks due this date: </p>
     `;
-    if(taskId == -1){
+    if(taskId === -1){
         console.log("no tasks due on this date");
         document.getElementById("taskInfo").innerHTML += `<p>no tasks due on this date</p>`;
     }else{
         fetch(`${apiUrl}/tasks/${taskId}`)
           .then((response) => response.json())
           .then((task) => {
-            localStorage.setItem("selectedTask", task.name)
-            localStorage.setItem("selectedTaskDeadline", task.dueAt.split("T")[0])
+            localStorage.setItem("selectedTask", task.name);
+            localStorage.setItem("selectedTaskDeadline", task.dueAt.split("T")[0]);
             document.getElementById("taskInfo").innerHTML += `
                 <p>------------------------------------</p>
                 <p>${task.name}</p>
@@ -143,7 +143,7 @@ function datediff(first, second) {
     return Math.round((second - first) / (1000 * 60 * 60 * 24));
 }
 function parseDate(str) {
-    let mdy = str+"".split('-');
+    const mdy = str+"".split('-');
     return new Date(mdy.split('-')[0], mdy.split('-')[1], mdy.split('-')[2]);
 }
 
@@ -159,7 +159,7 @@ async function sendTextMessage() {
         setTimeout(sendTextMessage, datediff(parseDate(today), parseDate(dueDate))-3 * 24 * 60 * 60 * 1000); // Delay till 3 days before the deadline
     }
     else{
-        const token = "EAARKsZCZCGUmsBO3siUcwZBSaqAavoZBe9kqjV2SnVCJxIPpHCEYq9AK6N2ii3T2YTcP7o2v4YAQzLZBZAnWb1qIQG9rg6HZCqKZCjEwNG8pZB1GHZCN95jScV1bX1iR4er5XJvyi54yQ7iMnkuMtMsrG87fcZATdDFTANTz6sns9ZCggNksZCB1EylqZCibIrVtlxW0wJegZDZD"
+        const token = "EAARKsZCZCGUmsBO3siUcwZBSaqAavoZBe9kqjV2SnVCJxIPpHCEYq9AK6N2ii3T2YTcP7o2v4YAQzLZBZAnWb1qIQG9rg6HZCqKZCjEwNG8pZB1GHZCN95jScV1bX1iR4er5XJvyi54yQ7iMnkuMtMsrG87fcZATdDFTANTz6sns9ZCggNksZCB1EylqZCibIrVtlxW0wJegZDZD";
         const response = await axios({
             url: 'https://graph.facebook.com/v22.0/573751322486275/messages',
             method: 'post',
@@ -175,7 +175,7 @@ async function sendTextMessage() {
                     body: `Hey ${localStorage.getItem('username')} 👋, this is a gentle reminder that ${localStorage.getItem("selectedTask")} is due in 3 days or less.`
                 }
             })
-        })
+        });
     }
 
 }
