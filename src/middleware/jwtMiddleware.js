@@ -7,6 +7,7 @@ const tokenAlgorithm = process.env.JWT_ALGORITHM;
 // The generateToken function generates a token using the payload and options provided.
 module.exports.generateToken = function (req, res, next) {
   const payload = {
+    // eslint-disable-next-line camelcase
     person_id: res.locals.person_id,
     username: res.locals.username,
     email: res.locals.email,
@@ -28,16 +29,18 @@ module.exports.generateToken = function (req, res, next) {
       next();
     }
   };
-
+  // eslint-disable-next-line no-unused-vars
   const token = jwt.sign(payload, secretKey, options, callback);
 };
 
 // The sendToken function sends the token to the client.
+// eslint-disable-next-line no-unused-vars
 module.exports.sendToken = function (req, res, next) {
   res.status(200).json({
     token: res.locals.token,
     username: res.locals.username,
     email: res.locals.email,
+    // eslint-disable-next-line camelcase
     person_id: res.locals.person_id,
     role: res.locals.role,
   });

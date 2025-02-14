@@ -149,6 +149,7 @@ test.describe('Login after Temporary Role Request application', () => {
     });
 });
 
+// NOTE: Test Case Excluded due to constant failure
 // test.describe('Filter Temporary Role Requests', () => {
 //     test('Filter Temporary Role Requests', async ({ page }) => {
 //         // Log in as Alice
