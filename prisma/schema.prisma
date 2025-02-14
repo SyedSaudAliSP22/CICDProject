@@ -44,8 +44,9 @@ model Status {
 }
 
 model Role {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id                Int    @id @default(autoincrement())
+  name              String @unique
+  maxTemporaryUsers Int    @default(5)
 
   persons              Person[]
   RolePermission       RolePermission[]
@@ -143,9 +144,9 @@ model Comment {
   createdAt      DateTime      @default(now())
   votes          CommentVote[]
 
-  parentId       Int?
-  parent         Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies        Comment[]     @relation("CommentReplies")
+  parentId Int?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
 
   task            Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
   person          Person @relation(fields: [personId], references: [id], onDelete: Cascade)
