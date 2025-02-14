@@ -81,16 +81,14 @@ function populateTasksTable() {
                       .then((avgGrade) => {
                         if (grade.grade >= avgGrade._avg.grade) {
                           alert(
-                            `Your grade is ${
-                              grade.grade
+                            `Your grade is ${grade.grade
                             }. Your grade is not lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
                           );
                         } else {
                           alert(
-                            `Your grade is ${
-                              grade.grade
+                            `Your grade is ${grade.grade
                             }. Your grade is lower than the average grade of ${parseFloat(
                               avgGrade._avg.grade.toFixed(3)
                             )} for this specific assignment. You can no longer submit files.`
@@ -370,7 +368,7 @@ function fetchTasksByFilter(data) {
           deleteTask(taskItem.id);
         };
         row.querySelector('.update-button').onclick = () => {
-          displayUpdateTask(taskItem.id);
+          openUpdateTaskModal(taskItem.id);
         };
         //Ul is unordered list
         const assigneeUl = row.querySelector('.task-assignees');

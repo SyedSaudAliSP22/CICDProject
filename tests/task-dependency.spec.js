@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+let taskName;
 
 test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:3001/login.html');
@@ -19,8 +20,10 @@ test.beforeEach(async ({ page }) => {
 test.describe('New Task Dependencies', () => {
     test('Should allow me to add dependencies when creating a new task', async ({ page }) => {
         // Navigate to the task form and fill in the Task Name
+        taskName = `Task with Dependencies ${Date.now()}`; // Unique task name
         const taskNameInput = page.locator('#taskName');
-        await taskNameInput.fill('Task with Dependencies');
+        await expect(taskNameInput).toBeVisible();
+        await taskNameInput.fill(taskName);
 
         // Select Status from the dropdown
         const statusInput = page.locator('#taskStatus');
@@ -28,7 +31,7 @@ test.describe('New Task Dependencies', () => {
 
         // Assign to multiple users
         const assigneesInput = page.locator('#assignees');
-        await assigneesInput.selectOption([{ index: 0 }, { index: 1 }]); // Assign Alice and Bob
+        await assigneesInput.selectOption([{ index: 0 }, { index: 1 }]);
 
         // Add dependencies
         const dependenciesInput = page.locator('#dependencies');
@@ -38,8 +41,11 @@ test.describe('New Task Dependencies', () => {
 
         // Validate the new task with its dependency
         const rows = page.locator('#tasksTableBody').getByRole('row');
-        const newTask = rows.filter({ hasText: 'Task with Dependencies' });
+        const newTask = rows.filter({ hasText: taskName });
         await expect(newTask).toContainText('Seed 1');
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
@@ -48,15 +54,18 @@ test.describe('Check Task dependency', () => {
         const rows = page.locator('#tasksTableBody').getByRole('row');
 
 
-        const newTask = rows.filter({ hasText: 'Task with Dependencies' });
+        const newTask = rows.filter({ hasText: taskName });
         await expect(newTask).toContainText('Seed 1'); // 'Task with Dependencies' depends on Seed 1
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
 test.describe('Update Task dependency', () => {
     test('Should allow me to update dependencies for a task', async ({ page }) => {
         const rows = page.locator('#tasksTableBody').getByRole('row');
-        const taskToUpdate = rows.filter({ hasText: 'Task with Dependencies' });
+        const taskToUpdate = rows.filter({ hasText: taskName });
 
         // Check the presence of the update button
         const updateDependencyButton = taskToUpdate.locator('.update-dependency-button');
@@ -81,6 +90,9 @@ test.describe('Update Task dependency', () => {
 
         // Validate that the updated dependencies are displayed in the task row
         await expect(taskToUpdate).toContainText('Seed 2');
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 
 });
@@ -89,7 +101,7 @@ test.describe('State Management Task dependency', () => {
     test('Should prevent task completion if dependencies are incomplete', async ({ page }) => {
         // Pre-existing task with dependency setup
         const rows = page.locator('#tasksTableBody').getByRole('row');
-        const taskRow = rows.filter({ hasText: 'Task with Dependencies' });
+        const taskRow = rows.filter({ hasText: taskName });
         await expect(taskRow).toBeVisible(); // Ensure row is visible
 
         // Open the modal by clicking the "update-button" in the correct task row
@@ -119,18 +131,22 @@ test.describe('State Management Task dependency', () => {
 
         // Accept the alert dialog
         await alertDialog.accept();
+
+        // logout
+        await page.getByRole('button', { name: 'Logout' }).click();
     });
 });
 
 test.describe('Delete Task dependency', () => {
     test('Should allow me to remove dependencies from a task', async ({ page }) => {
         const rows = page.locator('#tasksTableBody').getByRole('row');
-        const taskWithDependencies = rows.filter({ hasText: 'Task with Dependencies' });
+        const taskWithDependencies = rows.filter({ hasText: taskName });
 
         await taskWithDependencies.locator('.delete-dependency-button').click();
 
         // Validate dependency removal
         await expect(taskWithDependencies).not.toContainText('Depends On');
+
         // logout
         await page.getByRole('button', { name: 'Logout' }).click();
     });

@@ -29,6 +29,7 @@ module.exports.generateToken = function (req, res, next) {
       next();
     }
   };
+
   // eslint-disable-next-line no-unused-vars
   const token = jwt.sign(payload, secretKey, options, callback);
 };
@@ -70,6 +71,7 @@ module.exports.verifyToken = function (req, res, next) {
 
     res.locals.username = decoded.username;
     res.locals.email = decoded.email;
+    // eslint-disable-next-line camelcase
     res.locals.member_id = decoded.person_id;
     res.locals.role = decoded.role;
     res.locals.tokenTimestamp = decoded.timestamp;

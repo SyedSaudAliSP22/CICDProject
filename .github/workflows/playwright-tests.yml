@@ -2,7 +2,6 @@ name: Playwright Tests
 
 on:
   pull_request:
-    types: [opened]
     branches:
       - main
 
@@ -13,6 +12,8 @@ jobs:
     steps:
     - name: Check out code
       uses: actions/checkout@v3
+      with:
+        fetch-depth: 0  # Ensures the latest commit is checked out
 
     - name: Set environment variables for tests
       run: |
@@ -20,7 +21,7 @@ jobs:
         echo "PORT=${{ secrets.TEST_PORT }}" >> $GITHUB_ENV
         echo "JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY }}" >> $GITHUB_ENV
         echo "JWT_EXPIRES_IN=${{ secrets.JWT_EXPIRES_IN }}" >> $GITHUB_ENV
-        echo "JWT_ALGORITHM=${{ secrets.ALGORITHM }}" >> $GITHUB_ENV
+        echo "JWT_ALGORITHM=${{ secrets.JWT_ALGORITHM }}" >> $GITHUB_ENV
 
     - name: Set up Node.js
       uses: actions/setup-node@v3
