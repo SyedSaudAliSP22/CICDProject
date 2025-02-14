@@ -2,7 +2,7 @@ const auditLogApiUrl = ".";
 
 // Fetch audit log data for visualization
 function fetchAuditLogGraph() {
-    fetch(`${auditLogApiUrl}/auditLogs`) // Use the correct API URL
+    fetch(`${auditLogApiUrl}/auditLogs`)
         .then((response) => response.json())
         .then((graphData) => {
             console.log("Audit Log Graph Data:", graphData);
@@ -17,7 +17,7 @@ function renderAuditLogGraph(graphData) {
     const height = 400;
     const margin = { top: 40, right: 30, bottom: 60, left: 60 };
 
-    // Step 1: Aggregate operations for each date
+    // Aggregate operations for each date
     const aggregatedData = graphData.reduce((acc, d) => {
         const date = new Date(d.changedAt).setHours(0, 0, 0, 0); // Group by day (ignore time part)
         const operation = d.operation;
