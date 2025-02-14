@@ -94,7 +94,7 @@ test.describe('Update Task', () => {
 
 test.describe('Check Calender', () => {
   test('Should show tasks on calender', async ({ page }) => {
-    await page.goto('http://localhost:3000/taskCalender.html');
+    await page.goto('http://localhost:3001/taskCalender.html');
     
     await page.getByRole('cell', { name: '★21★' }).click();
     await page.getByRole('button', { name: 'Remind me on WhatsApp' }).click();
