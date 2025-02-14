@@ -366,7 +366,7 @@ function fetchTasksByFilter(data) {
           deleteTask(taskItem.id);
         };
         row.querySelector('.update-button').onclick = () => {
-          displayUpdateTask(taskItem.id);
+          openUpdateTaskModal(taskItem.id);
         };
         //Ul is unordered list
         const assigneeUl = row.querySelector('.task-assignees');
