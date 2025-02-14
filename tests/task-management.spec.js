@@ -92,6 +92,15 @@ test.describe('Update Task', () => {
   // Feature suggestion: Should prevent removal if it is the last assignee
 });
 
+test.describe('Check Calender', () => {
+  test('Should show tasks on calender', async ({ page }) => {
+    await page.goto('http://localhost:3000/taskCalender.html');
+    
+    await page.getByRole('cell', { name: '★21★' }).click();
+    await page.getByRole('button', { name: 'Remind me on WhatsApp' }).click();
+  });
+});
+
 test.describe('Delete Task', () => {
   test('Should allow me to remove task', async ({ page }) => {
     await addTask(page, 2);
