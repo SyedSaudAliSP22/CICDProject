@@ -1,8 +1,8 @@
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const path = require('path');
 
 // configure cloudinary using the env variables declared in .env file
+/* eslint-disable camelcase */
 cloudinary.config({
   cloud_name: process.env.CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -19,5 +19,5 @@ const storage = new CloudinaryStorage({
     };
   },
 });
-
+/* eslint-disable camelcase */
 module.exports = { cloudinary, storage };

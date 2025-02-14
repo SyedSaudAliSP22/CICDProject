@@ -6,12 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const addCommentForm = document.getElementById('addCommentForm');
   const sortCmtsBy = document.getElementById('sortCmtsBy');
 
-const linkModal = document.getElementById('linkInsertModal')
-const attachLinkBtn = document.getElementById('attachLinkBtn')
-const linkForm = document.getElementById('linkInsertForm')
-const linkCancelBtn = document.getElementById('linkCancelBtn')
-const attachmentLinkInput = document.getElementById('attachmentLink')
-
   const currentSort = {
     value: 'default',
   };
@@ -73,9 +67,8 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
     const isAnonymous = document.getElementById('anonymous').checked;
     const message = document.getElementById('commentMsg').value;
     const personId = isAnonymous ? 21 : localStorage.getItem('member_id');
-    const fileInput = document.getElementById('fileUploads')
-    const attachFileBtn = document.getElementById('attachFileBtn')
-    const files = [...fileInput.files]
+    const fileInput = document.getElementById('fileUploads');
+    const files = [...fileInput.files];
 
     const confirmMessage = isAnonymous
       ? 'You are about to post this comment anonymously. This cannot be changed later unless you delete the comment. Do you want to proceed?'
@@ -111,7 +104,7 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         
         btn.classList.add('active');
-        const tabId = btn.dataset.tab + 'Analytics';
+        const tabId = btn.dataset.tab + 'Analytics'; // eslint-disable-line prefer-template
         document.getElementById(tabId).classList.add('active');
         
         if (btn.dataset.tab === 'attachments') {
@@ -148,7 +141,7 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
     const typeHTML = data.summary.fileTypes.map(type => `
       <div class="type-card">
         <h4>${type.type === 'image' ? 'Image' : 'Video'}</h4>
-        <p>${type.type == 'image' ? 'Image' : 'Video'} files uploaded: ${type.count}</p>
+        <p>${type.type === 'image' ? 'Image' : 'Video'} files uploaded: ${type.count}</p>
         <p>Top Contributors:</p>
         <ul>
           ${type.topContributors.map(c => 
@@ -854,7 +847,6 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
           });
           
           if (reuseResponse.ok) {
-            const comment = await reuseResponse.json();
             await cmtsFetchType(parseInt(taskId));
           }
         }
@@ -862,7 +854,6 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
       }
 
       if (response.ok) {
-        const comment = await response.json();
         await cmtsFetchType(parseInt(taskId));
       } else {
         const errorMsg = await response.json();
@@ -1025,7 +1016,7 @@ const attachmentLinkInput = document.getElementById('attachmentLink')
 
   // Close the modal if clicked outside of it
   window.onclick = (event) => {
-    if (event.target == commentsModal) {
+    if (event.target === commentsModal) {
       commentsModal.style.display = 'none';
     }
   };

@@ -2,14 +2,16 @@
 const cloudinary = require('cloudinary').v2;
 
 // Configure Cloudinary using the environment variables declared in .env file
-cloudinary.config({
+/* eslint-disable camelcase */
+cloudinary.config({  
   cloud_name: process.env.CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+/* eslint-disable camelcase */
 
 // Check Cloudinary usage
-cloudinary.api.usage(function (error, result) {
+cloudinary.api.usage(function (error, result) { // eslint-disable-line prefer-arrow-callback
   if (error) {
     console.error('Error fetching Cloudinary usage:', error);
   } else {
