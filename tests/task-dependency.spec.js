@@ -20,9 +20,7 @@ test.describe('New Task Dependencies', () => {
     test('Should allow me to add dependencies when creating a new task', async ({ page }) => {
         // Navigate to the task form and fill in the Task Name
         const taskNameInput = page.locator('#taskName');
-        // await taskNameInput.fill('Task with Dependencies');
-        const taskName = `Task with Dependencies ${Date.now()}`;
-        await taskNameInput.fill(taskName);
+        await taskNameInput.fill('Task with Dependencies');
 
         // Select Status from the dropdown
         const statusInput = page.locator('#taskStatus');
@@ -40,7 +38,7 @@ test.describe('New Task Dependencies', () => {
 
         // Validate the new task with its dependency
         const rows = page.locator('#tasksTableBody').getByRole('row');
-        const newTask = rows.filter({ hasText: 'Task with Dependencies' }).first();
+        const newTask = rows.filter({ hasText: 'Task with Dependencies' });
         await expect(newTask).toContainText('Seed 1');
 
         // logout
