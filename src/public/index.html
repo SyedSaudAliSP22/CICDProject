@@ -110,8 +110,13 @@
           <label for="username">Use my username</label>
           <input type="radio" id="anonymous" name="commentType" value="anonymous" />
           <label for="anonymous">Anonymous</label>
-          <input type="text" id="commentMsg" placeholder="Enter a message.." required />
-          <button type="submit">Add Comment</button>
+          <input type="text" id="commentMsg" placeholder="Enter a message..." required />
+          <button type="button" id="attachFileBtn" class="attach-btn" title="Attach a file to comment.">
+            <i class="bi bi-paperclip"></i> Attach file
+          </button>
+          <input type="file" id="fileUploads" accept="image/*, video/*" multiple style="display: none;" />
+
+          <button type="submit" id="addCommentBtn">Add Comment</button>
         </div>
       </form>
       <p><b>Sort by:</b></p>
@@ -124,6 +129,24 @@
       </select>
       <div id="commentsList">
         <!-- Comments will be displayed here -->
+      </div>
+      <div class="analytics-section" style="display: none;">
+        <h3>Comment Analytics</h3>
+        <div class="analytics-tabs">
+          <button class="tab-btn active" data-tab="attachments">Attachment Analytics</button>
+          <button class="tab-btn" data-tab="replies">Reply Analytics</button>
+        </div>
+
+        <div id="attachmentsAnalytics" class="tab-content active">
+          <div class="summary-cards"></div>
+          <div class="type-breakdown"></div>
+          <div class="top-engagement"></div>
+        </div>
+
+        <div id="repliesAnalytics" class="tab-content">
+          <div class="overall-metrics"></div>
+          <div class="engagement-breakdown"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -201,5 +224,4 @@
   <script src="./index.js" type="text/javascript"></script>
   <script src="./comment.js" type="text/javascript"></script>
 </body>
-
 </html>

@@ -181,6 +181,11 @@ async function main() {
       statusId: insertedStatuses[0].id,
       dueAt: '2030-12-21T14:33:00.000Z',
     },
+    {
+      name: 'Seed 4',
+      statusId: insertedStatuses[0].id,
+      dueAt: '2025-02-21T14:33:00.000Z',
+    },
   ]) {
     const inserted = await prisma.task.create({
       data: task,

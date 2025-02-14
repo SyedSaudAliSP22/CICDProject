@@ -146,3 +146,33 @@ module.exports.redoAuditLog = function redoAuditLog(logId) {
             }
         });
 };
+
+module.exports.getAuditLogGraph = function getAuditLogGraph() {
+    return prisma.auditLog
+        .findMany({
+            select: {
+                id: true,
+                operation: true,
+                changedAt: true,
+            },
+            orderBy: {
+                changedAt: 'asc',
+            },
+        })
+        .then((logs) => {
+            // Aggregate logs by day (or another time unit)
+            const groupedLogs = logs.reduce((acc, log) => {
+                const date = log.changedAt.toISOString().split('T')[0]; // Extract YYYY-MM-DD
+
+                if (!acc[date]) {
+                    acc[date] = { date, count: 0 };
+                }
+                acc[date].count++;
+
+                return acc;
+            }, {});
+
+            // Convert to an array format for D3.js
+            return Object.values(groupedLogs);
+        });
+};

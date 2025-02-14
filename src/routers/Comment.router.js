@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { verifyToken } = require('../middleware/jwtMiddleware');
+const { upload, generateFileHash } = require('../middleware/uploadMiddleware');
 const {
   createComment,
   createReply,
@@ -10,36 +11,73 @@ const {
   sortByMostLikedCmtsIP12Hrs,
   sortLikedCmtsIDO,
   sortDislikedCmtsIDO,
+  getCommentAttachmentAnalytics,
+  getReplyAnalytics,
 } = require('../models/Comment.model');
 
-// Create a new comment
-router.post('/', verifyToken, (req, res) => {
+router.post('/', verifyToken, upload.array('files', 5), async (req, res) => {
   const { taskId, personId, message } = req.body;
+  const reuseExistingFiles = req.body.reuseExistingFiles === 'true';
   const actualPersonId = parseInt(res.locals.member_id);
 
-  if (!actualPersonId) {
-    return res.status(401).json({ error: 'User authentication required.' });
-  }
+  try {
+    // Basic validation
+    if (!actualPersonId) {
+      return res.status(401).json({ error: 'User authentication required.' });
+    }
 
-  if (taskId <= 0 || !taskId || !personId || !message) {
-    return res
-      .status(400)
-      .json({ error: 'Invalid values provided: taskId, personId, or message' });
-  }
-
-  createComment(taskId, personId, actualPersonId, message)
-    .then((comment) => {
-      res.status(201).json({
-        message: 'Comment successfully created.',
-        comment: comment,
+    if (!taskId || !personId || !message) {
+      return res.status(400).json({
+        error: 'Invalid values provided: taskId, personId, or message',
       });
-    })
-    .catch((err) => {
-      console.error(err);
-      res
-        .status(500)
-        .json({ error: 'An error occurred while creating the comment.' });
+    }
+
+    const invalidFiles = req.files.filter((file) => {
+      if (file.mimetype === 'video/mp4') {
+        return file.size > 100 * 1024 * 1024;
+      }
+      return file.size > 10 * 1024 * 1024;
     });
+
+    if (invalidFiles.length > 0) {
+      return res.status(400).json({
+        error:
+          'File size exceeded! Images and videos must be under 10MB and 100MB respectively.',
+      });
+    }
+
+    // Add file hashes to uploaded files
+    const filesWithHash = (req.files || []).map((file) => ({
+      ...file,
+      fileHash: generateFileHash(file),
+    }));
+
+    const comment = await createComment(
+      parseInt(taskId),
+      parseInt(personId),
+      actualPersonId,
+      message,
+      filesWithHash,
+      reuseExistingFiles
+    );
+
+    res.status(201).json({
+      message: 'Comment successfully created.',
+      comment,
+    });
+  } catch (error) {
+    if (error.code === 'DUPLICATE_FILES') {
+      return res.status(409).json({
+        error: 'Duplicate files detected',
+        duplicates: error.duplicates,
+      });
+    }
+
+    console.error('Error creating comment:', error);
+    res.status(500).json({
+      error: 'An error occurred while creating the comment.',
+    });
+  }
 });
 
 // Create a reply comment
@@ -54,26 +92,30 @@ router.post('/:commentId/reply', verifyToken, (req, res) => {
 
   if (!commentId || !taskId || !personId || !message) {
     return res.status(400).json({
-      error: 'Invalid values provided: commentId, taskId, personId, or message'
+      error: 'Invalid values provided: commentId, taskId, personId, or message',
     });
   }
 
-  createReply(parseInt(taskId), message, parseInt(personId), actualPersonId, parseInt(commentId))
-    .then(comment => {
+  createReply(
+    parseInt(taskId),
+    message,
+    parseInt(personId),
+    actualPersonId,
+    parseInt(commentId)
+  )
+    .then((comment) => {
       res.status(201).json({
         message: 'Reply added successfully',
-        comment: comment
+        comment: comment,
       });
     })
-    .catch(err => {
+    .catch((err) => {
       console.error('Error adding reply:', err);
       res.status(500).json({
-        error: 'An error occurred while adding the reply.'
+        error: 'An error occurred while adding the reply.',
       });
     });
 });
-
-
 
 // Retrieve comments by taskId
 router.get('/:taskId', (req, res) => {
@@ -214,6 +256,28 @@ router.get('/:taskId/mostDisliked', (req, res) => {
         error: 'An error occurred while sorting by most disliked comments.',
       });
     });
+});
+
+router.get('/task/:taskId/attachments', verifyToken, async (req, res) => {
+  try {
+    const analytics = await getCommentAttachmentAnalytics(
+      parseInt(req.params.taskId)
+    );
+    res.json(analytics);
+  } catch (error) {
+    console.error('Error getting attachment analytics:', error);
+    res.status(500).json({ error: 'Failed to get attachment analytics' });
+  }
+});
+
+router.get('/task/:taskId/replies', verifyToken, async (req, res) => {
+  try {
+    const analytics = await getReplyAnalytics(parseInt(req.params.taskId));
+    res.json(analytics);
+  } catch (error) {
+    console.error('Error getting reply analytics:', error);
+    res.status(500).json({ error: 'Failed to get reply analytics' });
+  }
 });
 
 module.exports = router;
