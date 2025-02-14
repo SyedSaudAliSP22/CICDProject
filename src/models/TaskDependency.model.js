@@ -87,6 +87,7 @@ module.exports.deleteDependency = function deleteDependency(taskId, dependsOnTas
     return prisma.taskDependency
         .delete({
             where: {
+                // eslint-disable-next-line camelcase
                 taskId_dependsOnTaskId: {
                     taskId,
                     dependsOnTaskId,
@@ -120,9 +121,9 @@ module.exports.checkDependenciesCompleted = function checkDependenciesCompleted(
         })
         // If any dependent task is not completed, return false
         .then((checkDependenciesCompleted) => {
-            return checkDependenciesCompleted.every(dep => dep.dependsOnTask.statusId === COMPLETED_STATUS_ID)
-        })
-}
+            return checkDependenciesCompleted.every(dep => dep.dependsOnTask.statusId === COMPLETED_STATUS_ID);
+        });
+};
 
 
 module.exports.COMPLETED_STATUS_ID = COMPLETED_STATUS_ID;

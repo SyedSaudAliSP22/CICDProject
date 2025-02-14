@@ -12,7 +12,7 @@ module.exports.getAllPersons = async function getAllPersons() {
     orderBy: {
       tasks: { _count: "asc" }, // Sorting by task count (person with least tasks assigned first)
     },
-  })
+  });
 };
 
 module.exports.retrieveByUsername = function retrieveByUsername(email) {

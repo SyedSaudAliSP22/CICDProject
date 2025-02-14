@@ -1,32 +1,99 @@
 const prisma = require('./prismaClient');
 
-module.exports.createComment = function createComment(
+async function checkDuplicateFiles(files) {
+  const duplicateFiles = [];
+  const uniqueFiles = [];
+
+  for (const file of files) {
+    const fileHash = file.fileHash;
+    const existingAttachment = await prisma.commentAttachment.findFirst({
+      where: { fileHash }
+    });
+
+    if (existingAttachment) {
+      duplicateFiles.push({
+        existingUrl: existingAttachment.fileUrl,
+        fileType: existingAttachment.fileType,
+        fileName: file.originalname,
+        fileHash: file.fileHash
+      });
+    } else {
+      uniqueFiles.push(file);
+    }
+  }
+
+  return { duplicateFiles, uniqueFiles };
+}
+
+module.exports.createComment = async function createComment(
   taskId,
   personId,
   actualPersonId,
-  message
+  message,
+  files = [],
+  reuseExistingFiles = false
 ) {
-  return prisma.comment
-    .create({
+  try {
+    reuseExistingFiles = Boolean(reuseExistingFiles);
+
+    const { duplicateFiles, uniqueFiles } = await checkDuplicateFiles(files);
+
+
+    if (duplicateFiles.length > 0 && !reuseExistingFiles) {
+      console.log("throwing duplicate files error");
+      const error = new Error('Duplicate files detected');
+      error.code = 'DUPLICATE_FILES';
+      error.duplicates = duplicateFiles;
+      throw error;
+    }
+
+     const attachments = [
+      // Add new unique files
+      ...uniqueFiles.map(file => ({
+        fileUrl: file.path,
+        fileType: file.mimetype,
+        fileName: file.originalname,
+        fileHash: file.fileHash
+      }))
+    ];
+
+    if (reuseExistingFiles && duplicateFiles.length > 0) {
+      attachments.push(...duplicateFiles.map(file => ({
+        fileUrl: file.existingUrl,
+        fileType: file.fileType,
+        fileName: file.fileName,
+        fileHash: file.fileHash
+      })));
+    }
+
+    // Create comment with attachments
+    const comment = await prisma.comment.create({
       data: {
         taskId,
         personId,
         actualPersonId,
         message,
+        commentAttachment: {
+          create: attachments
+        }
       },
-    })
-    .then((comment) => {
-      console.log('Comment created:', comment);
-      return comment;
-    })
-    .catch((err) => {
-      console.error('Error creating comment:', err);
-      throw err;
+      include: {
+        person: true,
+        actualCommenter: true,
+        commentAttachment: true,
+        votes: true
+      }
     });
+
+    return comment;
+  } catch (error) {
+    console.error('Error creating comment:', error);
+    throw error;
+  }
 };
 
 // Create a reply comment
-module.exports.createReply = async function createReply (
+module.exports.createReply = async function createReply(
   taskId,
   message,
   personId,
@@ -55,7 +122,7 @@ module.exports.createReply = async function createReply (
     console.error('Error creating reply:', err);
     throw err;
   }
-}
+};
 
 
 module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {
@@ -72,6 +139,7 @@ module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {
         person: true,
         actualCommenter: true,
         votes: true,
+        commentAttachment: true,
         replies: {
           include: {
             person: true,
