@@ -325,3 +325,152 @@ module.exports.sortDislikedCmtsIDO = function sortDislikedCmtsIDO(taskId) {
     ],
   });
 };
+
+module.exports.getCommentAttachmentAnalytics = async function getCommentAttachmentAnalytics(taskId) {
+  return prisma.comment.findMany({
+    where: { taskId },
+    include: {
+      commentAttachment: true,
+      votes: true,
+      person: {
+        select: { name: true }
+      },
+      replies: {
+        include: {
+          commentAttachment: true,
+          votes: true,
+          person: {
+            select: { name: true }
+          }
+        }
+      }
+    }
+  }).then(comments => {
+    // Aggregate all attachments including from replies
+    const allAttachments = comments.flatMap(comment => [
+      ...comment.commentAttachment.map(att => ({
+        ...att,
+        commenter: comment.person.name,
+        votes: comment.votes.length
+      })),
+      ...comment.replies.flatMap(reply => 
+        reply.commentAttachment.map(att => ({
+          ...att,
+          commenter: reply.person.name,
+          votes: reply.votes.length
+        }))
+      )
+    ]);
+
+    // Group by file type
+    const byFileType = allAttachments.reduce((acc, att) => {
+      const type = att.fileType.split('/')[0];
+      if (!acc[type]) acc[type] = [];
+      acc[type].push(att);
+      return acc;
+    }, {});
+
+    // Calculate metrics
+    const typeMetrics = Object.entries(byFileType).map(([type, files]) => ({
+      type,
+      count: files.length,
+      topContributors: Object.entries(
+        files.reduce((acc, file) => {
+          acc[file.commenter] = (acc[file.commenter] || 0) + 1;
+          return acc;
+        }, {})
+      )
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 3)
+        .map(([name, count]) => ({ name, count })),
+      engagement: {
+        totalVotes: files.reduce((sum, file) => sum + file.votes, 0),
+        avgVotesPerFile: files.reduce((sum, file) => sum + file.votes, 0) / files.length
+      }
+    }));
+
+    return {
+      summary: {
+        totalFiles: allAttachments.length,
+        uniqueContributors: new Set(allAttachments.map(a => a.commenter)).size,
+        fileTypes: typeMetrics
+      },
+      topEngagement: allAttachments
+        .sort((a, b) => b.votes - a.votes)
+        .slice(0, 5)
+        .map(att => ({
+          fileName: att.fileName,
+          fileType: att.fileType,
+          commenter: att.commenter,
+          votes: att.votes
+        }))
+    };
+  });
+}
+
+module.exports.getReplyAnalytics = async function getReplyAnalytics(taskId) {
+  return prisma.comment.findMany({
+    where: {
+      taskId,
+      parentId: null
+    },
+    include: {
+      person: {
+        select: { name: true }
+      },
+      replies: {
+        include: {
+          person: {
+            select: { name: true }
+          },
+          votes: true,
+          commentAttachment: true
+        },
+        orderBy: {
+          createdAt: 'asc'
+        }
+      },
+      votes: true
+    }
+  }).then(comments => {
+    const replyMetrics = comments.map(comment => {
+      const replyTimes = comment.replies.map(r => 
+        new Date(r.createdAt).getTime() - new Date(comment.createdAt).getTime()
+      );
+
+      return {
+        commentId: comment.id,
+        originalCommenter: comment.person.name,
+        metrics: {
+          replyCount: comment.replies.length,
+          avgReplyTimeMs: replyTimes.length ? 
+            replyTimes.reduce((a,b) => a + b, 0) / replyTimes.length : 0,
+          attachmentCount: comment.replies.reduce((sum, r) => 
+            sum + r.commentAttachment.length, 0),
+          engagementScore: comment.replies.reduce((score, reply) => 
+            score + reply.votes.length + (reply.commentAttachment.length * 2), 0)
+        },
+        topResponders: Object.entries(
+          comment.replies.reduce((acc, reply) => {
+            acc[reply.person.name] = (acc[reply.person.name] || 0) + 1;
+            return acc;
+          }, {})
+        )
+          .sort(([,a], [,b]) => b - a)
+          .slice(0, 3)
+          .map(([name, count]) => ({ name, count }))
+      };
+    });
+
+    return {
+      overallMetrics: {
+        totalReplies: replyMetrics.reduce((sum, m) => sum + m.metrics.replyCount, 0),
+        avgRepliesPerComment: replyMetrics.reduce((sum, m) => sum + m.metrics.replyCount, 0) / comments.length,
+        avgReplyTimeMs: replyMetrics.reduce((sum, m) => sum + m.metrics.avgReplyTimeMs, 0) / comments.length
+      },
+      mostEngagedComments: replyMetrics
+        .sort((a, b) => b.metrics.engagementScore - a.metrics.engagementScore)
+        .slice(0, 5)
+    };
+  });
+}

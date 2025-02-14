@@ -11,6 +11,8 @@ const {
   sortByMostLikedCmtsIP12Hrs,
   sortLikedCmtsIDO,
   sortDislikedCmtsIDO,
+  getCommentAttachmentAnalytics,
+  getReplyAnalytics
 } = require('../models/Comment.model');
 
 router.post('/', verifyToken, upload.array('files', 5), async (req, res) => {
@@ -250,6 +252,26 @@ router.get('/:taskId/mostDisliked', (req, res) => {
         error: 'An error occurred while sorting by most disliked comments.',
       });
     });
+});
+
+router.get('/task/:taskId/attachments', verifyToken, async (req, res) => {
+  try {
+    const analytics = await getCommentAttachmentAnalytics(parseInt(req.params.taskId));
+    res.json(analytics);
+  } catch (error) {
+    console.error('Error getting attachment analytics:', error);
+    res.status(500).json({ error: 'Failed to get attachment analytics' });
+  }
+});
+
+router.get('/task/:taskId/replies', verifyToken, async (req, res) => {
+  try {
+    const analytics = await getReplyAnalytics(parseInt(req.params.taskId));
+    res.json(analytics);
+  } catch (error) {
+    console.error('Error getting reply analytics:', error);
+    res.status(500).json({ error: 'Failed to get reply analytics' });
+  }
 });
 
 module.exports = router;
