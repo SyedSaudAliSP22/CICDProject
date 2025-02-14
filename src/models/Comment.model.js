@@ -93,7 +93,7 @@ module.exports.createComment = async function createComment(
 };
 
 // Create a reply comment
-module.exports.createReply = async function createReply (
+module.exports.createReply = async function createReply(
   taskId,
   message,
   personId,
@@ -122,7 +122,7 @@ module.exports.createReply = async function createReply (
     console.error('Error creating reply:', err);
     throw err;
   }
-}
+};
 
 
 module.exports.getCommentsByTaskId = function getCommentsByTaskId(taskId) {

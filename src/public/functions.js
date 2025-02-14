@@ -6,6 +6,29 @@ export const roles = {
   ASSIGNEER: 3,
 };
 
+export function loadHeader() {
+  const headerHTML = `
+    <header class="custom-header">
+      <div class="container">
+        <nav class="nav">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="temporaryRoleRequest.html" class="nav-link">Temporary Role Request</a>
+          <a href="auditLog.html" class="nav-link">Audit Log</a>
+          <a href="dataVisualization.html" class="nav-link">View Graphs</a>
+          <a href="taskCalender.html" class="nav-link">Task Calendar</a>
+          <button id="logout-btn" class="logout-btn">Logout</button>
+        </nav>
+      </div>
+    </header>
+  `;
+
+  document.body.insertAdjacentHTML("afterbegin", headerHTML);
+
+  import("./functions.js").then(({ logout }) => {
+    document.getElementById("logout-btn").addEventListener("click", logout);
+  });
+};
+
 // Function to handle login
 export function handleLogin(event) {
   event.preventDefault(); // Prevent form submission
@@ -55,7 +78,7 @@ export function handleLogin(event) {
     .catch(function (error) {
       console.log(error);
     });
-}
+};
 
 // Function to check if user has logged in
 export function checkLogin() {
@@ -64,7 +87,7 @@ export function checkLogin() {
     console.log('User is not logged in');
     window.location.href = '/login.html'; // Redirect to login page
   }
-}
+};
 
 // Function to check if user is logged in and not an admin
 export function checkIsAdmin() {
@@ -75,7 +98,7 @@ export function checkIsAdmin() {
   } else {
     window.location.href = '/login.html'; // Redirect to login page
   }
-}
+};
 
 // Function to handle logout
 export function logout() {
@@ -84,7 +107,7 @@ export function logout() {
 
   // Redirect the user to the login page or any other desired page
   window.location.href = '/login.html';
-}
+};
 
 // Function to fetch roles
 export function fetchRoles(token, existingRoleSelect, filterCallback = null) {
@@ -110,7 +133,7 @@ export function fetchRoles(token, existingRoleSelect, filterCallback = null) {
         existingRoleSelect.appendChild(option);
       });
     });
-}
+};
 
 // Function to fetch permissions
 export function fetchPermissions(token, permissionsSelect) {
@@ -129,7 +152,7 @@ export function fetchPermissions(token, permissionsSelect) {
         permissionsSelect.append(option);
       });
     });
-}
+};
 
 // Functions to handle action selection
 export function handleActionSelection(
@@ -167,7 +190,7 @@ export function handleActionSelection(
       permissionsSelect.required = false;
     }
   });
-}
+};
 
 // Function to handle role selection
 export function handleRoleSelection(
@@ -206,7 +229,7 @@ export function handleRoleSelection(
         });
     }
   });
-}
+};
 
 // Function to handle role form submission
 export function handleRoleFormSubmit(
@@ -323,7 +346,7 @@ export function handleRoleFormSubmit(
         });
       });
   }
-}
+};
 
 // Function to handle role request form submission
 export function handleRoleRequestFormSubmit(
@@ -385,7 +408,7 @@ export function handleRoleRequestFormSubmit(
         input.disabled = false;
       });
     });
-}
+};
 
 // Function to fetch role requests
 export function fetchRoleRequests(token, queryParams = '') {
@@ -429,7 +452,7 @@ export function fetchRoleRequests(token, queryParams = '') {
       alert(error.message);
       location.reload();
     });
-}
+};
 
 // Handle filter form submission
 export function handleFilterFormSubmission(token, event) {
@@ -493,4 +516,86 @@ export function handleRequestAction(username, email, requestId, action, token) {
       console.error('Error processing the request:', error);
       alert('An error occurred. Please try again.');
     });
-}
+};
+
+export async function fetchAnalytics() {
+  const token = localStorage.getItem('token');
+  const response = await fetch(`${apiUrl}/roleAnalytics/dashboard`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  return await response.json();
+};
+
+export function renderRoleUsageChart(analytics) {
+  const ctx = document.getElementById('roleUsageChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: analytics.map(a => a.roleName),
+      datasets: [{
+        label: 'Requests',
+        data: analytics.map(a => a._count.id)
+      }]
+    }
+  });
+};
+
+export function renderProgressionPaths(paths) {
+  const container = document.getElementById('progressionPaths');
+  container.innerHTML = `
+    <div class="progression-paths-container">
+      ${paths.map((path, index) => `
+        <div class="progression-path card mb-2">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between" 
+                 role="button" 
+                 onclick="toggleTransitionDetails(${index})"
+                 style="cursor: pointer;">
+              <div class="path-labels">
+                <span class="role-from">${path.from_role_name}</span>
+                <span class="arrow mx-2">&rarr;</span>
+                <span class="role-to">${path.to_role_name}</span>
+              </div>
+              <span class="badge bg-primary">${path.transition_count} transitions</span>
+            </div>
+            <div id="transition-details-${index}" class="transition-details mt-3" style="display: none;">
+              <hr>
+              <h6 class="mb-3">Transition Details:</h6>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>From Date</th>
+                      <th>To Date</th>
+                      <th>Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${path.person_names.map((name, i) => `
+                      <tr>
+                        <td>${name}</td>
+                        <td>${new Date(path.start_dates[i]).toLocaleDateString()}</td>
+                        <td>${new Date(path.end_dates[i]).toLocaleDateString()}</td>
+                        <td>${path.durations[i]} days</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // Toggle transition details for each path
+  window.toggleTransitionDetails = function (index) {
+    const detailsElement = document.getElementById(`transition-details-${index}`);
+    if (detailsElement) {
+      const isCurrentlyHidden = detailsElement.style.display === 'none';
+      detailsElement.style.display = isCurrentlyHidden ? 'block' : 'none';
+    }
+  };
+};

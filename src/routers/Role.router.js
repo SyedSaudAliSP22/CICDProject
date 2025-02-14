@@ -15,7 +15,7 @@ router.get('/', (req, res, next) => {
     .catch(next);
 });
 
-router.post('/', verifyIsAdmin, (req, res, next) => {
+router.post('/', verifyIsAdmin, (req, res) => {
   const { roleName, permissions } = req.body;
 
   createNewRole(roleName, permissions)
@@ -28,7 +28,7 @@ router.post('/', verifyIsAdmin, (req, res, next) => {
     });
 });
 
-router.put('/:roleId', verifyIsAdmin, (req, res, next) => {
+router.put('/:roleId', verifyIsAdmin, (req, res) => {
   const { roleId } = req.params;
   const { newPermissions } = req.body;
 
