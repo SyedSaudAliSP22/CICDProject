@@ -2,7 +2,6 @@ name: Playwright Tests
 
 on:
   pull_request:
-    types: [opened]
     branches:
       - main
 
@@ -13,6 +12,8 @@ jobs:
     steps:
     - name: Check out code
       uses: actions/checkout@v3
+      with:
+        fetch-depth: 0  # Ensures the latest commit is checked out
 
     - name: Set environment variables for tests
       run: |
